@@ -372,7 +372,7 @@ function criaRobo() {
   R.coracao = peca(new T.ExtrudeGeometry(cs, { depth: .03, bevelSize: .015, bevelThickness: .015, bevelSegments: 3 }), M.luz, 0, .95, .62); R.barriga.add(R.coracao);
   R.corpo.add(R.barriga, peca(new T.CylinderGeometry(.24, .3, .22, 24), M.junta, 0, 1.55, 0));
   // bumbum: duas bolinhas soltas, cada uma com a sua mola
-  M.bum = M.corpo.clone(); R.bum = [-1, 1].map(s => { const g = new T.Group(); g.position.set(s * .23, .7, -.42); g.add(peca(new T.SphereGeometry(.31, 32, 24), M.bum)); g.visible = false; R.corpo.add(g); return g; });
+  M.bum ||= M.corpo.clone(); R.bum = [-1, 1].map(s => { const g = new T.Group(); g.position.set(s * .23, .7, -.42); g.add(peca(new T.SphereGeometry(.31, 32, 24), M.bum)); g.visible = false; R.corpo.add(g); return g; });
   // pernas
   for (const s of [-1, 1]) {
     const g = new T.Group(); g.position.set(s * .33, .42, 0);
@@ -390,9 +390,7 @@ function criaRobo() {
   R.cabeca.position.y = 1.55; R.cab.position.y = .72; R.cabeca.add(R.cab);
   R.cab.add(alvo(peca(bloco(1.02, .78, .78, 4), M.corpo), 'cabeca'), alvo(peca(bloco(.85, .6, .2, 4), M.vidro, 0, -.03, .64), 'cabeca'));
   for (const s of [-1, 1]) { const o = peca(new T.CylinderGeometry(.27, .3, .16, 32), M.cor, s * 1.05, 0, 0); o.rotation.z = -s * PI / 2; R.cab.add(alvo(o, 'cabeca')); }
-  R.antena = new T.Group(); R.antena.position.y = .76;
-  R.bola = alvo(peca(new T.SphereGeometry(.13, 24, 18), M.luz, 0, .42, 0), 'antena');
-  R.antena.add(peca(new T.CylinderGeometry(.1, .16, .08, 24), M.cor, 0, .03, 0), peca(new T.CylinderGeometry(.03, .035, .36, 12), M.junta, 0, .2, 0), R.bola);
+  R.antena = new T.Group(); R.antena.position.y = .76; montaAntena(R, 'bola');
   R.cab.add(R.antena);
   // rosto: um desenho numa folha curva colada no vidro
   const fc = document.createElement('canvas'); fc.width = 512; fc.height = 368; R.fc = fc.getContext('2d');
@@ -404,6 +402,63 @@ function criaRobo() {
   return R;
 }
 
+/* ---------- personalização física: olhos, antena e símbolo da barriga ---------- */
+var OLHO = 'capsula'; // formato em uso; quem muda é o app
+const caminhoCora = (c, s) => { c.beginPath(); c.moveTo(0, s * .9); c.bezierCurveTo(-s * 1.5, -s * .1, -s * .8, -s * 1.1, 0, -s * .35); c.bezierCurveTo(s * .8, -s * 1.1, s * 1.5, -s * .1, 0, s * .9); };
+// cada formato: [nome, desenho(c, largura, altura, lado, olhar), sem brilho]
+const OLHOS = {
+  capsula: ['Cápsula', (c, w, h) => { c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, Math.min(w, h) / 2); c.fill(); }],
+  redondo: ['Redondo', (c, w, h) => { c.beginPath(); c.ellipse(0, 0, 46, Math.max(6, h * .44), 0, 0, 7); c.fill(); }],
+  quadrado: ['Quadrado', (c, w, h) => { const k = Math.max(10, h * .8); c.beginPath(); c.roundRect(-41, -k / 2, 82, k, Math.min(14, k / 2)); c.fill(); }],
+  risquinho: ['Risquinho', (c, w, h) => { const k = Math.max(12, h * .86); c.beginPath(); c.roundRect(-11, -k / 2, 22, k, 11); c.fill(); }, 1],
+  meia: ['Meia-lua', (c, w, h) => { const k = Math.max(10, h * .62); c.beginPath(); c.moveTo(-46, -k * .42); c.lineTo(46, -k * .42); c.bezierCurveTo(46, k * .75, -46, k * .75, -46, -k * .42); c.closePath(); c.lineWidth = 10; c.stroke(); c.fill(); }],
+  anel: ['Anel', (c, w, h, s, lx) => { const k = Math.max(8, h * .42); c.lineWidth = Math.min(15, k); c.beginPath(); c.ellipse(0, 0, 40, k, 0, 0, 7); c.stroke(); if (h > 50) { c.beginPath(); c.arc(lx * 12, 0, 14, 0, 7); c.fill(); } }, 1],
+  gato: ['Gato', (c, w, h, s, lx) => { c.rotate(s * -.2); const k = Math.max(9, h * .62); c.beginPath(); c.moveTo(-54, 0); c.quadraticCurveTo(0, -k * 1.15, 54, 0); c.quadraticCurveTo(0, k * 1.15, -54, 0); c.fill(); if (h > 50) { c.save(); c.shadowBlur = 0; c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.ellipse(lx * 12, 0, 9, k * .5, 0, 0, 7); c.fill(); c.restore(); } }, 1],
+  cilios: ['Com cílios', (c, w, h, s) => { c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, Math.min(w, h) / 2); c.fill(); c.lineWidth = 9; for (const [a, l] of [[-.5, 24], [-.95, 24], [-1.4, 20]]) { const x = Math.cos(a) * w * .5, y = Math.sin(a) * h * .5; c.beginPath(); c.moveTo(s * x, y); c.lineTo(s * (x + Math.cos(a) * l), y + Math.sin(a) * l); c.stroke(); } }],
+  estrela: ['Estrela', (c, w, h) => { c.save(); c.scale(1, Math.max(.12, h / 104)); c.lineWidth = 10; estrela(c, 0, 3, 50, .52); c.stroke(); c.restore(); }, 1],
+  coracao: ['Coração', (c, w, h) => { c.save(); c.scale(1, Math.max(.12, h / 104)); caminhoCora(c, 46); c.fill(); c.restore(); }],
+  pixel: ['Pixel', (c, w, h) => { const k = Math.max(12, h * .8); c.fillRect(-36, -k / 2, 72, k); }, 1]
+};
+let pxTela; // o olho "pixel" deixa o rosto inteiro quadriculado, como um visor antigo
+function pixela(c) { if (!pxTela) { pxTela = document.createElement('canvas'); pxTela.width = 43; pxTela.height = 31; } const p = pxTela.getContext('2d', { willReadFrequently: true }); p.clearRect(0, 0, 43, 31); p.drawImage(c.canvas, 0, 0, 512, 368, 0, 0, 43, 31); const d = p.getImageData(0, 0, 43, 31); for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 120 ? 255 : 0; p.putImageData(d, 0, 0); c.clearRect(0, 0, 512, 368); c.save(); c.imageSmoothingEnabled = false; c.drawImage(pxTela, 0, 0, 512, 368); c.restore(); }
+
+// símbolos da barriga: devolvem uma ou mais formas do tamanho do coração
+const SIMBOLOS = {
+  coracao: ['Coração', () => { const s = new T.Shape(), k = .13; s.moveTo(0, -k * .9); s.bezierCurveTo(-k * 1.5, k * .1, -k * .8, k * 1.1, 0, k * .35); s.bezierCurveTo(k * .8, k * 1.1, k * 1.5, k * .1, 0, -k * .9); return s; }],
+  estrela: ['Estrela', () => forma('', .17)],
+  raio: ['Raio', () => { const s = new T.Shape(); [[.03, .19], [-.11, -.03], [-.015, -.03], [-.05, -.19], [.11, .045], [.015, .045], [.07, .19]].forEach(([x, y], i) => s[i ? 'lineTo' : 'moveTo'](x, y)); s.closePath(); return s; }],
+  lua: ['Lua', () => { const s = new T.Shape(); s.absarc(0, 0, .16, PI * .22, PI * 1.78, false); s.absarc(.085, 0, .125, PI * 1.7, PI * .3, true); s.closePath(); return s; }],
+  flor: ['Flor', () => { const l = []; for (let i = 0; i < 5; i++) { const a = i * PI * .4 + PI / 2, p = new T.Shape(); p.absarc(Math.cos(a) * .098, Math.sin(a) * .098, .062, 0, PI * 2); l.push(p); } const m = new T.Shape(); m.absarc(0, 0, .05, 0, PI * 2); return [...l, m]; }],
+  nota: ['Nota musical', () => { const h = new T.Shape(); h.moveTo(-.075, -.11); h.lineTo(-.075, .16); h.lineTo(.125, .19); h.lineTo(.125, -.075); h.lineTo(.09, -.075); h.lineTo(.09, .1); h.lineTo(-.04, .08); h.lineTo(-.04, -.11); h.closePath(); const a = new T.Shape(), b = new T.Shape(); a.absellipse(-.092, -.12, .062, .048, 0, PI * 2); b.absellipse(.073, -.085, .062, .048, 0, PI * 2); return [h, a, b]; }],
+  pata: ['Patinha', () => { const l = [], c = (x, y, a, b) => { const s = new T.Shape(); s.absellipse(x, y, a, b, 0, PI * 2); l.push(s); }; c(0, -.06, .092, .076); c(-.125, .025, .036, .046); c(-.048, .092, .037, .05); c(.048, .092, .037, .05); c(.125, .025, .036, .046); return l; }],
+  engrenagem: ['Engrenagem', () => { const s = new T.Shape(), n = 8; for (let i = 0; i < n * 4; i++) { const r = i % 4 < 2 ? .17 : .125, a = (i + .5) * PI / (n * 2); s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } s.closePath(); const f = new T.Path(); f.absarc(0, 0, .058, 0, PI * 2, true); s.holes.push(f); return s; }],
+  gota: ['Gota', () => { const s = new T.Shape(); s.moveTo(0, .19); s.bezierCurveTo(.03, .09, .125, .02, .125, -.06); s.absarc(0, -.06, .125, 0, -PI, true); s.bezierCurveTo(-.125, .02, -.03, .09, 0, .19); return s; }],
+  coroa: ['Coroa', () => { const s = new T.Shape(); [[-.16, -.12], [-.18, .11], [-.085, .01], [0, .17], [.085, .01], [.18, .11], [.16, -.12]].forEach(([x, y], i) => s[i ? 'lineTo' : 'moveTo'](x, y)); s.closePath(); return s; }],
+  sorriso: ['Sorriso', () => { const b = new T.Shape(); b.absarc(0, .01, .15, PI * 1.08, PI * 1.92, false); b.absarc(0, .01, .1, PI * 1.92, PI * 1.08, true); b.closePath(); const o = [-1, 1].map(z => { const s = new T.Shape(); s.absellipse(z * .068, .075, .03, .045, 0, PI * 2); return s; }); return [b, ...o]; }]
+};
+const geoSimbolo = n => new T.ExtrudeGeometry((SIMBOLOS[n] || SIMBOLOS.coracao)[1](), { depth: .03, bevelSize: .012, bevelThickness: .015, bevelSegments: 3, curveSegments: 20 });
+
+// antenas: cada uma recebe o grupo, põe as peças e diz onde fica a ponta (y) e o que brilha ao toque
+const ANTENAS = {
+  bola: ['Bolinha', (g, m) => { g.add(peca(new T.CylinderGeometry(.03, .035, .36, 12), m.junta, 0, .2, 0), peca(new T.SphereGeometry(.13, 24, 18), m.luz, 0, .42, 0)); return { y: .42 }; }],
+  dupla: ['Anteninhas', (g, m) => { for (const s of [-1, 1]) { const a = new T.Group(); a.position.x = s * .1; a.rotation.z = -s * .5; a.add(peca(new T.CylinderGeometry(.025, .03, .42, 12), m.junta, 0, .23, 0), peca(new T.SphereGeometry(.1, 22, 16), m.luz, 0, .47, 0)); g.add(a); } return { y: .36 }; }],
+  mola: ['Mola', (g, m) => { const P = class extends T.Curve { getPoint(t) { const a = t * PI * 9; return new T.Vector3(Math.cos(a) * .09, .06 + t * .34, Math.sin(a) * .09); } }, k = new T.Group(); k.add(peca(new T.TubeGeometry(new P(), 90, .018, 7), m.junta), peca(new T.SphereGeometry(.13, 24, 18), m.luz, 0, .5, 0)); g.add(k); return { y: .5, mola: k }; }],
+  estrela: ['Estrela', (g, m) => { const e = peca(new T.ExtrudeGeometry(forma('', .2), { depth: .06, bevelSize: .02, bevelThickness: .02, bevelSegments: 3 }), m.luz, 0, .48, -.03); g.add(peca(new T.CylinderGeometry(.03, .035, .34, 12), m.junta, 0, .18, 0), e); return { y: .5 }; }],
+  coracao: ['Coração', (g, m) => { const e = peca(geoSimbolo('coracao'), m.luz, 0, .47, -.04); e.scale.set(1.35, 1.35, 2.2); g.add(peca(new T.CylinderGeometry(.03, .035, .34, 12), m.junta, 0, .18, 0), e); return { y: .48 }; }],
+  raio: ['Raio', (g, m) => { const e = peca(geoSimbolo('raio'), m.luz, .01, .44, -.04); e.scale.set(1.5, 1.6, 2.2); g.add(peca(new T.CylinderGeometry(.03, .035, .16, 12), m.junta, 0, .1, 0), e); return { y: .5 }; }],
+  broto: ['Brotinho', (g, m) => { const vd = m.folha, c = peca(new T.CylinderGeometry(.022, .03, .3, 10), vd, 0, .17, 0); g.add(c); for (const s of [-1, 1]) { const f = new T.Group(); f.position.y = .31; f.rotation.z = -s * .95; const l = peca(new T.SphereGeometry(.15, 20, 14), vd, 0, .15, 0); l.scale.set(.55, 1, .22); f.add(l); g.add(f); } g.add(peca(new T.SphereGeometry(.05, 14, 10), m.luz, 0, .35, 0)); return { y: .36 }; }],
+  parabolica: ['Parabólica', (g, m) => { const p = new T.Group(); p.position.y = .34; p.rotation.set(-.35, 0, -.28); const d = peca(new T.SphereGeometry(.27, 30, 16, 0, PI * 2, 0, PI * .36), m.prato); d.rotation.x = -PI / 2; d.position.z = .16; const h = peca(new T.CylinderGeometry(.014, .014, .26, 8), m.junta, 0, 0, .06); h.rotation.x = PI / 2; p.add(d, h, peca(new T.SphereGeometry(.055, 16, 12), m.luz, 0, 0, .2)); g.add(peca(new T.CylinderGeometry(.03, .035, .28, 12), m.junta, 0, .15, 0), p); return { y: .56, gira: p }; }],
+  helice: ['Hélice', (g, m) => { const h = new T.Group(); h.position.y = .33; ['#ff5c5c', '#ffd23e', '#3fc46a', '#3fa0ff'].forEach((c, i) => { const b = new T.Group(); b.rotation.y = i * PI / 2; const p = peca(bloco(.19, .018, .075, 3), m.pas[i], .24, 0, 0); p.rotation.x = .3; b.add(p); h.add(b); }); h.add(peca(new T.SphereGeometry(.07, 18, 14), m.luz, 0, .02, 0)); g.add(peca(new T.CylinderGeometry(.026, .03, .3, 12), m.junta, 0, .16, 0), h); return { y: .4, roda: h }; }],
+  orelhas: ['Orelhinhas', (g, m) => { for (const s of [-1, 1]) { const o = new T.Group(); o.position.set(s * .62, -.08, 0); o.rotation.z = -s * .22; const a = peca(new T.ConeGeometry(.27, .46, 4, 1), m.corpo, 0, .2, 0), b = peca(new T.ConeGeometry(.16, .3, 4, 1), m.luz, 0, .16, .085); a.rotation.y = b.rotation.y = PI / 4; a.scale.z = b.scale.z = .55; o.add(a, b); g.add(o); } return { y: .1, semBase: 1 }; }]
+};
+const matAntena = () => ({ corpo: M.corpo, cor: M.cor, junta: M.junta, luz: M.luz, folha: M.folha2 ||= mat('#4fb84f', .6), prato: M.prato ||= mat('#eef3fa', .4, { side: T.DoubleSide }), pas: M.pas ||= ['#ff5c5c', '#ffd23e', '#3fc46a', '#3fa0ff'].map(c => mat(c, .45)) });
+function montaAntena(R, tipo) {
+  const g = R.antena; while (g.children.length) { const o = g.children[0]; g.remove(o); o.traverse(q => { q.geometry?.dispose(); const i = R.alvos.indexOf(q); if (i >= 0) R.alvos.splice(i, 1); }); }
+  const A = ANTENAS[tipo] || ANTENAS.bola, m = matAntena(), r = A[1](g, m); if (!r.semBase) g.add(peca(new T.CylinderGeometry(.1, .16, .08, 24), M.cor, 0, .03, 0)); g.traverse(q => { if (q.isMesh) { q.userData.parte = 'antena'; R.alvos.push(q); } });
+  R.bola = new T.Group(); R.bola.position.y = r.y; g.add(R.bola); R.antVivo = r;
+}
+function trocaSimbolo(R, n) { R.coracao.geometry.dispose(); R.coracao.geometry = geoSimbolo(n); }
+
 // Desenha olhos, boca e bochechas. e = expressão
 const EXPR = {
   calmo: { o: 'aberto', b: 'sorriso' }, feliz: { o: 'arco', b: 'aberta', c: 1 }, rindo: { o: 'aperta', b: 'aberta', c: 1 }, bravo: { o: 'bravo', b: 'torta' },
@@ -414,12 +469,12 @@ function rosto(c, e, cor, lx, ly, pisca, fala, t) {
   c.translate(lx * 34, ly * 24); c.fillStyle = c.strokeStyle = cor; c.lineCap = c.lineJoin = 'round'; c.shadowColor = cor; c.shadowBlur = 16;
   for (const s of [-1, 1]) {
     const x = 256 + s * 104 + lx * 6, y = 158; c.save(); c.translate(x, y); c.lineWidth = 17;
-    const rr = (w, h) => { c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, Math.min(w, h) / 2); c.fill(); };
+    const F = OLHOS[OLHO] || OLHOS.capsula, rr = (w, h) => F[1](c, w, h, s, lx);
     if (X.o === 'pensa') { c.translate(10, -14); }
-    if (X.o === 'triste' || X.o === 'terno') { const h = Math.max(10, 92 * pisca); rr(64, h); c.shadowBlur = 0; if (h > 50) { c.fillStyle = '#fff'; c.beginPath(); c.arc(lx * 8 + 11, -12, 11, 0, 7); c.fill(); c.beginPath(); c.arc(-10, 20, 6, 0, 7); c.fill(); if (X.o === 'triste') { c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.moveTo(-60, -80); c.lineTo(60, -80); c.lineTo(60, s < 0 ? -42 : -10); c.lineTo(-60, s < 0 ? -10 : -42); c.fill(); } } }
+    if (X.o === 'triste' || X.o === 'terno') { const h = Math.max(10, 92 * pisca); rr(64, h); c.shadowBlur = 0; if (h > 50 && !F[2]) { c.fillStyle = '#fff'; c.beginPath(); c.arc(lx * 8 + 11, -12, 11, 0, 7); c.fill(); c.beginPath(); c.arc(-10, 20, 6, 0, 7); c.fill(); } if (h > 50) { if (X.o === 'triste') { c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.moveTo(-60, -80); c.lineTo(60, -80); c.lineTo(60, s < 0 ? -42 : -10); c.lineTo(-60, s < 0 ? -10 : -42); c.fill(); } } }
     else if (X.o === 'pensa' || X.o === 'aberto' || X.o === 'meio' || X.o === 'bravo' || X.o === 'espia' && s > 0) {
       const h = Math.max(10, 104 * pisca * (X.o === 'meio' ? .42 : X.o === 'espia' ? .62 : 1)); rr(66, h); c.shadowBlur = 0;
-      if (h > 50 && X.o !== 'bravo') { c.fillStyle = '#fff'; c.beginPath(); c.arc(lx * 8 + 12, -h * .24, 11, 0, 7); c.fill(); }
+      if (h > 50 && X.o !== 'bravo' && !F[2]) { c.fillStyle = '#fff'; c.beginPath(); c.arc(lx * 8 + 12, -h * .24, 11, 0, 7); c.fill(); }
       if (X.o === 'bravo') { c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.moveTo(-60, -80); c.lineTo(60, -80); c.lineTo(60, s < 0 ? -4 : -44); c.lineTo(-60, s < 0 ? -44 : -4); c.fill(); }
     } else if (X.o === 'redondo') { c.beginPath(); c.arc(0, 0, 50, 0, 7); c.fill(); c.shadowBlur = 0; c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.arc(lx * 10, ly * 8, 20, 0, 7); c.fill(); }
     else if (X.o === 'arco') { c.beginPath(); c.arc(0, 22, 42, PI * 1.1, PI * 1.9); c.stroke(); }
@@ -443,7 +498,7 @@ function rosto(c, e, cor, lx, ly, pisca, fala, t) {
     if (X.b === 'o') c.ellipse(0, 10, 18, 22 + a * .3, 0, 0, 7);
     if (X.b === 'O') { c.ellipse(0, 14, 30, 38, 0, 0, 7); c.fill(); }
     c.stroke(); }
-  c.restore();
+  c.restore(); if (OLHO === 'pixel') pixela(c);
 }
 
 </script><script>
@@ -861,7 +916,7 @@ const CALMO = matchMedia('(prefers-reduced-motion:reduce)').matches, amp = CALMO
 
 /* ---------- memória (só neste navegador) ---------- */
 const CHAVE = 'robo-amigo-v1', VAZIO = { roupa: '', cabeca: '', rosto: '', pescoco: '', c1: 4, c2: 0 };
-const AZUL = '#2f6fe4', PADRAO = { robo: 'ADISON', nome: '', det: '#6cc7f5', corpo: AZUL, som: true, hora: 'auto', mov: false, ultima: 0, look: VAZIO, meus: [], gostos: [], lembra: [], aprendeu: [], jogos: null, provou: {}, rosas: 0, toalha: 0, musicas: null, ajMus: {}, corte: 30, jeito: 'surpresa', vida: null, dele: null, achou: {}, ia: false };
+const AZUL = '#2f6fe4', PADRAO = { robo: 'ADISON', nome: '', det: '#6cc7f5', corpo: AZUL, olho: 'capsula', antena: 'bola', simbolo: 'coracao', led: '', ledModo: 'viva', tam: 'm', som: true, hora: 'auto', mov: false, ultima: 0, look: VAZIO, meus: [], gostos: [], lembra: [], aprendeu: [], jogos: null, provou: {}, rosas: 0, toalha: 0, musicas: null, ajMus: {}, corte: 30, jeito: 'surpresa', vida: null, dele: null, achou: {}, ia: false };
 let mem = { ...PADRAO };
 // Memória trazida de um arquivo: se ela já tentou abrir e não chegou ao fim, volta a de antes
 try { const antes = localStorage.getItem('robo-amigo-antes'); if (antes) { if (localStorage.getItem('robo-amigo-tenta')) { localStorage.setItem(CHAVE, antes); for (const k of ['robo-amigo-antes', 'robo-amigo-tenta']) localStorage.removeItem(k); } else localStorage.setItem('robo-amigo-tenta', '1'); } } catch {}
@@ -899,7 +954,7 @@ function tickFala(dt) {
   if (!fala) { amplFala *= .8; return; }
   if (fala.i < fala.txt.length) {
     const a = fala.i | 0; fala.i = Math.min(fala.txt.length, fala.i + dt * ritmo); const b = fala.i | 0;
-    if (b > a) { $('balao').textContent = fala.txt.slice(0, b); if (b % 4 === 0 && /[\p{L}]/u.test(fala.txt[b] || '')) nota([659, 784, 880, 988][(b / 4 * 3 + fala.txt.length) % 4 | 0], 0, .075, 'sine', .022); }
+    if (b > a) { $('balao').textContent = fala.txt.slice(0, b); if (b % 4 === 0 && /[\p{L}]/u.test(fala.txt[b] || '')) nota([659, 784, 880, 988][(b / 4 * 3 + fala.txt.length) % 4 | 0] * (mundoE > 1.2 ? 1.3 : 1), 0, .075, 'sine', .022); }
     amplFala = Math.abs(Math.sin(fala.i * .9));
   } else { amplFala *= .7; fala.fim += dt; if (fala.fim > (fala.conversa ? 4 : 2.6) + fala.txt.length * (fala.conversa ? .05 : .035)) { fala = null; $('balao').classList.add('some'); } }
 }
@@ -950,7 +1005,7 @@ const quadro = { d: 14, y: 1.700, d1: 14, y1: 1.700, p: 0, p1: 0 }; let W = 1, H
 function mede(ja) {
   const nw = palco.clientWidth, nh = palco.clientHeight; if (!nw || !nh) return; if (nw !== W || nh !== H || ja) { W = nw; H = nh; gl.setSize(W, H, false); cam.aspect = W / H; }
   const aberto = document.querySelector('.painel:not([hidden])') && innerWidth < 820, cima = aberto ? (document.body.classList.contains('chat') && !document.body.classList.contains('respira') ? 50 : 112) : modo ? 128 : 142, baixo = aberto ? 44 : modo === 'piquenique' ? 312 : modo === 'musica' ? $('tv').offsetHeight + 40 : modo ? 124 : 104, E = ESP[modo], alto = E ? E.alto + E.desce : modo === 'musica' ? 4.150 : modo ? (PECAS.cabeca[mem.look.cabeca]?.[2] ? 3.850 : 3.300) : PECAS.cabeca[mem.look.cabeca]?.[2] ? 4.150 : 3.600, livre = H - cima - baixo;
-  px = Math.max(30, Math.min(livre / alto, W / (E ? E.larg : cav ? 5 : modo ? 3.700 : 3.300), 190)); const sobra = Math.max(0, livre - px * alto) * .42, tg = Math.tan(cam.fov * PI / 360);
+  px = Math.max(30, Math.min(livre / alto, W / (E ? E.larg : cav ? 5 : modo ? 3.700 : 3.300), 190)); const sobra = Math.max(0, livre - px * alto) * .42; px /= escAlvo(); const tg = Math.tan(cam.fov * PI / 360);
   quadro.d1 = H / (2 * px * tg); quadro.p1 = E ? E.p : modo === 'piquenique' ? .4 : modo ? .13 : 0; quadro.y1 = (H / 2 - baixo - sobra) / px - (E ? E.desce : 0); if (ja) { quadro.d = quadro.d1; quadro.y = quadro.y1; }
   cam.updateProjectionMatrix(); const mv = (quadro.d1 + 30) * tg; astro.position.set(-mv * cam.aspect * .52, quadro.y1 + mv * (HORAS[hora || 'dia'].y * 1.250 - .5) * (E ? .62 : 1), -30); astro.scale.setScalar(Math.min(1.500, .8 + cam.aspect * .3));
   nuvens.forEach(n => n.position.y = quadro.y1 + (quadro.d1 + 16) * tg * (.28 + n.userData.y * .12));
@@ -1114,7 +1169,7 @@ function opiniao() {
   return [f.join(' '), l.roupa ? ANIMA_ROUPA[l.roupa] : ['giro', 'danca', 'pose'][i % 3]];
 }
 function opina() { const [f, a] = opiniao(); evento('roupa'); reage(a, a === 'pulo' ? .9 : 3.200); diz(f); if (a !== 'pulo') { SOM.amei(); chuva('cora', 5); chuva('estr', 4); } }
-let espera; function vesteAgora(l, opinar = true) { mem.look = { ...VAZIO, ...l }; guarda(); veste(R, mem.look); vento = 6; mola.sq.v -= 2.500; if (dormindo) { dormindo = false; botaoSono(); } parado = 0; SOM.troca(); mede(); desenhaGrade(); clearTimeout(espera); if (opinar) espera = setTimeout(opina, 750); }
+let espera; function vesteAgora(l, opinar = true) { mem.look = { ...VAZIO, ...l }; guarda(); previa = ''; veste(R, mem.look); const quieto = noArmario(); vento = quieto ? 1.5 : 6; if (!quieto) mola.sq.v -= 2.500; if (dormindo) { dormindo = false; botaoSono(); } parado = 0; SOM.troca(); mede(); desenhaGrade(); clearTimeout(espera); if (quieto) mudou.look = true; else if (opinar) espera = setTimeout(opina, 750); }
 let aba = 'looks', vento = 0;
 const bolas = (el, cores, nomes, qual, f) => { el.replaceChildren(...cores.map((c, i) => { const b = document.createElement('button'), q = document.createElement('i'); b.className = 'bola'; b.setAttribute('aria-label', nomes[i]); b.setAttribute('aria-pressed', qual === i); q.style.background = c; b.append(q); b.onclick = () => f(i); return b; })); };
 function mini(chave, faz) { const c = document.createElement('canvas'); c.width = c.height = 160; if (cache[chave]) c.getContext('2d').drawImage(cache[chave], 0, 0); else { fila.push([chave, faz, c]); fazMini(); } return c; }
@@ -1128,27 +1183,81 @@ function fazMini() { if (ocupado) return; ocupado = true; setTimeout(function pa
   }
   c.getContext('2d').drawImage(cache[ch], 0, 0); setTimeout(passo, 0);
 }, 0); }
-const miniLook = l => () => { if (!R2) { R2 = criaRobo(); rosto(R2.fc, 'feliz', mem.det, 0, 0, 1, 0, 0); } veste(R2, l); return R2.raiz; };
+const miniLook = l => () => { if (!R2) { R2 = criaRobo(); vesteCorpo(R2); rosto(R2.fc, 'feliz', ledParado(), 0, 0, 1, 0, 0); } veste(R2, l); return R2.raiz; };
 const miniPeca = (s, id, i) => () => { const g = new T.Group(), l = { ...VAZIO, [s]: id, c1: [0, 6, 4, 7, 0, 6, 0, 4, 5][i % 9], c2: [0, 4, 2, 5, 6, 3, 0, 5, 1][i % 9] }; for (const [w, o] of montaPeca(s, id, l)) { const h = new T.Group(); if (w === 'bracoE' || w === 'bracoD') { const k = w === 'bracoE' ? -1 : 1; h.position.set(k * .7, 1.280, 0); h.rotation.z = k * .28; } h.add(o); g.add(h); } return g; };
 function item(nome, on, vis, f, apaga) { const d = document.createElement('div'), b = document.createElement('button'); d.className = 'item'; b.setAttribute('aria-pressed', on); b.append(vis, document.createTextNode(nome)); b.onclick = () => { ligaSom(); f(); }; d.append(b); if (apaga) { const x = document.createElement('button'), s = document.createElement('span'); x.className = 'tira'; x.setAttribute('aria-label', 'Apagar ' + nome); s.textContent = '×'; x.append(s); x.onclick = apaga; d.append(x); } return d; }
 const nada = () => { const s = document.createElement('div'); s.className = 'nada'; s.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m6 18 12-12"/></svg>'; return s; };
 let abaFeita = '';
 function desenhaGrade() {
   if ($('p-roupas').hidden) return; const g = $('grade'), l = mem.look, topo = g.scrollTop, lado = g.scrollLeft;
-  $('abas').replaceChildren(...[['looks', 'Looks'], ...Object.entries(SLOTS)].map(([k, n]) => { const b = document.createElement('button'); b.role = 'tab'; b.textContent = n; b.setAttribute('aria-selected', aba === k); b.onclick = () => { aba = k; desenhaGrade(); }; return b; }));
+  const noCorpo = abaR === 'corpo'; $('p-roupas').querySelectorAll('.troca button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === abaR)); for (const k of ['b-opina', 'b-sorteia', 'b-guarda']) $(k).parentElement.hidden = noCorpo; $('cor-lista').parentElement.hidden = false; $('cor-lista').parentElement.classList.remove('led'); g.classList.toggle('linhas', noCorpo && abaC === 'cor');
+  $('abas').replaceChildren(...(noCorpo ? Object.entries(CORPO_ABAS) : [['looks', 'Looks'], ...Object.entries(SLOTS)]).map(([k, n]) => { const b = document.createElement('button'); b.role = 'tab'; b.textContent = n; b.setAttribute('aria-selected', (noCorpo ? abaC : aba) === k); b.onclick = () => { if (noCorpo) { abaC = k; mede(); } else aba = k; desenhaGrade(); }; return b; })); espiaCorpo();
+  if (noCorpo) { gradeCorpo(g); g.scrollTop = abaFeita === abaC ? topo : 0; g.scrollLeft = abaFeita === abaC ? lado : 0; abaFeita = abaC; return; }
   const lista = aba === 'looks' ? [item('Sem roupa', mesma(l, VAZIO), nada(), () => vesteAgora({ ...VAZIO, c1: l.c1, c2: l.c2 })),
     ...mem.meus.map((m, i) => item(m.nome, JSON.stringify(m.v) === JSON.stringify(l), mini('m' + JSON.stringify(m.v), miniLook(m.v)), () => vesteAgora(m.v), () => { mem.meus.splice(i, 1); guarda(); desenhaGrade(); })),
     ...LOOKS.map(q => item(q.nome, mesma(q.v, l), mini('l' + q.id, miniLook(q.v)), () => vesteAgora(q.v)))]
     : [item('Nada', !l[aba], nada(), () => vesteAgora({ ...l, [aba]: '' })), ...Object.entries(PECAS[aba]).map(([id, p], i) => item(p[0], l[aba] === id, mini(aba + id, miniPeca(aba, id, i)), () => vesteAgora({ ...l, [aba]: id })))];
   g.replaceChildren(...lista); g.scrollTop = abaFeita === aba ? topo : 0; g.scrollLeft = abaFeita === aba ? lado : 0; abaFeita = aba;
-  const c = aba === 'looks' || aba === 'roupa' ? 'c1' : 'c2'; $('cor-nome').textContent = c === 'c1' ? 'Roupa' : 'Acessórios'; bolas($('cor-lista'), CORES, NOMES_COR, l[c], i => vesteAgora({ ...mem.look, [c]: i }));
+  const c = aba === 'looks' || aba === 'roupa' ? 'c1' : 'c2'; $('cor-nome').textContent = c === 'c1' ? 'Roupa' : 'Detalhe'; bolas($('cor-lista'), CORES, NOMES_COR, l[c], i => vesteAgora({ ...mem.look, [c]: i }));
 }
-$('b-opina').onclick = () => { ligaSom(); clearTimeout(espera); opina(); };
+$('b-opina').onclick = () => { ligaSom(); clearTimeout(espera); mudou.look = false; opina(); };
 $('b-sorteia').onclick = () => { ligaSom(); sorteia(); };
 $('b-guarda').onclick = () => { ligaSom(); const l = mem.look, u = Object.keys(SLOTS).filter(s => l[s]); if (!u.length) return diz('Me veste primeiro, aí a gente guarda!'); clearTimeout(espera); if (!mem.meus.some(m => JSON.stringify(m.v) === JSON.stringify(l))) { mem.meus.unshift({ nome: 'Meu look ' + (mem.meus.reduce((a, m) => Math.max(a, +m.nome.split(' ')[2] || 0), 0) + 1), v: { ...l } }); mem.meus.length = Math.min(mem.meus.length, 24); guarda(); } aba = 'looks'; abaFeita = ''; desenhaGrade(); reage('feliz', 1.800, 'guardou'); SOM.amei(); };
 
+/* ---------- Corpo: olhos, antena, símbolo, luzes, cores e tamanho (fica dentro de Roupas) ---------- */
+const LEDS = [['', 'Igual aos detalhes'], ['#6cc7f5', 'Azul-claro'], ['#3f7bff', 'Azul'], ['#45e6d0', 'Turquesa'], ['#5fe07a', 'Verde'], ['#ffd23e', 'Amarelo'], ['#ff9a3e', 'Laranja'], ['#ff6464', 'Vermelho'], ['#ff7fc2', 'Rosa'], ['#b98cff', 'Lilás'], ['#ffffff', 'Branco'], ['arco', 'Arco-íris']];
+const LUZES = { viva: ['Viva', 'Brilha e pulsa quando ele se anima'], fixa: ['Fixa', 'Sempre acesa, sem mudar'], respira: ['Respirando', 'Acende e apaga devagar'], pisca: ['Piscando', 'Pisca no ritmo'] };
+const CORPO_ABAS = { olho: 'Olhos', antena: 'Antena', simbolo: 'Barriga', luz: 'Luzes', cor: 'Cores', tam: 'Tamanho' };
+const FALA_CORPO = {
+  olho: ['Uau, agora eu te vejo com outros olhos! Literalmente.', 'Pisquei e fiquei diferente. Gostei!', 'Com esses olhos eu ganho qualquer jogo de encarar.'], antena: ['Antena nova! Já estou pegando até rádio de outro planeta.', 'Ficou ótima! O sinal melhorou uns 300%.', 'Alô? Alô? Testando a antena nova... perfeito!'],
+  simbolo: ['Olha a minha barriga nova! Agora sou eu e mais ninguém.', 'Esse símbolo tem tudo a ver comigo, né?', 'Gostei tanto que vou andar de barriga pra fora.'], luz: ['Apaga a luz do quarto pra ver isso aqui!', 'Estou brilhando! Quer dizer, mais do que o normal.', 'Luz nova, vida nova. Olha esse brilho!'],
+  cor: ['Pintura nova! Cuidado que ainda está fresca.', 'Me olhei no reflexo do meu próprio vidro. Arrasei.', 'Que cor linda{n}! Parece que eu saí da loja hoje.'], p: ['Ei! Quem aumentou o mundo?', 'Fiquei do tamanho de um lanche. Não me come, tá?', 'Daqui de baixo as flores parecem árvores!'], m: ['Voltei ao meu tamanho! Já estava com saudade dos meus pés.', 'Ufa, cresci! Nem precisei comer verdura.', 'Pronto, agora eu alcanço a sua mão de novo.']
+};
+const ledCor = () => mem.led === 'arco' ? 'hsl(' + (tempo * 45 % 360 | 0) + ' 92% 68%)' : mem.led || mem.det;
+const ledParado = () => mem.led === 'arco' ? '#ff8fbe' : mem.led || mem.det;
+const quadraCor = (ch, x) => ch in x ? ch : Object.keys(x)[0]; // memória antiga ou estranha cai no padrão
+function vesteCorpo(r = R) { mem.olho = OLHO = quadraCor(mem.olho, OLHOS); montaAntena(r, quadraCor(mem.antena, ANTENAS)); trocaSimbolo(r, quadraCor(mem.simbolo, SIMBOLOS)); pintaLuz(); }
+// sem cor própria, a luz é branca com um toque dos detalhes; com cor escolhida, ela acende inteira naquela cor
+function pintaLuz() { M.luz.emissive.set(ledParado()); const propria = mem.led && mem.led !== mem.det; M.luz.color.set(propria ? ledParado() : '#fff'); if (propria) M.luz.color.multiplyScalar(.45); }
+let abaR = 'roupas', abaC = 'olho', mudou = { look: false, corpo: [] }, previa = '';
+// enquanto a pessoa mexe no guarda-roupa ele só troca as peças; a reação vem uma vez, quando ela termina
+const noArmario = () => !$('p-roupas').hidden;
+function espiaCorpo() { // tira por um instante o que cobre a parte que está sendo escolhida
+  const c = noArmario() && abaR === 'corpo' ? abaC : '', l = { ...mem.look }; if (c === 'simbolo') l.roupa = l.pescoco = ''; if (c === 'antena') l.cabeca = ''; if (c === 'olho') l.rosto = ''; const k = JSON.stringify(l); if (k !== previa) { previa = k; veste(R, l); mede(); }
+}
+function mudaCorpo(k, v, q) { ligaSom(); if (mem[k] === v) return; mem[k] = v; guarda(); vesteCorpo(); aplica(); if (k !== 'tam') { for (const c in cache) if (c[0] !== 'r') delete cache[c]; R2 = null; } mudou.corpo = [...mudou.corpo.filter(x => x !== q), q]; parado = 0; SOM.troca(); mede(); desenhaGrade(); }
+function fimRoupas(id) {
+  previa = ''; veste(R, mem.look); const m = mudou; mudou = { look: false, corpo: [] }; if (id || (!m.look && !m.corpo.length)) return; clearTimeout(espera);
+  espera = setTimeout(() => { if (modo || painelAberto() || dormindo || calma || quieta()) return; const q = m.corpo.pop(); if (m.look || !q) return opina(); reage(q === 'tam' ? mem.tam === 'p' ? 'pequenino' : 'orgulho' : sorte(['orgulho', 'giro', 'pose']), 3.2); diz(sorte(FALA_CORPO[q === 'tam' ? mem.tam : q])); SOM.amei(); chuva('estr', 5); }, 550);
+}
+HUMOR.pequenino = { r: t => t < 1.2 ? 'susto' : 'curioso', f: (t, g) => { g.hp = -.22; g.hy = t < 2.4 ? S(t * 3.2) * .6 : 0; g.aE = g.aD = .8 + S(t * 9) * .15; g.y = t > 2.5 && t < 2.8 ? .4 : 0; } };
+const quadrinho = f => { const c = document.createElement('canvas'); c.width = c.height = 160; f(c.getContext('2d')); return c; };
+function gradeCorpo(g) {
+  const Q = abaC, T2 = (k, L) => Object.entries(L).map(([id, p]) => item(p[0], mem[k] === id, k === 'olho' ? quadrinho(c => { c.fillStyle = '#141a2c'; c.beginPath(); c.roundRect(6, 30, 148, 100, 34); c.fill(); const o = quadrinho(() => {}); o.width = 512; o.height = 368; OLHO = id; rosto(o.getContext('2d'), 'calmo', ledParado(), 0, 0, 1, 0, 0); OLHO = mem.olho; c.drawImage(o, 12, 32, 136, 98); }) : mini(k + id, k === 'antena' ? () => { const r = { antena: new T.Group(), alvos: [] }; montaAntena(r, id); return r.antena; } : () => { const s = new T.Group(), m = peca(geoSimbolo(id), M.luz.clone(), 0, 0, .06); s.add(peca(bloco(.3, .28, .05, 2.6), M.cor.clone()), m); return s; }), () => mudaCorpo(k, id, k)));
+  let l = []; if (Q === 'olho') l = T2('olho', OLHOS); if (Q === 'antena') l = T2('antena', ANTENAS); if (Q === 'simbolo') l = T2('simbolo', SIMBOLOS);
+  if (Q === 'luz') l = Object.entries(LUZES).map(([id, p]) => { const b = document.createElement('button'), s = document.createElement('small'); b.className = 'largo'; b.setAttribute('aria-pressed', mem.ledModo === id); s.textContent = p[1]; b.append(p[0], s); b.onclick = () => mudaCorpo('ledModo', id, 'luz'); return b; });
+  if (Q === 'tam') l = [['p', 'Pequeno', 'Cabe na palma da mão. Nos jogos ele volta ao médio', .62], ['m', 'Médio', 'O tamanho de sempre', 1]].map(([id, n, d, e]) => { const b = document.createElement('button'), s = document.createElement('small'); b.className = 'largo'; b.setAttribute('aria-pressed', mem.tam === id); s.textContent = d; b.append(quadrinho(c => { c.fillStyle = '#9fd98a'; c.beginPath(); c.ellipse(80, 142, 62, 12, 0, 0, 7); c.fill(); eli2(c, 80, 142 - 62 * e, 1.95 * e); }), n, s); b.onclick = () => mudaCorpo('tam', id, 'tam'); return b; });
+  if (Q === 'cor') l = [['cor-det', 'Detalhes'], ['cor-corpo', 'Corpo']].map(([id, n]) => { const d = document.createElement('div'), s = document.createElement('span'); d.className = 'cores inteira'; s.textContent = n; d.append(s, coresCorpo[id]); return d; });
+  g.replaceChildren(...l); const led = Q !== 'cor' && Q !== 'tam'; $('cor-lista').parentElement.hidden = !led; $('cor-nome').textContent = 'Luz'; $('cor-lista').parentElement.classList.toggle('led', led); if (led) { bolas($('cor-lista'), LEDS.map(x => x[0] === 'arco' ? 'conic-gradient(#ff6464,#ffd23e,#5fe07a,#45c8ff,#b98cff,#ff6464)' : x[0] || mem.det), LEDS.map(x => x[1]), LEDS.findIndex(x => x[0] === mem.led), i => mudaCorpo('led', LEDS[i][0], 'luz')); }
+}
+// as cores saíram dos Ajustes e moram aqui agora
+const coresCorpo = { 'cor-det': $('cor-det'), 'cor-corpo': $('cor-corpo') }; { for (const k in coresCorpo) { const cx = coresCorpo[k].closest('.form > div'); coresCorpo[k].remove(); cx?.remove(); }
+  const st = document.createElement('style'); st.textContent = '.troca{display:flex;background:#e9f3fb;border-radius:22px;padding:3px}.topo .troca button{width:auto;font-size:17px;font-weight:700;padding:0 18px;border-radius:19px;min-height:40px;line-height:1.1}.troca [aria-pressed=true]{background:var(--ink);color:#fff}#grade .largo{flex:0 0 156px;background:#e9f3fb;border:3px solid transparent;border-radius:18px;padding:10px 12px;font-weight:700;line-height:1.2;display:grid;align-content:center;justify-items:center;gap:3px;text-align:center}#grade .largo[aria-pressed=true]{background:#fff3c4;border-color:var(--forte)}#grade .largo small{font-size:13px;font-weight:500;color:#4c5a75}#grade .largo canvas{width:64px;height:64px}#p-roupas .led>span{width:42px}#p-roupas .led .bola{flex-basis:24px}#p-roupas .led .bola i{width:21px;height:21px}#grade.linhas{display:grid;gap:4px;padding-block:14px}.cores.inteira{width:100%}.cores.inteira .bola{min-width:34px}'; document.head.append(st);
+  const h = $('p-roupas').querySelector('.topo h2'), t = document.createElement('div'); t.className = 'troca'; for (const [k, n] of [['roupas', 'Roupas'], ['corpo', 'Corpo']]) { const b = document.createElement('button'); b.textContent = n; b.dataset.k = k; b.onclick = () => { ligaSom(); abaR = k; abaFeita = ''; desenhaGrade(); }; t.append(b); } h.replaceWith(t); }
+
+/* ---------- tamanho: em vez de encolher só o corpo, o mundo cresce em volta dele, e tudo que ele segura continua encaixado ---------- */
+const PEQ = 1.55; let mundoE = 1;
+const escAlvo = () => mem.tam === 'p' && !modo && (!painelAberto() || noArmario() && abaR === 'corpo' && abaC === 'tam') ? PEQ : 1;
+const base1 = m1.position.clone(), base2 = m2.position.clone();
+function cresceMundo(e) { mundoE = e; chao.scale.setScalar(e); chao.position.y = -RAIO * e; m1.scale.setScalar(e); m2.scale.setScalar(e); m1.position.copy(base1).multiplyScalar(e); m2.position.copy(base2).multiplyScalar(e); jardim.scale.setScalar(e); }
+function tickCorpo(dt, c) {
+  const e = escAlvo(); if (Math.abs(mundoE - e) > .0005) cresceMundo(mundoE + (e - mundoE) * c); else if (mundoE !== e) cresceMundo(e);
+  const A = R.antVivo, ar = R.ar || 0; if (A?.roda) A.roda.rotation.y += dt * (2 + ar * 5) * (dormindo ? .25 : 1); if (A?.gira) A.gira.rotation.y = S(tempo * .8) * .6 * amp; if (A?.mola) { A.mola.scale.y = 1 + lim(-mola.y.v * .05 - mola.sq.v * .06, -.35, .4) + S(tempo * 3) * .02; A.mola.rotation.z = lim(-mola.x.v * .12 - mola.hr.v * .1, -.6, .6); }
+  if (mem.led === 'arco') { M.luz.emissive.setHSL(tempo * 45 % 360 / 360, .92, .6); M.luz.color.copy(M.luz.emissive).multiplyScalar(.45); } const l = mem.ledModo; if (!dormindo && l !== 'viva' && humor?.n !== 'bip') M.luz.emissiveIntensity = l === 'fixa' ? .95 : l === 'respira' ? .55 + S(tempo * 1.7) * .45 : S(tempo * 6) > -.2 ? 1.1 : .12;
+}
+
 /* ---------- painéis e ajustes ---------- */
-function abre(id) { for (const p of ['p-roupas', 'p-ajustes', 'p-chat', 'p-humor', 'p-jogos', 'p-descanso', 'p-musica']) $(p).hidden = p !== id; fechaBarra(); menuConv(false); if (id) { saiModo(); paraCalma(); } rodada++; if (document.body.classList.contains('teclado')) { document.activeElement?.blur?.(); setTimeout(encaixa, 80); } $('dock').hidden = $('b-lua').hidden = !!id || !!modo; document.body.classList.toggle('chat', id === 'p-chat'); $('b-humor').hidden = !!id; if (id === 'p-ajustes') listaLembra(); if (id === 'p-humor') painelHumor(); if (id === 'p-musica') painelMusica(); if (dormindo && id === 'p-roupas') acorda(true); if (id === 'p-roupas') desenhaGrade(); mede(); }
+function abre(id) { const doArmario = noArmario() && id !== 'p-roupas'; for (const p of ['p-roupas', 'p-ajustes', 'p-chat', 'p-humor', 'p-jogos', 'p-descanso', 'p-musica']) $(p).hidden = p !== id; fechaBarra(); menuConv(false); if (id) { saiModo(); paraCalma(); } rodada++; if (document.body.classList.contains('teclado')) { document.activeElement?.blur?.(); setTimeout(encaixa, 80); } $('dock').hidden = $('b-lua').hidden = !!id || !!modo; document.body.classList.toggle('chat', id === 'p-chat'); $('b-humor').hidden = !!id; if (id === 'p-ajustes') listaLembra(); if (id === 'p-humor') painelHumor(); if (id === 'p-musica') painelMusica(); if (dormindo && id === 'p-roupas') acorda(true); if (id === 'p-roupas') { clearTimeout(espera); desenhaGrade(); } if (doArmario) fimRoupas(id); mede(); }
 $('b-roupas').onclick = () => { ligaSom(); abre('p-roupas'); visto.add('roupa'); }; $('b-ajustes').onclick = () => { ligaSom(); abre('p-ajustes'); };
 document.querySelectorAll('[data-fecha]').forEach(b => b.onclick = () => { abre(''); if (jogando) birra(); }); addEventListener('keydown', e => { if (e.key === 'Escape') abre(''); });
 // Sem zoom: toques rápidos em sequência viram cliques normais, e a pinça é ignorada
@@ -1161,15 +1270,14 @@ $('b-chat').onclick = () => { ligaSom(); menuConv(false); abreChat(); };
 const DET = ['#6cc7f5', '#ff8a70', '#4fcf9a', '#b18cf5', '#ffcb3d', '#ff8fbe'], COR = [AZUL, '#ffffff', '#ffe9c9', '#ffd3df', '#cfe3ff', '#4a5068'];
 function aplica() {
   $('titulo').textContent = nomeTodo(); $('i-robo').value = mem.robo; $('i-nome').value = mem.nome; $('i-som').checked = mem.som; $('i-ia').checked = mem.ia && !!ia; $('i-ia').disabled = !ia;
-  M.corpo.color.set(mem.corpo); M.bum.color.set(R.corBum || mem.corpo); M.cor.color.set(mem.det); M.luz.emissive.set(mem.det);
-  bolas($('cor-det'), DET, ['Azul-claro', 'Coral', 'Menta', 'Lilás', 'Amarelo', 'Rosa'], DET.indexOf(mem.det), i => { mem.det = DET[i]; muda(); }); bolas($('cor-corpo'), COR, ['Azul', 'Branco', 'Creme', 'Rosado', 'Azulado', 'Grafite'], COR.indexOf(mem.corpo), i => { mem.corpo = COR[i]; muda(); });
+  M.corpo.color.set(mem.corpo); M.bum.color.set(R.corBum || mem.corpo); M.cor.color.set(mem.det); pintaLuz();
+  bolas(coresCorpo['cor-det'], DET, ['Azul-claro', 'Coral', 'Menta', 'Lilás', 'Amarelo', 'Rosa'], DET.indexOf(mem.det), i => mudaCorpo('det', DET[i], 'cor')); bolas(coresCorpo['cor-corpo'], COR, ['Azul', 'Branco', 'Creme', 'Rosado', 'Azulado', 'Grafite'], COR.indexOf(mem.corpo), i => mudaCorpo('corpo', COR[i], 'cor'));
   $('seg-hora').replaceChildren(...[['auto', 'Automática'], ...Object.entries(HORAS).map(([k, v]) => [k, v.n])].map(([k, n]) => { const b = document.createElement('button'); b.textContent = n; b.setAttribute('aria-pressed', mem.hora === k); b.onclick = () => { mem.hora = k; guarda(); aplica(); pintaCeu(); }; return b; }));
 }
-function muda() { ligaSom(); guarda(); aplica(); for (const k in cache) if (k[0] !== 'r') delete cache[k]; R2 = null; reage('feliz', 1.600, 'corpo'); SOM.bip(); }
 $('i-robo').oninput = e => { mem.robo = e.target.value.trimStart(); guarda(); $('titulo').textContent = nomeTodo(); }; $('i-robo').onchange = () => { if (mem.robo.trim()) { reage('feliz', 1.800, 'nome'); SOM.amei(); } };
 $('i-nome').oninput = e => { mem.nome = e.target.value.trimStart(); guarda(); }; $('i-nome').onchange = () => { if (mem.nome.trim()) { reage('toca', 1.200, 'prazer'); SOM.carinho(); } };
 $('i-som').onchange = e => { mem.som = e.target.checked; guarda(); ligaSom(); SOM.bip(); };
-let certeza; $('b-apaga').onclick = e => { const b = e.currentTarget; if (!certeza) { b.textContent = 'Apagar tudo, até a conversa? Toque de novo'; certeza = setTimeout(() => { certeza = 0; b.textContent = 'Apagar a memória dele'; }, 4000); return; } clearTimeout(certeza); certeza = 0; b.textContent = 'Apagar a memória dele'; try { localStorage.removeItem(CHAVE); } catch {} mem = { ...PADRAO, look: { ...VAZIO }, meus: [], gostos: [], lembra: [], aprendeu: [], achou: {}, provou: {}, jogos: null, ajMus: {}, eli: 1, adison: 1, britSp: 1 }; nasceHumor(); limpaConversa(); listaLembra(); aplica(); pintaCeu(); veste(R, mem.look); mede(); reage('acorda', 1.900); diz('Memória limpa! Oi, eu sou o {r}. A gente se conhece?'); };
+let certeza; $('b-apaga').onclick = e => { const b = e.currentTarget; if (!certeza) { b.textContent = 'Apagar tudo, até a conversa? Toque de novo'; certeza = setTimeout(() => { certeza = 0; b.textContent = 'Apagar a memória dele'; }, 4000); return; } clearTimeout(certeza); certeza = 0; b.textContent = 'Apagar a memória dele'; try { localStorage.removeItem(CHAVE); } catch {} mem = { ...PADRAO, look: { ...VAZIO }, meus: [], gostos: [], lembra: [], aprendeu: [], achou: {}, provou: {}, jogos: null, ajMus: {}, eli: 1, adison: 1, britSp: 1 }; nasceHumor(); limpaConversa(); listaLembra(); vesteCorpo(); aplica(); pintaCeu(); veste(R, mem.look); mede(); reage('acorda', 1.900); diz('Memória limpa! Oi, eu sou o {r}. A gente se conhece?'); };
 
 var ia, ouvindoVoz; ia = null; ouvindoVoz = false; // usados também em aplica()
 
@@ -2335,7 +2443,7 @@ const PRESENTES = {
   trevo: ['Trevo de quatro folhas', 'Procurei um tempão! Dizem que dá sorte.', () => { const g = new T.Group(), m = mat('#3fb85a', .6); for (let i = 0; i < 4; i++) { const a = i * PI / 2 + PI / 4; for (const s of [-1, 1]) { const p = peca(new T.SphereGeometry(.11, 14, 10), m, Math.cos(a + s * .32) * .18, .12 + S(a + s * .32) * .18, 0); p.scale.z = .35; g.add(p); } } const c = peca(new T.CylinderGeometry(.02, .025, .4, 8), m, .04, -.18, 0); c.rotation.z = .2; g.add(c); return g; }],
   concha: ['Concha', 'Encosta no ouvido. Dá para ouvir a minha ventoinha!', () => { const g = new T.Group(); for (let i = 0; i < 7; i++) { const p = deitaZ(peca(new T.TorusGeometry(.2 - i * .027, .075 - i * .008, 10, 24), mat(i % 2 ? '#ffc9b0' : '#ff9f8a', .45), 0, -.16 + i * .075, 0)); g.add(p); } g.rotation.z = -.5; return g; }],
   lua: ['Pedrinha da lua', 'Essa eu ganhei de uma nave. É segredo, tá?', () => { const m = mat('#c9d3ee', .9, { emissive: '#6f8cff', emissiveIntensity: .25, flatShading: true }); return peca(new T.IcosahedronGeometry(.28, 0), m); }],
-  carta: ['Cartinha', 'Eu escrevi: “Você é a minha pessoa preferida.” Não ri da letra!', () => { const g = new T.Group(); g.add(peca(bloco(.34, .23, .03, 8), mat('#fff6e0', .8))); for (const s of [-1, 1]) { const l = cubo('#e8d3a8', .17, .012, .01); l.position.set(s * .15, .09, .035); l.rotation.z = s * .55; g.add(l); } const c = R.coracao.clone(); c.material = mat('#ff4f79', .4); c.geometry = R.coracao.geometry.clone(); c.position.set(0, 0, .04); c.scale.setScalar(.8); g.add(c); return g; }],
+  carta: ['Cartinha', 'Eu escrevi: “Você é a minha pessoa preferida.” Não ri da letra!', () => { const g = new T.Group(); g.add(peca(bloco(.34, .23, .03, 8), mat('#fff6e0', .8))); for (const s of [-1, 1]) { const l = cubo('#e8d3a8', .17, .012, .01); l.position.set(s * .15, .09, .035); l.rotation.z = s * .55; g.add(l); } const c = R.coracao.clone(); c.material = mat('#ff4f79', .4); c.geometry = geoSimbolo('coracao'); c.position.set(0, 0, .04); c.scale.setScalar(.8); g.add(c); return g; }],
   biscoito: ['Biscoito com a minha cara', 'Assei com a minha própria temperatura. Está quentinho!', () => { const g = new T.Group(), b = '#d9964a'; g.add(peca(bloco(.33, .26, .06, 4), mat(b, .9)), peca(bloco(.26, .18, .03, 4), mat('#6b3f1d', .9), 0, 0, .05), peca(new T.SphereGeometry(.05, 10, 8), mat(b, .9), 0, .36, 0), peca(new T.CylinderGeometry(.02, .02, .12, 6), mat(b, .9), 0, .29, 0)); for (const s of [-1, 1]) g.add(peca(new T.SphereGeometry(.04, 10, 8), mat('#fff6e0', .6), s * .11, .02, .08)); return g; }],
   coroa: ['Coroa de flores', 'Fiz com flores que já tinham caído. Fica lindo em você!', () => { const g = new T.Group(); g.add(peca(new T.TorusGeometry(.27, .03, 8, 30), mat('#3c9a45', .8))); ['#ff7fb0', '#ffd23e', '#b98cff', '#ffffff', '#ff9f4a', '#7fc9ff'].forEach((c, i) => { const f = flor3D(c, '#fff3b0'), a = i * PI / 3; f.position.set(Math.cos(a) * .27, S(a) * .27, .03); f.scale.setScalar(.75); g.add(f); }); return g; }],
   pilha: ['Pilha extra', 'É para quando você estiver sem energia. Eu divido!', () => { const g = new T.Group(); g.add(peca(new T.CylinderGeometry(.15, .15, .3, 24), mat('#22263a', .4), 0, -.06, 0), peca(new T.CylinderGeometry(.152, .152, .16, 24), mat('#ff9a2e', .35), 0, .17, 0), peca(new T.CylinderGeometry(.06, .06, .06, 16), mat('#c9d1de', .3), 0, .28, 0)); g.rotation.z = .3; return g; }],
@@ -2517,15 +2625,15 @@ function passo(dt) {
   // rosto
   proxPisca -= dt; if (proxPisca < 0) proxPisca = 2 + Math.random() * 3.500; pisca = proxPisca < .15 ? Math.abs(proxPisca - .075) / .075 : 1; tickFala(dt);
   const r = humor?.r, e = dormindo ? 'dorme' : typeof r === 'function' ? r(humor.t) : r || (hora === 'noite' && parado > 45 && !ep ? 'sono' : ep ? 'calmo' : rostoHumor());
-  if (quadroN++ % 2 === 0) { rosto(R.fc, e, mem.det, dormindo ? 0 : lx, dormindo ? .3 : ly, pisca, amplFala, t); R.ftex.needsUpdate = true; }
+  if (quadroN++ % 2 === 0) { rosto(R.fc, e, ledCor(), dormindo ? 0 : lx, dormindo ? .3 : ly, pisca, amplFala, t); R.ftex.needsUpdate = true; }
   // câmera
-  const c = Math.min(1, dt * 7); quadro.d += (quadro.d1 - quadro.d) * c; quadro.y += (quadro.y1 - quadro.y) * c; quadro.p += (quadro.p1 - quadro.p) * c; cam.position.set(0, quadro.y + quadro.d * S(quadro.p), quadro.d * Math.cos(quadro.p)); cam.rotation.x = -quadro.p;
+  const c = Math.min(1, dt * 7); tickCorpo(dt, c); quadro.d += (quadro.d1 - quadro.d) * c; quadro.y += (quadro.y1 - quadro.y) * c; quadro.p += (quadro.p1 - quadro.p) * c; cam.position.set(0, quadro.y + quadro.d * S(quadro.p), quadro.d * Math.cos(quadro.p)); cam.rotation.x = -quadro.p;
 }
 passo.q = 0;
 const pinta = () => gl.render(cena, cam);
 
 /* ---------- começa ---------- */
-nasceHumor(); aplica(); veste(R, mem.look); hora = null; mede(true); pintaCeu(); mede(true); setInterval(pintaCeu, 60000);
+nasceHumor(); vesteCorpo(); aplica(); veste(R, mem.look); hora = null; mede(true); pintaCeu(); mede(true); setInterval(pintaCeu, 60000);
 const faz = Date.now() - mem.ultima; if (!mem.ultima) { fala1('primeira'); reage('toca', 1.300); } else chega('', faz > 3 * 864e5 ? 'Eu estava com saudade{n}. Muita!' : mem.vida.a < 78 ? motivo() : ''); mem.ultima = Date.now(); guarda(); setInterval(() => { if (Date.now() - mem.vida.desde > PERIODO) { novoHumor(); mostraHumor(); } }, 6e4);
 let ant = 0, roda = true; function quadroJs(n) { if (roda) { requestAnimationFrame(quadroJs); if (dormindo && n - ant < 30) return; passo(Math.min(.05, (n - ant) / 1000 || .016)); ant = n; pinta(); } }
 requestAnimationFrame(quadroJs);
@@ -2552,7 +2660,7 @@ if (!noClaude) {
     lido = c; b2.textContent = 'Confirmar troca'; b2.classList.add('forte'); conta2('Achei a cópia' + (c.data ? ' de ' + dataBr(c.data) : '') + (c.m.robo ? ', do ' + c.m.robo : '') + '. Ela vai trocar a memória de agora. Toque em "Confirmar troca" se for isso mesmo.'); some = setTimeout(() => { volta(); conta2(); }, 30000); };
 }
 // Sem internet: o sw.js guarda uma cópia do site no aparelho. A versão é a data da publicação
-const VERSAO = '23/12/2026, 19:55';
+const VERSAO = '23/12/2026, 20:06';
 if (!noClaude && location.protocol === 'https:') {
   const cx = cria2('div'), p = cria2('p', '', 'Guardando uma cópia dele neste aparelho...'), bt = cria2('button', 'bt', 'Buscar versão nova'), sw = navigator.serviceWorker, diga = t => p.textContent = t; bt.type = 'button'; bt.style.cssText = 'width:100%;margin-top:8px';
   cx.id = 'sem-net'; cx.append(cria2('b', '', 'Usar sem internet'), p, cria2('p', '', 'Versão de ' + VERSAO + '.'), bt); $('i-som').closest('label').before(cx);
