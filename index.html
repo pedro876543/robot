@@ -371,6 +371,8 @@ function criaRobo() {
   const cs = new T.Shape(), k = .13; cs.moveTo(0, -k * .9); cs.bezierCurveTo(-k * 1.5, k * .1, -k * .8, k * 1.1, 0, k * .35); cs.bezierCurveTo(k * .8, k * 1.1, k * 1.5, k * .1, 0, -k * .9);
   R.coracao = peca(new T.ExtrudeGeometry(cs, { depth: .03, bevelSize: .015, bevelThickness: .015, bevelSegments: 3 }), M.luz, 0, .95, .62); R.barriga.add(R.coracao);
   R.corpo.add(R.barriga, peca(new T.CylinderGeometry(.24, .3, .22, 24), M.junta, 0, 1.55, 0));
+  // bumbum: duas bolinhas soltas, cada uma com a sua mola
+  M.bum = M.corpo.clone(); R.bum = [-1, 1].map(s => { const g = new T.Group(); g.position.set(s * .23, .7, -.42); g.add(peca(new T.SphereGeometry(.31, 32, 24), M.bum)); g.visible = false; R.corpo.add(g); return g; });
   // pernas
   for (const s of [-1, 1]) {
     const g = new T.Group(); g.position.set(s * .33, .42, 0);
@@ -519,7 +521,7 @@ function solta(o) { o.removeFromParent(); o.traverse(m => { if (m.isMesh) { m.ge
 function veste(R, l) {
   (R.vestido || []).forEach(solta); R.vestido = []; R.animados = [];
   for (const s in SLOTS) for (const [onde, o] of montaPeca(s, l[s], l)) { R.ancora[onde].add(o); R.vestido.push(o); o.traverse(m => { if (m.userData.anima) R.animados.push(m.userData.anima); }); }
-  R.barriga.visible = !l.roupa; R.antena.visible = !(l.cabeca && PECAS.cabeca[l.cabeca]?.[2]);
+  R.corBum = l.roupa ? CORES[l.c1] : null; M.bum.roughness = l.roupa ? .85 : M.corpo.roughness; M.bum.color.set(R.corBum || M.corpo.color); R.barriga.visible = !l.roupa; R.antena.visible = !(l.cabeca && PECAS.cabeca[l.cabeca]?.[2]);
 }
 
 </script><script>
@@ -949,7 +951,7 @@ new ResizeObserver(() => { const w = W, h = H; mede(); if (w !== W || h !== H) p
 /* ---------- molas: tudo se mexe com inércia ---------- */
 const mola = {}, REP = { hp: 0, hy: 0, hr: 0, rr: 0, bp: 0, sq: 1, y: 0, x: 0, aE: .28, aD: .28, fE: 0, fD: 0, pE: 0, pD: 0 };
 for (const k in REP) mola[k] = { x: REP[k], v: 0, k: 130, d: 13 }; Object.assign(mola.x, { k: 60, d: 9 }); Object.assign(mola.sq, { k: 260, d: 14 });
-let giro = 0, vGiro = 0, livreEm = 0, extra = 0, tempo = 0, viraD = 0, bam = 0, bamY = 0;
+let giro = 0, vGiro = 0, livreEm = 0, extra = 0, tempo = 0, viraD = 0, bam = 0, bamY = 0; const BUM = [0, 1].map(() => ({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 })); let bumV = [0, 0, 0], bumA = 0;
 
 /* ---------- humores: cada um mexe no corpo (g) conforme o tempo (t) ---------- */
 const S = Math.sin, HUMOR = {
@@ -1021,6 +1023,16 @@ function toca(p) {
   else if (p === 'pe') { reage('pulo', .9, novo && 'pe'); SOM.boing(); }
 }
 // Tapinha quando ele está de costas: pula, põe as mãos atrás e vira para reclamar
+const MEME = '02NRC81F61fgZQR4SIziLY'; // as bolinhas só aparecem na dança desta música
+// g.bA: um sobe e o outro desce; g.bJ: os dois juntos; g.bL: para os lados; g.bZ: para trás. O resto é a mola que balança sozinha.
+function mexeBum(dt, g) {
+  bumA += ((humor?.n === 'balada' && faixa?.id === MEME ? 1 : 0) - bumA) * Math.min(1, dt * 7); R.bum.forEach(b => b.visible = bumA > .02); if (bumA <= .02) return;
+  const v = [mola.x.v, mola.y.v + mola.sq.v * .5, mola.bp.v], ac = v.map((q, i) => lim(q - bumV[i], -3, 3)); bumV = v; const n = Math.max(1, Math.ceil(dt / .008)), h = dt / n;
+  BUM.forEach((b, i) => { const s = i ? 1 : -1, ay = ((g.bA || 0) * s + (g.bJ || 0)) * .085 * amp, ax = (g.bL || 0) * .06 * amp, az = -(g.bZ || 0) * .05 * amp;
+    b.vx -= ac[0] * .1; b.vy -= ac[1] * .14; b.vz += ac[2] * .08;
+    for (let k = n; k--;) { b.vx += ((ax - b.x) * 620 - b.vx * 13) * h; b.vy += ((ay - b.y) * 520 - b.vy * 11) * h; b.vz += ((az - b.z) * 620 - b.vz * 13) * h; b.x += b.vx * h; b.y += b.vy * h; b.z += b.vz * h; }
+    const x = .1 * Math.tanh(b.x / .1), y = .15 * Math.tanh(b.y / .15), z = .07 * Math.tanh(b.z / .07), e = lim(b.vy * .05, -.09, .09); R.bum[i].position.set(s * .23 + x, .7 + y, -.42 + z); R.bum[i].scale.set(1 - e * .6 - y * .35, 1 + e + y * .35, 1 - e * .4).multiplyScalar(bumA); R.bum[i].rotation.z = -x * 1.5; });
+}
 let protege = 0, tapinhas = 0, tapinhaEm = -99;
 function tapinha() {
   if (humor?.n === 'bumbum' && humor.t < .5) return; const deMal = humor?.n === 'birra'; tapinhas = tempo - tapinhaEm < 45 ? tapinhas + 1 : 1; tapinhaEm = tempo; clearTimeout(retomada); visto.add('bumbum');
@@ -1139,7 +1151,7 @@ $('b-chat').onclick = () => { ligaSom(); menuConv(false); abreChat(); };
 const DET = ['#6cc7f5', '#ff8a70', '#4fcf9a', '#b18cf5', '#ffcb3d', '#ff8fbe'], COR = [AZUL, '#ffffff', '#ffe9c9', '#ffd3df', '#cfe3ff', '#4a5068'];
 function aplica() {
   $('titulo').textContent = nomeTodo(); $('i-robo').value = mem.robo; $('i-nome').value = mem.nome; $('i-som').checked = mem.som; $('i-ia').checked = mem.ia && !!ia; $('i-ia').disabled = !ia;
-  M.corpo.color.set(mem.corpo); M.cor.color.set(mem.det); M.luz.emissive.set(mem.det);
+  M.corpo.color.set(mem.corpo); M.bum.color.set(R.corBum || mem.corpo); M.cor.color.set(mem.det); M.luz.emissive.set(mem.det);
   bolas($('cor-det'), DET, ['Azul-claro', 'Coral', 'Menta', 'Lilás', 'Amarelo', 'Rosa'], DET.indexOf(mem.det), i => { mem.det = DET[i]; muda(); }); bolas($('cor-corpo'), COR, ['Azul', 'Branco', 'Creme', 'Rosado', 'Azulado', 'Grafite'], COR.indexOf(mem.corpo), i => { mem.corpo = COR[i]; muda(); });
   $('seg-hora').replaceChildren(...[['auto', 'Automática'], ...Object.entries(HORAS).map(([k, v]) => [k, v.n])].map(([k, n]) => { const b = document.createElement('button'); b.textContent = n; b.setAttribute('aria-pressed', mem.hora === k); b.onclick = () => { mem.hora = k; guarda(); aplica(); pintaCeu(); }; return b; }));
 }
@@ -1774,10 +1786,10 @@ const DANCAS = {
     ({ g, b, q }) => { if (b < 4) { g.hy = b < 2 ? -.8 : .8; g.x = b < 2 ? -.3 : .3; g.sq = .92; br(g, .02, 1.95, .02, 1.95); } else { g.vira = suave((b - 4) / 2.5) * VOLTA; g.y = b > 6.5 && b < 7.2 ? .6 : 0; br(g, 2, .2); } }] },
   // Meme da turma
   '02NRC81F61fgZQR4SIziLY': { n: 'Rebolado de lata', luz: ['#ff2ec4', '#ffe23e', '#3ee6ff', '#ff5a2e'], ceu: ['#16031f', '#a3195b'], fala: 'Chama a turma que o morro virou baile!', r: ['orgulho', 'rindo', ({ b }) => b < 1 || b > 7 ? 'feliz' : 'espia', 'amou'], fim: [...CINTURA, 2.4, .3], p: [
-    ({ g, B, m }) => { g.bam = S(PI * B * 2); g.sq = .92 + Math.abs(S(PI * B * 2)) * .05; br(g, ...CINTURA); g.x = m * .3; g.hr = -m * .08; pes(g, S(PI * B * 2), .35); },
-    ({ g, b, B }) => { const k = b < 4 ? suave(b / 3.4) : 1 - suave((b - 4) / 3); g.bam = S(PI * B * 2) * (1 + k * .4); g.sq = .97 - k * .22 + S(PI * B * 4) * .02; br(g, .22, .95 - k * .25); g.bp = .1 + k * .12; g.hp = -.08 - k * .1; pes(g, S(PI * B * 2), .2); },
-    ({ g, b, B }) => { g.vira = b < 7 ? PI * suave(b / 1) : PI + PI * suave(b - 7); g.hy = b > 1 && b < 6.8 ? .85 : 0; g.bam = S(PI * B * (b < 4 ? 2 : 4)) * (b < 4 ? 1.35 : 1); g.bp = .22; g.sq = .88 + S(PI * B * 4) * .025; br(g, .25, .7); },
-    ({ g, q, B, s }) => { const w = PI * B; g.bam = S(w) * 1.3; g.bamY = Math.cos(w) * .5; g.x = [-.3, .3, .3, -.3][q % 4]; g.sq = .94; q % 4 < 2 ? br(g, 2.2 + s * .15, .3, ...CINTURA) : br(g, ...CINTURA, 2.2 + s * .15, .3); if (q > 5) { br(g, 2.3, .3); g.y = Math.abs(s) * .25; } }] },
+    ({ g, B, m }) => { const w = PI * B * 2; g.bam = S(w); g.bA = S(w); g.bL = S(w); br(g, ...CINTURA); g.sq = .97; g.hr = -m * .07; pes(g, S(w), .22); },
+    ({ g, b, B }) => { const w = PI * B, k = b < 1 ? 0 : suave((b - 1) / 5); g.vira = PI * suave(b / 1.2); g.hy = b > 1.2 ? .8 : 0; g.bL = Math.cos(w) * 1.5; g.bA = S(w) * 1.25; g.bam = Math.cos(w) * .6; g.bp = .14 + k * .1; g.sq = .98 - k * .16; br(g, .3, .55); },
+    ({ g, b, B }) => { g.vira = b < 7 ? PI : PI + PI * suave(b - 7); g.hy = b < 6.8 ? (b < 4 ? .85 : -.85) : 0; const w = PI * B * 2; g.bp = .22; g.sq = .84; br(g, .3, .55); if (b < 3.8) { g.bA = S(w) * 1.35; g.bL = Math.cos(w) * .4; } else if (b < 7) { g.bJ = S(w * 2) * 1.1; g.bZ = Math.cos(w * 2) * .6; } },
+    ({ g, b, q, B, s }) => { const w = PI * B * 2; g.vira = .95 * (q % 4 < 2 ? 1 : -1) * (b > 7 ? 1 - suave(b - 7) : 1); g.hy = -g.vira * .7; g.bA = S(w); g.bJ = S(w) * .5; g.bZ = Math.cos(w); g.bam = S(w) * .5; g.bp = .12; g.sq = .93; q % 4 < 2 ? br(g, 2.2 + s * .15, .3, ...CINTURA) : br(g, ...CINTURA, 2.2 + s * .15, .3); if (q > 5) br(g, 2.3, .3); }] },
   // Músicas dele
   bip: { n: 'Pista cheia', luz: ['#ff4fa0', '#36d6ff', '#ffd23e', '#8f6bff'], ceu: ['#1a0f45', '#7a2a86'], r: ['feliz', 'amou', 'rindo', 'orgulho'], fim: [2.3, .4, 2.3, .4], p: [
     ({ g, m, s }) => { ginga(g, m, .42); br(g, .7 + m * .6, 0, .7 - m * .6, 0); pes(g, m); g.y = Math.abs(s) * .13; },
@@ -2235,7 +2247,7 @@ function passo(dt) {
   const antes = viraD; { const d = (CALMO && humor?.n === 'balada' ? 0 : g.vira || 0) - viraD, w = d - Math.round(d / VOLTA) * VOLTA; viraD += w * Math.min(1, dt * 14); viraD -= Math.floor(viraD / VOLTA) * VOLTA; if (!g.vira && (viraD < .002 || VOLTA - viraD < .002)) viraD = 0; } let vDanca = Math.abs(viraD - antes); vDanca = Math.min(vDanca, VOLTA - vDanca) / Math.max(dt, .001); extra = viraD; if (humor?.volta && !CALMO) { const q = lim((humor.t - humor.volta[0]) / humor.volta[1], 0, 1); extra = (q * q * (3 - 2 * q)) * 2 * PI; }
   // aplica no corpo
   const m = k => mola[k].x, lado = lim(W / px / 2 - 1.250, .3, 2.400), x = lim(m('x'), -lado, lado); R.raiz.position.set(x, noChao(x, 0) + m('y') - .27 * senta, 0); R.raiz.rotation.set(m('bp') * .35, 0, m('rr') - x / RAIO); R.giro.rotation.y = giro + extra;
-  const q = lim(m('sq'), .7, 1.200), w = 1 / Math.sqrt(q); R.corpo.scale.set(w, q, w); bam += ((g.bam || 0) * amp - bam) * Math.min(1, dt * 26); bamY += ((g.bamY || 0) * amp - bamY) * Math.min(1, dt * 20); R.corpo.rotation.set(m('bp') * .5, bamY * .5, -bam * .17); R.corpo.position.set(bam * .13, 0, bamY * .1); const nY = 1.550 * q; R.cabeca.position.set(0, nY, m('bp') * .8); R.cabeca.rotation.set(m('hp') + m('bp') * .5, m('hy'), m('hr'), 'YXZ');
+  const q = lim(m('sq'), .7, 1.200), w = 1 / Math.sqrt(q); R.corpo.scale.set(w, q, w); bam += ((g.bam || 0) * amp - bam) * Math.min(1, dt * 26); bamY += ((g.bamY || 0) * amp - bamY) * Math.min(1, dt * 20); R.corpo.rotation.set(m('bp') * .5, bamY * .1, -bam * .045); R.corpo.position.set(bam * .035, 0, 0); mexeBum(dt, g); const nY = 1.550 * q; R.cabeca.position.set(0, nY, m('bp') * .8); R.cabeca.rotation.set(m('hp') + m('bp') * .5, m('hy'), m('hr'), 'YXZ');
   R.bracos.forEach((b, i) => { const s = i ? 1 : -1; b.position.set(s * .7 * w, 1.280 * q, m('bp') * .55); b.rotation.set(-m(i ? 'fD' : 'fE'), 0, s * m(i ? 'aD' : 'aE')); }); R.pernas.forEach((b, i) => { b.rotation.x = -m(i ? 'pD' : 'pE') - 1.350 * senta; });
   R.antena.rotation.set(-mola.hp.v * .05, 0, -mola.hr.v * .06 + mola.x.v * .05); R.coracao.scale.setScalar(1 + (humor?.n === 'feliz' ? Math.abs(S(t * 7)) * .25 : Math.max(0, S(t * 2.200)) * .06)); M.luz.emissiveIntensity = dormindo ? .25 + S(t * 1.500) * .12 : humor?.n === 'bip' ? 1.200 + S(t * 40) : .85;
   vento *= Math.exp(-dt * 2); const ar = vento + Math.abs(mola.x.v) + Math.abs(mola.y.v) * .7 + Math.abs(vGiro) * .5 + (extra !== viraD && extra < 6.200 ? 5 : 0) + Math.min(5, vDanca); R.ar = (R.ar || 0) + (ar - (R.ar || 0)) * Math.min(1, dt * 6); R.animados?.forEach(f => f(t, R.ar));
@@ -2259,7 +2271,7 @@ nasceHumor(); aplica(); veste(R, mem.look); hora = null; mede(true); pintaCeu();
 const faz = Date.now() - mem.ultima; if (!mem.ultima || faz > 3 * 864e5) fala1(!mem.ultima ? 'primeira' : 'saudade'); else if (mem.vida.a < 78) diz(sorte(['Oi{n}! ', 'Você chegou{n}! ']) + motivo()); else fala1(horaReal()); mem.ultima = Date.now(); guarda(); reage('toca', 1.300); setInterval(() => { if (Date.now() - mem.vida.desde > PERIODO) { novoHumor(); mostraHumor(); } }, 6e4);
 let ant = 0, roda = true; function quadroJs(n) { if (roda) { requestAnimationFrame(quadroJs); if (dormindo && n - ant < 30) return; passo(Math.min(.05, (n - ant) / 1000 || .016)); ant = n; pinta(); } }
 requestAnimationFrame(quadroJs);
-window.robo = { chamaNave, temIlha,  giraPara: v => { giro = v; vGiro = 0; livreEm = tempo + 4; },  RISCOS, desenho, cav: () => cav, ORDENS,  age, ATOS, SONHOS, sonha, finge, birra, acorda, aperto: () => aperto, humor: () => humor, sono: v => dormeT = v, sonho: () => sonho, noRosto, parado: v => parado = v,  COMPOE, instrumentos, BIPS, FIXAS, tocaMusica, tocando, lerLink, bat: () => bat, entraModo, abreJogo, comecaCalma, ESP, ep: () => ep, saiModo, naTela, emPx, rosas, poe, comidas: () => comidas, senta: () => senta, semVoz, cuida, evento, mem: () => mem, sente: (h, a) => { mem.vida = { h, m: 0, a: a ?? HUM[h].base, desde: Date.now() }; mostraHumor(); }, responde, abreChat, passo, pinta, reage, para: () => roda = false, veste: vesteAgora, toca, abre, estado: () => ({ humor: humor?.n, dormindo, fala: fala?.txt, giro, look: mem.look }), hora: h => { mem.hora = h; pintaCeu(); }, inclina: v => inclina = v, dorme };
+window.robo = { bum: () => R.bum[0].visible && R.bum[1].visible, chamaNave, temIlha,  giraPara: v => { giro = v; vGiro = 0; livreEm = tempo + 4; },  RISCOS, desenho, cav: () => cav, ORDENS,  age, ATOS, SONHOS, sonha, finge, birra, acorda, aperto: () => aperto, humor: () => humor, sono: v => dormeT = v, sonho: () => sonho, noRosto, parado: v => parado = v,  COMPOE, instrumentos, BIPS, FIXAS, tocaMusica, tocando, lerLink, bat: () => bat, entraModo, abreJogo, comecaCalma, ESP, ep: () => ep, saiModo, naTela, emPx, rosas, poe, comidas: () => comidas, senta: () => senta, semVoz, cuida, evento, mem: () => mem, sente: (h, a) => { mem.vida = { h, m: 0, a: a ?? HUM[h].base, desde: Date.now() }; mostraHumor(); }, responde, abreChat, passo, pinta, reage, para: () => roda = false, veste: vesteAgora, toca, abre, estado: () => ({ humor: humor?.n, dormindo, fala: fala?.txt, giro, look: mem.look }), hora: h => { mem.hora = h; pintaCeu(); }, inclina: v => inclina = v, dorme };
 }
 
 </script>
