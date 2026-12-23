@@ -2372,10 +2372,15 @@ nasceHumor(); aplica(); veste(R, mem.look); hora = null; mede(true); pintaCeu();
 const faz = Date.now() - mem.ultima; if (!mem.ultima || faz > 3 * 864e5) fala1(!mem.ultima ? 'primeira' : 'saudade'); else if (mem.vida.a < 78) diz(sorte(['Oi{n}! ', 'Você chegou{n}! ']) + motivo()); else fala1(horaReal()); mem.ultima = Date.now(); guarda(); reage('toca', 1.300); setInterval(() => { if (Date.now() - mem.vida.desde > PERIODO) { novoHumor(); mostraHumor(); } }, 6e4);
 let ant = 0, roda = true; function quadroJs(n) { if (roda) { requestAnimationFrame(quadroJs); if (dormindo && n - ant < 30) return; passo(Math.min(.05, (n - ant) / 1000 || .016)); ant = n; pinta(); } }
 requestAnimationFrame(quadroJs);
-// Sem internet: o sw.js guarda uma cópia do site no aparelho
-if (!noClaude && location.protocol === 'https:' && 'serviceWorker' in navigator) {
-  const p = cria2('p', '', 'Sem internet: ainda guardando uma cópia dele neste aparelho.'); $('b-apaga').before(p);
-  navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready).then(() => { p.textContent = 'Funciona sem internet: ele já está guardado neste aparelho. Só o Spotify, o YouTube e o microfone precisam de internet.'; }).catch(() => { p.textContent = 'Não consegui guardar uma cópia para usar sem internet. Abra de novo com internet.'; });
+// Sem internet: o sw.js guarda uma cópia do site no aparelho. A versão é a data da publicação
+const VERSAO = '23/12/2026, 18:23';
+if (!noClaude && location.protocol === 'https:') {
+  const cx = cria2('div'), p = cria2('p', '', 'Guardando uma cópia dele neste aparelho...'), bt = cria2('button', 'bt', 'Buscar versão nova'), sw = navigator.serviceWorker, diga = t => p.textContent = t; bt.type = 'button'; bt.style.cssText = 'width:100%;margin-top:8px';
+  cx.id = 'sem-net'; cx.append(cria2('b', '', 'Usar sem internet'), p, cria2('p', '', 'Versão de ' + VERSAO + '.'), bt); $('i-som').closest('label').before(cx);
+  bt.onclick = async () => { if (navigator.onLine === false) { diga('Para buscar a versão nova, ligue a internet.'); return; } bt.textContent = 'Buscando...'; bt.disabled = true; guarda(); try { await (await sw?.getRegistration())?.update(); } catch {} location.replace('/?v=' + Date.now()); };
+  if (!sw) diga('Aqui não dá para guardar ele. Isso acontece quando o link abre dentro de outro app ou numa aba privada. Abra pelo ícone da tela de início ou no Safari.');
+  else { const demora = setTimeout(() => diga('Ainda não terminou de guardar. Deixe ele aberto com internet mais um pouquinho.'), 20000);
+    sw.register('/sw.js').then(() => sw.ready).then(async () => { clearTimeout(demora); diga(await caches.match('/') ? 'Pronto! Ele já está guardado neste aparelho. Só o Spotify, o YouTube e o microfone precisam de internet.' : 'Quase lá. Feche e abra de novo com internet.'); }).catch(e => { clearTimeout(demora); diga('Não consegui guardar ele aqui (' + (e?.name || 'erro') + '). Tente pelo Safari, fora de aba privada.'); }); }
 }
 addEventListener('online', () => { if (!$('p-musica').hidden) painelMusica(); }); addEventListener('offline', () => { if (!$('p-musica').hidden) painelMusica(); });
 
