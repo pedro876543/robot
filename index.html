@@ -862,6 +862,8 @@ const CALMO = matchMedia('(prefers-reduced-motion:reduce)').matches, amp = CALMO
 const CHAVE = 'robo-amigo-v1', VAZIO = { roupa: '', cabeca: '', rosto: '', pescoco: '', c1: 4, c2: 0 };
 const AZUL = '#2f6fe4', PADRAO = { robo: 'ADISON', nome: '', det: '#6cc7f5', corpo: AZUL, som: true, hora: 'auto', mov: false, ultima: 0, look: VAZIO, meus: [], gostos: [], lembra: [], aprendeu: [], jogos: null, provou: {}, rosas: 0, toalha: 0, musicas: null, ajMus: {}, corte: 30, jeito: 'surpresa', vida: null, dele: null, achou: {}, ia: false };
 let mem = { ...PADRAO };
+// Memória trazida de um arquivo: se ela já tentou abrir e não chegou ao fim, volta a de antes
+try { const antes = localStorage.getItem('robo-amigo-antes'); if (antes) { if (localStorage.getItem('robo-amigo-tenta')) { localStorage.setItem(CHAVE, antes); for (const k of ['robo-amigo-antes', 'robo-amigo-tenta']) localStorage.removeItem(k); } else localStorage.setItem('robo-amigo-tenta', '1'); } } catch {}
 try { mem = { ...mem, ...JSON.parse(localStorage.getItem(CHAVE) || '{}') }; for (const k of ['tom', 'vozAjuste', 'vozNome', 'vozV', 'ler']) delete mem[k]; } catch {}
 mem.look = { ...VAZIO, ...mem.look };
 // Uma vez só: quem já usava ganha o nome e a cor definitivos. Nome que a pessoa escolheu continua
@@ -1165,7 +1167,7 @@ function muda() { ligaSom(); guarda(); aplica(); for (const k in cache) if (k[0]
 $('i-robo').oninput = e => { mem.robo = e.target.value.trimStart(); guarda(); $('titulo').textContent = nomeTodo(); }; $('i-robo').onchange = () => { if (mem.robo.trim()) { reage('feliz', 1.800, 'nome'); SOM.amei(); } };
 $('i-nome').oninput = e => { mem.nome = e.target.value.trimStart(); guarda(); }; $('i-nome').onchange = () => { if (mem.nome.trim()) { reage('toca', 1.200, 'prazer'); SOM.carinho(); } };
 $('i-som').onchange = e => { mem.som = e.target.checked; guarda(); ligaSom(); SOM.bip(); };
-let certeza; $('b-apaga').onclick = e => { const b = e.currentTarget; if (!certeza) { b.textContent = 'Apagar tudo, até a conversa? Toque de novo'; certeza = setTimeout(() => { certeza = 0; b.textContent = 'Apagar a memória dele'; }, 4000); return; } clearTimeout(certeza); certeza = 0; b.textContent = 'Apagar a memória dele'; try { localStorage.removeItem(CHAVE); } catch {} mem = { ...PADRAO, look: { ...VAZIO }, meus: [], gostos: [], lembra: [], aprendeu: [], achou: {}, provou: {}, jogos: null, ajMus: {} }; nasceHumor(); limpaConversa(); listaLembra(); aplica(); pintaCeu(); veste(R, mem.look); mede(); reage('acorda', 1.900); diz('Memória limpa! Oi, eu sou o {r}. A gente se conhece?'); };
+let certeza; $('b-apaga').onclick = e => { const b = e.currentTarget; if (!certeza) { b.textContent = 'Apagar tudo, até a conversa? Toque de novo'; certeza = setTimeout(() => { certeza = 0; b.textContent = 'Apagar a memória dele'; }, 4000); return; } clearTimeout(certeza); certeza = 0; b.textContent = 'Apagar a memória dele'; try { localStorage.removeItem(CHAVE); } catch {} mem = { ...PADRAO, look: { ...VAZIO }, meus: [], gostos: [], lembra: [], aprendeu: [], achou: {}, provou: {}, jogos: null, ajMus: {}, eli: 1, adison: 1, britSp: 1 }; nasceHumor(); limpaConversa(); listaLembra(); aplica(); pintaCeu(); veste(R, mem.look); mede(); reage('acorda', 1.900); diz('Memória limpa! Oi, eu sou o {r}. A gente se conhece?'); };
 
 var ia, ouvindoVoz; ia = null; ouvindoVoz = false; // usados também em aplica()
 
@@ -2372,8 +2374,30 @@ nasceHumor(); aplica(); veste(R, mem.look); hora = null; mede(true); pintaCeu();
 const faz = Date.now() - mem.ultima; if (!mem.ultima || faz > 3 * 864e5) fala1(!mem.ultima ? 'primeira' : 'saudade'); else if (mem.vida.a < 78) diz(sorte(['Oi{n}! ', 'Você chegou{n}! ']) + motivo()); else fala1(horaReal()); mem.ultima = Date.now(); guarda(); reage('toca', 1.300); setInterval(() => { if (Date.now() - mem.vida.desde > PERIODO) { novoHumor(); mostraHumor(); } }, 6e4);
 let ant = 0, roda = true; function quadroJs(n) { if (roda) { requestAnimationFrame(quadroJs); if (dormindo && n - ant < 30) return; passo(Math.min(.05, (n - ant) / 1000 || .016)); ant = n; pinta(); } }
 requestAnimationFrame(quadroJs);
+// Cópia da memória em arquivo: a pessoa guarda onde quiser e traz de volta se algo der errado
+const dataBr = n => new Date(n).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }) + ', ' + new Date(n).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+function lerCopia(txt) {
+  let c; try { c = JSON.parse(txt); } catch { return null; } const m = c?.tipo === 'memoria-do-robo' ? c.memoria : null; if (!m || typeof m !== 'object' || Array.isArray(m)) return null;
+  const tipo = v => v === null ? 'nada' : Array.isArray(v) ? 'lista' : typeof v, r = {}; let n = 0;
+  for (const k in m) { if (!/^[a-zA-Z]{1,20}$/.test(k)) continue; const a = mem[k] ?? PADRAO[k]; if (a != null && tipo(a) !== tipo(m[k])) continue; r[k] = m[k]; n++; } return n > 3 ? { m: r, data: +c.data || 0 } : null;
+}
+if (!noClaude) {
+  const cx = cria2('div'), l = cria2('div', 'linha'), info = cria2('p'), b1 = cria2('button', 'forte', 'Salvar cópia'), b2 = cria2('button', '', 'Trazer de volta'), arq = cria2('input'); let lido = null, some = 0;
+  const conta2 = t => { info.textContent = t || (mem.copiaEm ? 'Última cópia: ' + dataBr(mem.copiaEm) + '.' : 'Você ainda não salvou nenhuma cópia.') + ' Ela leva o nome, as roupas, os gostos, o humor, os placares e as músicas. As conversas ficam de fora.'; }, volta = () => { lido = null; clearTimeout(some); b2.textContent = 'Trazer de volta'; b2.classList.remove('forte'); };
+  cx.id = 'copia'; arq.type = 'file'; arq.accept = '.txt,.json,text/plain,application/json'; arq.hidden = true; b1.type = b2.type = 'button'; l.append(b1, b2); cx.append(cria2('b', '', 'Cópia da memória dele'), info, l, arq); $('b-apaga').before(cx); conta2();
+  b1.onclick = async () => {
+    const d = new Date(), agora = +d, f2 = x => String(x).padStart(2, '0'), nome = 'Memoria do ' + (nomeDele().replace(/[^\p{L}\d ]/gu, '').trim() || 'robo') + ' ' + d.getFullYear() + '-' + f2(d.getMonth() + 1) + '-' + f2(d.getDate()) + '.txt';
+    const F = new File([JSON.stringify({ tipo: 'memoria-do-robo', versao: 1, data: agora, memoria: { ...mem, copiaEm: agora } }, null, 1)], nome, { type: 'text/plain' });
+    try { if (navigator.canShare?.({ files: [F] })) await navigator.share({ files: [F] }); else { const a = cria2('a'), u = URL.createObjectURL(F); a.href = u; a.download = nome; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); } }
+    catch (e) { conta2(e?.name === 'AbortError' ? 'Você fechou antes de salvar, então não ficou nenhuma cópia.' : 'Não consegui salvar a cópia aqui. Tente de novo, ou abra pelo Safari.'); return; }
+    mem.copiaEm = agora; guarda(); conta2(); reage('orgulho2' in HUMOR ? 'orgulho2' : 'feliz', 2.2); diz('Prontinho! Minha memória está num lugar seguro.');
+  };
+  b2.onclick = () => { if (!lido) { arq.value = ''; arq.click(); return; } const m = lido.m; volta(); try { localStorage.setItem('robo-amigo-antes', JSON.stringify(mem)); localStorage.setItem(CHAVE, JSON.stringify({ ...m, ultima: Date.now() })); } catch { conta2('Não consegui guardar a memória neste aparelho.'); return; } mem = { ...mem, ...m, ultima: Date.now() }; location.reload(); };
+  arq.onchange = async () => { const f = arq.files?.[0]; if (!f) return; volta(); const c = f.size < 3e6 ? lerCopia(await f.text().catch(() => '')) : null; if (!c) { conta2('Esse arquivo não é uma cópia da memória dele. O certo começa com "Memoria do".'); return; }
+    lido = c; b2.textContent = 'Confirmar troca'; b2.classList.add('forte'); conta2('Achei a cópia' + (c.data ? ' de ' + dataBr(c.data) : '') + (c.m.robo ? ', do ' + c.m.robo : '') + '. Ela vai trocar a memória de agora. Toque em "Confirmar troca" se for isso mesmo.'); some = setTimeout(() => { volta(); conta2(); }, 30000); };
+}
 // Sem internet: o sw.js guarda uma cópia do site no aparelho. A versão é a data da publicação
-const VERSAO = '23/12/2026, 18:23';
+const VERSAO = '23/12/2026, 18:30';
 if (!noClaude && location.protocol === 'https:') {
   const cx = cria2('div'), p = cria2('p', '', 'Guardando uma cópia dele neste aparelho...'), bt = cria2('button', 'bt', 'Buscar versão nova'), sw = navigator.serviceWorker, diga = t => p.textContent = t; bt.type = 'button'; bt.style.cssText = 'width:100%;margin-top:8px';
   cx.id = 'sem-net'; cx.append(cria2('b', '', 'Usar sem internet'), p, cria2('p', '', 'Versão de ' + VERSAO + '.'), bt); $('i-som').closest('label').before(cx);
@@ -2384,6 +2408,7 @@ if (!noClaude && location.protocol === 'https:') {
 }
 addEventListener('online', () => { if (!$('p-musica').hidden) painelMusica(); }); addEventListener('offline', () => { if (!$('p-musica').hidden) painelMusica(); });
 
+setTimeout(() => { try { for (const k of ['robo-amigo-antes', 'robo-amigo-tenta']) localStorage.removeItem(k); } catch {} }, 1500);
 window.robo = { bum: () => R.bum[0].visible && R.bum[1].visible, chamaNave, temIlha,  giraPara: v => { giro = v; vGiro = 0; livreEm = tempo + 4; },  RISCOS, desenho, cav: () => cav, ORDENS,  age, ATOS, SONHOS, sonha, finge, birra, acorda, aperto: () => aperto, humor: () => humor, sono: v => dormeT = v, sonho: () => sonho, noRosto, parado: v => parado = v,  COMPOE, instrumentos, BIPS, FIXAS, tocaMusica, tocando, lerLink, bat: () => bat, entraModo, abreJogo, comecaCalma, ESP, ep: () => ep, saiModo, naTela, emPx, rosas, poe, comidas: () => comidas, senta: () => senta, semVoz, cuida, evento, mem: () => mem, sente: (h, a) => { mem.vida = { h, m: 0, a: a ?? HUM[h].base, desde: Date.now() }; mostraHumor(); }, responde, abreChat, passo, pinta, reage, para: () => roda = false, veste: vesteAgora, toca, abre, estado: () => ({ humor: humor?.n, dormindo, fala: fala?.txt, giro, look: mem.look }), hora: h => { mem.hora = h; pintaCeu(); }, inclina: v => inclina = v, dorme };
 }
 
