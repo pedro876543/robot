@@ -1,0 +1,4 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Conferência</title><pre id="r">lendo</pre><script>
+(async () => { const l = ['webcal://calendars.icloud.com/holidays/br_pt.ics', 'https://calendar.google.com/calendar/ical/pt.brazilian%23holiday%40group.v.calendar.google.com/public/basic.ics', 'https://exemplo.com/a.ics', 'https://calendar.google.com/calendar/ical/nao-existe/private-1/basic.ics'], o = [];
+for (const u of l) { const r = await fetch('/api/agenda', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ u }) }), j = await r.json().catch(() => null); o.push(r.status + ' ' + (j?.nome || j?.erro) + ' ' + (j?.ev?.length ?? '')); } r.textContent = o.join('\n') + '\nfim'; })();
+</script>
