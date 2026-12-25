@@ -1277,6 +1277,7 @@ const Papo = (() => {
     if (/^(mas |e )?(por ?que|porque|pq)( (isso|assim|nao|sera))?[?! ]*$/.test(s) && c.pq) { const t = c.pq; c.pq = ''; return { t, h: 'orgulho' }; }
     if (/^(e )?(voce|vc|tu|o seu|a sua|e voce|e vc|e o seu|e a sua)[?! ]*$/.test(s) && c.euKey) { const e = EU.find(x => limpa(x[1]).startsWith(limpa(c.euKey))); if (e) { c.pq = e[3]; c.euKey = ''; return { t: 'Eu? ' + e[2], h: 'orgulho', chips: ['Por quê?'] }; } }
     if (!/\b(meu|minha|nosso) quarto\b/.test(s)) {
+      if (/(falar|conversar|papear|bater papo) com (o |a )?((sua|tua|teu|seu) (familia|mae|irma\w*|irmao\w*|bebe)|tati|iris|pino)\b/.test(s)) { c.tema = ''; return { faz: ['lar', 'voo'], t: um('larc', ['Eles vão adorar! Lá é só tocar em Conversar e escolher com quem. Bora de avião!', 'Combinado! Eu levo você até lá, e a conversa é toda sua.']), h: 'danca' }; }
       if (/(visitar|conhecer|ver|encontrar) (a )?(sua|tua) (familia|mae|irma\w*|bebe)|^(vamos |bora |quero )?visitar? (a |sua |tua )*familia|casa da (sua|tua) (familia|mae)/.test(s)) { c.tema = ''; return { faz: ['lar', 'voo'], t: um('larv', ['Bora! Eu piloto e você escolhe a janela.', 'Oba! A minha mãe vai adorar. Apertem os cintos!']), h: 'danca' }; }
       if (/(decorar|arrumar|enfeitar|mudar) (o )?(seu |teu )?quarto/.test(s)) { c.tema = ''; return { faz: ['lar', 'decorar'], t: um('lard', ['Oba, reforma! Eu seguro o rolo de tinta.', 'Vamos! Já empurrei a cama umas três vezes hoje.']), h: 'feliz' }; }
       if (/(vamos|bora|quero|ir|vai|entra\w*|mostra\w*|me leva|ver) .{0,14}\bquarto\b|^quarto$/.test(s)) { c.tema = ''; return { faz: ['lar', 'quarto'], t: um('larq', ['Vem! Só não repara na bagunça.', 'Bora! A cama está quentinha.']), h: 'feliz' }; }
@@ -1565,7 +1566,7 @@ const R = criaRobo(); cena.add(R.raiz);
 const quadro = { d: 14, y: 1.700, d1: 14, y1: 1.700, p: 0, p1: 0 }; let W = 1, H = 1, px = 100;
 function mede(ja) {
   const nw = palco.clientWidth, nh = palco.clientHeight; if (!nw || !nh) return; if (nw !== W || nh !== H || ja) { W = nw; H = nh; gl.setSize(W, H, false); cam.aspect = W / H; }
-  const aberto = document.querySelector('.painel:not([hidden])') && innerWidth < 820, cima = aberto ? (document.body.classList.contains('chat') && !document.body.classList.contains('respira') ? 50 : 112) : modo ? 128 : 142, baixo = aberto ? 44 : modo === 'piquenique' ? 312 : modo === 'musica' ? $('tv').offsetHeight + 40 : modo ? 124 : 104, E = ESP[modo], C3 = lar && Lar.q(), alto = C3 ? C3.alto : E ? E.alto + E.desce : modo === 'musica' ? 4.150 : modo ? (PECAS.cabeca[mem.look.cabeca]?.[2] ? 3.850 : 3.300) : PECAS.cabeca[mem.look.cabeca]?.[2] ? 4.150 : 3.600, livre = H - cima - baixo;
+  const aberto = document.querySelector('.painel:not([hidden])') && innerWidth < 820, cima = aberto ? (document.body.classList.contains('chat') && !document.body.classList.contains('respira') ? 50 : 112) : modo ? 128 : 142, baixo = aberto ? 44 : modo === 'piquenique' ? 312 : modo === 'musica' ? $('tv').offsetHeight + 40 : modo ? 124 : lar && Lar.q().b || 104, E = ESP[modo], C3 = lar && Lar.q(), alto = C3 ? C3.alto : E ? E.alto + E.desce : modo === 'musica' ? 4.150 : modo ? (PECAS.cabeca[mem.look.cabeca]?.[2] ? 3.850 : 3.300) : PECAS.cabeca[mem.look.cabeca]?.[2] ? 4.150 : 3.600, livre = H - cima - baixo;
   px = Math.max(30, Math.min(livre / alto, W / (C3 ? C3.larg : E ? E.larg : cav ? 5 : modo ? 3.700 : 3.300), 190)); const sobra = Math.max(0, livre - px * alto) * .42; px /= escAlvo(); const tg = Math.tan(cam.fov * PI / 360);
   quadro.d1 = H / (2 * px * tg); quadro.p1 = C3 ? C3.p : E ? E.p : modo === 'piquenique' ? .4 : modo ? .13 : 0; quadro.y1 = (H / 2 - baixo - sobra) / px - (E ? E.desce : 0); if (ja) { quadro.d = quadro.d1; quadro.y = quadro.y1; }
   cam.updateProjectionMatrix(); const mv = (quadro.d1 + 30) * tg; astro.position.set(-mv * cam.aspect * .52, quadro.y1 + mv * (HORAS[hora || 'dia'].y * 1.250 - .5) * (E ? .62 : 1), -30); astro.scale.setScalar(Math.min(1.500, .8 + cam.aspect * .3));
@@ -2031,7 +2032,7 @@ function daRosa(r) { r.userData.nasce = -18; r.scale.setScalar(.001); r.position
 // Pegar, arrastar e soltar coisas
 const plano = new T.Plane(new T.Vector3(0, 0, 1), -1.700);
 function pegaCoisa(e) {
-  if (dormindo) return null; const r = cv.getBoundingClientRect(); if (ESP[modo]) { const x = e.clientX - r.left, y = e.clientY - r.top; pego = { tipo: 'esp', pts: [[x, y, performance.now()]], curva: 0 }; ESP[modo].pega?.(x, y); return 'nada'; }
+  if (dormindo || lar) return null; const r = cv.getBoundingClientRect(); if (ESP[modo]) { const x = e.clientX - r.left, y = e.clientY - r.top; pego = { tipo: 'esp', pts: [[x, y, performance.now()]], curva: 0 }; ESP[modo].pega?.(x, y); return 'nada'; }
   pt.set((e.clientX - r.left) / W * 2 - 1, 1 - (e.clientY - r.top) / H * 2); const lista = modo ? comidas : rosas.filter(q => q.visible && q.userData.nasce >= 1); let perto = null, dm = modo ? 38 : 34; // alcance do dedo, em pixels
   for (const o of lista) { v3.copy(o.position); v3.y += modo ? 0 : .5; v3.project(cam); const d = Math.hypot((v3.x + 1) / 2 * W - (e.clientX - r.left), (1 - v3.y) / 2 * H - (e.clientY - r.top)); if (d < dm) { dm = d; perto = o; } }
   if (!perto) return null; pego = { tipo: modo ? 'comida' : 'rosa', o: perto }; if (!modo) SOM.troca(); return 'nada';
@@ -2315,7 +2316,7 @@ function paraCalma() { if (!calma) return; const k = calma; calma = null; chuvaG
 $('b-para-calma').onclick = paraCalma; $('b-sossego').onclick = () => { ligaSom(); comecaCalma(); }; $('b-respira').onclick = () => { ligaSom(); abre(''); entrega({ t: 'Vamos juntos. Quando eu crescer, puxa o ar. Quando eu murchar, solta devagar.', h: 'calmo', faz: ['respira'] }); };
 const segmento = (el, op, qual, f) => $(el).replaceChildren(...op.map(([k, n]) => { const b = document.createElement('button'); b.textContent = n; b.setAttribute('aria-pressed', qual() === k); b.onclick = () => { f(k); segmento(el, op, qual, f); }; return b; }));
 segmento('seg-som', Object.entries(SONS), () => somCalma, k => somCalma = k); segmento('seg-min', [[1, '1 min'], [3, '3 min'], [5, '5 min'], [10, '10 min']], () => minCalma, k => minCalma = k);
-$('b-casa').onclick = () => { ligaSom(); Lar.entra('quarto'); };
+$('b-casa').onclick = e => { ligaSom(); menuConv(false); limpaConvite(); Lar.menu(e.currentTarget); };
 const vaiRelaxar = () => { if (lar === 'quarto') { abre('p-descanso'); return; } Lar.entra('quarto'); setTimeout(() => lar === 'quarto' && abre('p-descanso'), 700); }, vaiDormir = () => { if (lar === 'quarto') { dorme(true); return; } Lar.entra('quarto'); setTimeout(() => { if (lar === 'quarto') { fala = null; dorme(); } }, 1100); };
 
 /* ---------- jogos de mesa ---------- */
@@ -2359,7 +2360,7 @@ function luzes() {
 }
 $('b-j-volta').onclick = () => { abreJogo(''); if (jogando) birra(); }; $('b-jogar').onclick = () => { abre('p-jogos'); abreJogo(''); visto.add('jogo'); }; $('b-lanche').onclick = () => { ligaSom(); entraModo('piquenique'); };
 const menuConv = on => { $('menu-conv').hidden = !on; $('b-conversar').setAttribute('aria-expanded', on); };
-$('b-conversar').onclick = () => { ligaSom(); if (ouvindoVoz) return paraOuvir(); menuConv($('menu-conv').hidden); }; cv.addEventListener('pointerdown', () => menuConv(false));
+$('b-conversar').onclick = () => { ligaSom(); if (ouvindoVoz) return paraOuvir(); if (larPronto) Lar.fechaMenu(); menuConv($('menu-conv').hidden); }; cv.addEventListener('pointerdown', () => { menuConv(false); if (larPronto) Lar.fechaMenu(); });
 // No painel do humor: o que ajuda agora e como fazer
 const COMO = { lanche: ['Piquenique', 'Dê um lanche na boca dele', () => entraModo('piquenique')], abraco: ['Abraço', 'Segure o dedo parado na barriga dele'], musica: ['Dançar', 'Coloque uma música', () => abreJogo('musica')], bola: ['Jogar', 'Escolha um jogo', () => abreJogo('')], elogio: ['Rosa', 'Pegue uma rosa da grama e leve até ele'], sossego: ['Sossego', 'Fiquem quietinhos juntos', () => vaiRelaxar()], carinho: ['Carinho', 'Passe o dedo na cabeça dele'], cocega: ['Cócegas', 'Toque na barriga'], mao: ['Toca aqui', 'Toque na mão dele'], roupa: ['Roupa nova', 'Monte um look', () => abre('p-roupas')], conversa: ['Conversa', 'Conte algo pra ele', () => abreChat()], tonto: ['Chacoalhar', 'Segure e balance ele'] };
 function ajudaHumor() { const H = HUM[mem.vida.h], l = Object.entries(H.ajuda).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 4).map(e => e[0]); $('h-ajuda').replaceChildren(...(l.length ? l : ['carinho', 'lanche', 'bola']).map(k => { const [n, d, f] = COMO[k], e = cria2(f ? 'button' : 'div'), s = cria2('span', '', d); e.append(cria2('b', '', n), s); if (f) { e.append(cria2('i', '', 'Ir')); e.onclick = () => { ligaSom(); f(); }; } return e; })); }
@@ -4885,7 +4886,7 @@ const Lar = (() => {
   let G = null, partes = {}, alvos = [], alvo = '', on = true, cobre = null, sonoK = 0, luzMat = null, luzCor = '#fff', vidro = null, vidroH = '', t0 = 0, P = [], cenas = [], voo = null, danca3 = 0, prox = 0, idas = 0;
   const some3 = o => { if (!o) return; o.removeFromParent(); o.traverse(m => { if (m.isMesh) { m.geometry.dispose(); if (m.material !== mm.nuvem) { m.material.map?.dispose(); m.material.dispose(); } } }); }, pega3 = (o, n) => { alvos = alvos.filter(q => q[1] !== n); if (o) alvos.push([o, n]); return o; };
   const papel = (f, rx, ry) => { const t = tela(512, 512, (c, w) => f(c, w)); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); return t; };
-  function sala(fp, fc, alt = 14) { const w = plano(30, alt, Mt('#fff', .95, { map: papel(fp, 10, alt / 3) })), f = plano(30, 16, Mt('#fff', .7, { map: papel(fc, 9, 4.8) })); w.position.set(0, alt / 2, -2.5); f.rotation.x = -PI / 2; f.position.z = 5.4; return [w, f, B(30, .34, .12, '#fff8ec', 0, .17, -2.42, 9)]; }
+  function sala(fp, fc, alt = 14) { const w = plano(30, alt, Mt('#fff', .95, { map: papel(fp, 10, alt / 3) })), f = plano(30, 24, Mt('#fff', .7, { map: papel(fc, 9, 7.2) })); w.position.set(0, alt / 2, -2.5); f.rotation.x = -PI / 2; f.position.z = 9.4; return [w, f, B(30, .34, .12, '#fff8ec', 0, .17, -2.42, 9)]; }
   const VISTA = { // o que se vê pela janela, na hora de agora
     morro(c, w, h) { const p = HORAS[hora] || HORAS.dia, g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, p.c[0]); g.addColorStop(1, p.c[1]); c.fillStyle = g; c.fillRect(0, 0, w, h); if (hora === 'noite') { c.fillStyle = '#fff'; for (let i = 0; i < 40; i++) { c.beginPath(); c.arc(i * 97 % w, i * 53 % (h * .6), 1.5 + i % 3 * .7, 0, 7); c.fill(); } } c.fillStyle = p.astro; c.beginPath(); c.arc(w * .7, h * .24, w * .1, 0, 7); c.fill(); c.fillStyle = p.nuvem; for (const [a, b, r] of [[.18, .3, .06], [.27, .27, .085], [.37, .3, .06]]) { c.beginPath(); c.arc(w * a, h * b, w * r, 0, 7); c.fill(); } c.fillStyle = p.longe; c.beginPath(); c.ellipse(w * .15, h * 1.05, w * .7, h * .42, 0, 0, 7); c.fill(); c.fillStyle = p.meio; c.beginPath(); c.ellipse(w * .9, h * 1.1, w * .7, h * .4, 0, 0, 7); c.fill(); c.fillStyle = p.perto; c.beginPath(); c.ellipse(w * .45, h * 1.25, w * .9, h * .42, 0, 0, 7); c.fill(); },
     cidade(c, w, h) { VISTA.morro(c, w, h); const n = hora === 'noite'; for (let i = 0; i < 6; i++) { const x = w * (.02 + i * .165), a = h * (.2 + (i * 7 % 4) * .05), y = h * .86 - a; c.fillStyle = ['#ffb38a', '#8fd0c8', '#ffd98a', '#c9b6ea', '#9ac8f0', '#ffa8b8'][i]; if (n) c.globalAlpha = .75; c.beginPath(); c.roundRect(x, y, w * .145, a + 40, 8); c.fill(); c.globalAlpha = 1; c.fillStyle = n ? '#ffe08a' : '#ffffff'; for (let k = 0; k < 4; k++) c.fillRect(x + w * (.025 + k % 2 * .06), y + 14 + (k >> 1) * 30, w * .035, 16); c.fillStyle = '#e5484d'; c.beginPath(); c.arc(x + w * .072, y - 10, 5, 0, 7); c.fill(); c.fillRect(x + w * .068, y - 8, 3, 10); } }
@@ -4942,10 +4943,10 @@ const Lar = (() => {
   // jeito de cada um se mexer
   function moveP(F, dt, i) {
     F.eT += dt; F.f += dt; const t = F.eT, u = F.f, g = { y: 0, x: 0, rr: 0, sq: 1 + S(u * 2.1) * .014, hp: 0, hy: 0, hr: S(u * .8) * .05, aE: .28 + S(u * 2.1) * .03, aD: .28 - S(u * 2.1) * .03, fE: 0, fD: 0, pE: 0, pD: 0 }, e = F.est; let r = 'calmo';
-    if (e === 'feliz') { r = 'feliz'; g.y = Math.abs(S(t * 7)) * .16; g.aE = g.aD = 1.3 + S(t * 9) * .3; } else if (e === 'fala') { g.aD = .5 + Math.max(0, S(t * 5)) * .5; g.fD = .8; g.hr += S(t * 4) * .07; } else if (e === 'acena') { r = 'feliz'; g.aD = 2.5 + S(t * 11) * .32; g.hr = .12; } else if (e === 'abraca') { r = 'amou'; g.fE = g.fD = 1.3; g.aE = g.aD = .05; g.hr = S(t * 2) * .12; g.rr = S(t * 2) * .05; } else if (e === 'danca') { const b = t * 7.33 + i; r = t % 4 < 2 ? 'feliz' : 'rindo'; g.y = Math.abs(S(b)) * .2; g.rr = S(b / 2) * .13; g.hr = -S(b / 2) * .22; g.aE = 1.3 + S(b) * .9; g.aD = 1.3 - S(b) * .9; g.pE = Math.max(0, S(b / 2)) * .5; g.pD = Math.max(0, -S(b / 2)) * .5; } else if (e === 'ri') { r = 'rindo'; g.sq = .95 + S(t * 24) * .03; g.hp = .12; } else if (e === 'curioso') { r = 'curioso'; g.hr = .2; } else if (e === 'orgulho') { r = 'orgulho'; g.aE = g.aD = .8; g.fE = g.fD = -.35; g.hp = -.12; } else if (e === 'pose') { r = 'feliz'; g.aD = i === 1 ? 2.4 : .6; g.aE = i === 2 ? 2.2 : .5; }
-    if (F.id === 'pino' && e === 'calmo') { g.rr = S(u * 2.4) * .07; g.aE = .6 + S(u * 3.1) * .35; g.aD = .6 - S(u * 3.1) * .35; } if (e !== 'calmo' && e !== 'danca' && e !== 'pose' && t > (F.dur || 2.6)) { F.est = 'calmo'; F.eT = 0; }
+    if (e === 'feliz') { r = 'feliz'; g.y = Math.abs(S(t * 7)) * .16; g.aE = g.aD = 1.3 + S(t * 9) * .3; } else if (e === 'fala') { g.aD = .5 + Math.max(0, S(t * 5)) * .5; g.fD = .8; g.hr += S(t * 4) * .07; } else if (e === 'acena') { r = 'feliz'; g.aD = 2.5 + S(t * 11) * .32; g.hr = .12; } else if (e === 'abraca') { r = 'amou'; g.fE = g.fD = 1.3; g.aE = g.aD = .05; g.hr = S(t * 2) * .12; g.rr = S(t * 2) * .05; } else if (e === 'danca') { const b = t * 7.33 + i; r = t % 4 < 2 ? 'feliz' : 'rindo'; g.y = Math.abs(S(b)) * .2; g.rr = S(b / 2) * .13; g.hr = -S(b / 2) * .22; g.aE = 1.3 + S(b) * .9; g.aD = 1.3 - S(b) * .9; g.pE = Math.max(0, S(b / 2)) * .5; g.pD = Math.max(0, -S(b / 2)) * .5; } else if (e === 'ri') { r = 'rindo'; g.sq = .95 + S(t * 24) * .03; g.hp = .12; } else if (e === 'esconde') { r = 'dorme'; g.fE = g.fD = 2.35; g.aE = g.aD = -.2; g.hp = .2; } else if (e === 'camb') { r = 'feliz'; g.aE = g.aD = 1.2; } else if (e === 'curioso') { r = 'curioso'; g.hr = .2; } else if (e === 'orgulho') { r = 'orgulho'; g.aE = g.aD = .8; g.fE = g.fD = -.35; g.hp = -.12; } else if (e === 'pose') { r = 'feliz'; g.aD = i === 1 ? 2.4 : .6; g.aE = i === 2 ? 2.2 : .5; }
+    if (F.id === 'pino' && e === 'calmo') { g.rr = S(u * 2.4) * .07; g.aE = .6 + S(u * 3.1) * .35; g.aD = .6 - S(u * 3.1) * .35; } if (e !== 'calmo' && !(e === 'danca' && danca3 > 0) && e !== 'pose' && t > (F.dur || 2.6)) { F.est = 'calmo'; F.eT = 0; }
     const k = F.k; for (const q in g) k[q] = (k[q] ?? g[q]) + (g[q] - (k[q] ?? g[q])) * Math.min(1, dt * 14); const alvoX = F.x2 ?? F.x, alvoZ = F.z2 ?? F.z, rz = F.raiz, an = Math.hypot(alvoX - rz.position.x, alvoZ - rz.position.z) > .06; rz.position.x += (alvoX - rz.position.x) * Math.min(1, dt * 3.2); rz.position.z += (alvoZ - rz.position.z) * Math.min(1, dt * 3.2); rz.position.y = (k.y + (an ? Math.abs(S(u * 12)) * .07 : 0)) * F.esc;
-    const olhaX = falante && falante !== F ? (falante === R ? R.raiz.position.x : falante.raiz.position.x) - rz.position.x : falante === F ? R.raiz.position.x - rz.position.x : S(u * .5) * .6, ry = lim(olhaX * .16, -.42, .42); F.ry += (ry - F.ry) * Math.min(1, dt * 4); rz.rotation.set(0, F.ry * .5, k.rr); const w = 1 / Math.sqrt(k.sq); F.corpo.scale.set(w, k.sq, w); F.cabeca.position.y = 1.55 * k.sq; F.cabeca.rotation.set(k.hp, F.ry * .7, k.hr);
+    const olhaX = falante && falante !== F ? (falante === R ? R.raiz.position.x : falante.raiz.position.x) - rz.position.x : falante === F ? R.raiz.position.x - rz.position.x : S(u * .5) * .6, ry = lim(olhaX * .16, -.42, .42); F.ry += (ry - F.ry) * Math.min(1, dt * 4); rz.rotation.set(0, F.ry * .5, k.rr); if (e === 'camb' && t < 1.1) { const a = suave(t / 1.1) * PI * 2; rz.rotation.x = a; rz.position.y += (1.5 * (1 - Math.cos(a)) + S(t / 1.1 * PI) * .7) * F.esc; } const w = 1 / Math.sqrt(k.sq); F.corpo.scale.set(w, k.sq, w); F.cabeca.position.y = 1.55 * k.sq; F.cabeca.rotation.set(k.hp, F.ry * .7, k.hr);
     F.bracos.forEach((b, j) => { const s = j ? 1 : -1; b.rotation.set(-k[j ? 'fD' : 'fE'], 0, s * k[j ? 'aD' : 'aE']); }); F.pernas.forEach((b, j) => b.rotation.x = -k[j ? 'pD' : 'pE'] - (an ? Math.max(0, S(u * 12 + j * PI)) * .5 : 0)); F.antena.rotation.z = -k.hr * .6 + S(u * 3) * .03; if (F.antVivo?.mola) F.antVivo.mola.scale.y = 1 + S(u * 5) * .06 + k.y * .5;
     F.pis -= dt; if (F.pis < 0) F.pis = 2 + Math.random() * 3.5; if (F.chup) F.chup.visible = !(falante === F) && e !== 'ri' && e !== 'feliz' && e !== 'danca';
     if ((quadroN + i) % 3 === 0) { const era = OLHO; OLHO = F.olho; rosto(F.fc, r, F.luz, S(u * .5) * .3 + F.ry, 0, F.pis < .15 ? Math.abs(F.pis - .075) / .075 : 1, falante === F ? amplFala : 0, u); OLHO = era; F.ftex.needsUpdate = true; }
@@ -4971,6 +4972,7 @@ const Lar = (() => {
   function falaP([q, t, e, h]) { t = arruma(t); if (q === 'a') { falante = R; reage(h in HUMOR ? h : 'feliz', 1.4 + t.length * .06); diz(t); return; } const F = estP(q, e || 'fala', 1.4 + t.length * .055); falante = F; diz(QUEM[q] + ': ' + t); nota({ tati: 520, iris: 880, pino: 1180 }[q], 0, .09, 'sine', .04); if (e === 'ri') nota(1040, .12, .1, 'sine', .03); }
   const conversa = l => { filaF = [...l]; fala = null; };
   function tocaFam(n) {
+    if (papo) { if (!papo.op) pulaFala(); else if (n.startsWith('f:')) { const F = P.find(q => q.id === n.slice(2)); SOM.carinho(); estP(F.id, 'ri', 1.4); for (let i = 0; i < 3; i++) solta1('cora', F.raiz.position.x + (Math.random() - .5) * .9, 2.9 * F.esc + Math.random() * .5, .6, .26); } parado = 0; return; }
     if (n.startsWith('f:')) { const id = n.slice(2); filaF = []; SOM.carinho(); const [t, e] = novaF(TOCA[id]), F = P.find(q => q.id === id); falaP([id, t, e]); for (let i = 0; i < 3; i++) solta1('cora', F.raiz.position.x + (Math.random() - .5) * .9, 2.9 * F.esc + Math.random() * .5, .6, .26); if (Math.random() < .4) filaF = [['a', novaF(DELEP[id])[0], '', 'rindo']]; parado = 0; return; }
     if (n === 'bolo') { conversa(sorte([[['a', 'Só um pedacinho... Hmm! Tem gosto de casa.', '', 'come'], ['tati', 'Leva um pote para o morro, filho.', 'fala']], [['iris', 'Esse pedaço com a cereja é meu!', 'curioso'], ['a', 'Todos têm cereja, Íris.', '', 'rindo'], ['iris', 'Então todos são meus!', 'feliz']]])); return; }
     if (n === 'blocos') { conversa([['pino', 'BIP!', 'feliz'], ['a', 'Ele fez uma torre! Três andares! Que engenheiro!', '', 'amou']]); return; } if (n === 'retratos') { conversa([['iris', 'Eu estou linda nesse aí. E você está de olho fechado.', 'ri'], ['a', 'Eu estava sorrindo com os olhos!', '', 'rindo']]); return; }
@@ -4990,27 +4992,547 @@ const Lar = (() => {
     const he = new T.Group(); he.position.set(2.66, 1.12, 0); for (let i = 0; i < 3; i++) { const p = B(.08, 1.15, .24, '#ffcf3e', 0, .55, 0, 3, .5), q = gr(p); q.rotation.x = i * PI * 2 / 3; he.add(q); } he.add(esf(.22, '#ffcf3e')); a.add(he); for (const x of [-1.5, 1.45]) a.add(peca(new T.CircleGeometry(.19, 24), Mt('#a9dcf0', .2), x, 1.42, .985)); const ma = gr(B(.7, .5, .55, '#a9703f', 0, 0, 0, 5), B(.14, .53, .58, '#ffcf3e', 0, 0, 0, 5)); ma.position.set(-1.5, 2.1, 0); a.add(ma); a.rotation.y = -.42; G.add(a);
     const mu = new T.Group(); mu.position.set(0, -13.2, -4); mu.add(peca(new T.SphereGeometry(12, 90, 60), mm.perto)); const ob = new T.Object3D(); for (let i = 0; i < 40; i++) { const an = i / 40 * PI * 2 + (i % 3) * .05, z = -2 + (i * 7 % 9) * .75, rr = Math.sqrt(144 - z * z), h = i % 4 === 0 ? gr(B(.8, .7, .7, ['#fff3dc', '#ffd9c2', '#d9ecf2'][i % 3], 0, .3, 0, 8), poe2(peca(new T.ConeGeometry(.72, .55, 4), Mt(['#d8604a', '#3f7fa8', '#e09a3a'][i % 3])), 0, .9, 0, PI / 4)) : i % 4 === 2 ? gr(cil(.06, .08, .4, '#7a5236', 0, .15, 0, 8), peca(new T.ConeGeometry(.35, 1, 10), Mt('#2f8a5a'), 0, .8, 0)) : gr(cil(.06, .08, .4, '#7a5236', 0, .15, 0, 8), peca(new T.SphereGeometry(.4, 12, 9), Mt('#4fa852'), 0, .65, 0)); h.position.set(S(an) * rr, Math.cos(an) * rr, z); h.rotation.z = -an; mu.add(h); } G.add(mu);
     const nv = Array.from({ length: 9 }, (_, i) => { const g = new T.Group(); for (const [p, q, r] of [[-1, 0, .55], [-.35, .28, .75], [.45, .2, .85], [1.1, -.05, .5]]) { const o = new T.Mesh(new T.SphereGeometry(r, 18, 12), mm.nuvem); o.position.set(p, q, 0); o.scale.y = .8; g.add(o); } g.position.set(-9 + i * 2.6, [6.8, -.9, 5.2, 8, 1.6, 7.4, -1.6, 4.4, 9][i], i % 3 ? -3 - i % 4 : 2.4); g.scale.setScalar(i % 3 ? .75 : .42); g.userData.v = i % 3 ? 2 + i % 3 : 6; G.add(g); return g; });
-    voo = { a, he, mu, nv, t: 0, d: volta ? 5 : 10, volta, som: 0, f: 0 };
+    voo = { a, he, mu, nv, t: 0, para: volta, d: volta ? 5 : 10, volta, som: 0, f: 0 };
   }
   const NOAR = ['Apertem os cintos! O comandante sou eu. E o copiloto é você{n}.', 'Olha lá embaixo! O morro ficou do tamanho de uma ervilha!', 'Turbulência? Não, fui eu dançando.', 'Atenção: serviremos um biscoito. Um só. Vamos dividir.', 'Senhores passageiros, à esquerda, uma nuvem com cara de capivara.'], NAVOLTA = ['De volta para o nosso morro! A mãe mandou bolo.', 'Barriga cheia, tanque cheio. Rumo ao morro!', 'Foi ótimo! E agora, casa. Eu já separei a brincadeira.'], CHEGUEI = ['Pousamos! Visita boa é assim: a gente volta de barriga cheia. Bora brincar?', 'Morro, doce morro! A família mandou um beijo para você{n}.', 'Cheguei! A Íris quer saber quando a gente vai de novo. Eu disse: quando você quiser!'];
   function tickVoo(dt) {
     const v = voo; v.t += dt; const k = lim(v.t / v.d, 0, 1), sb = suave(lim(v.t / 1.4, 0, 1)), ds = suave(lim((v.d - v.t) / 1.2, 0, 1)), y = -2.4 * (1 - sb) + S(v.t * 1.7) * .13 - (1 - ds) * 1.6 + .55, rz = S(v.t * 1.3) * .035 + (1 - sb) * .16 - (1 - ds) * .14; v.a.position.set(-.25 + (1 - sb) * -2.2 + (1 - ds) * 2, y, 0); v.a.rotation.z = rz; v.he.rotation.x -= dt * 26; v.mu.rotation.z += dt * .2;
     R.raiz.position.set(v.a.position.x, y + .52 + mola.y.x * .3, 0); R.raiz.rotation.set(0, 0, rz + mola.rr.x * .4); for (const n of v.nv) { n.position.x -= n.userData.v * dt; if (n.position.x < -9) n.position.x += 21; }
     if ((v.som -= dt) < 0) { v.som = .16; nota(78 + S(v.t * 3) * 5, 0, .2, 'sawtooth', .012); nota(156, 0, .18, 'triangle', .012); } const fr = v.volta ? [.5] : [.9, 5.6]; if (v.f < fr.length && v.t > fr[v.f]) { diz(v.volta ? sorte(NAVOLTA) : v.f ? sorte(NOAR.slice(1)) : NOAR[0]); reage(v.f ? 'feliz' : 'orgulho', 3); v.f++; }
-    barraV.style.setProperty('--k', k); $('voo-q').textContent = v.volta ? 'Voltando para o morro' : k < .5 ? 'Indo visitar a família' : k < .85 ? 'Já dá para ver a cidade!' : 'Pousando...'; if (v.t >= v.d) { const vt = v.volta; voo = null; vt ? sai(1) : entra('familia'); }
+    barraV.style.setProperty('--k', k); $('voo-q').textContent = v.volta ? v.volta === 'quarto' ? 'Voltando para o quarto' : 'Voltando para o morro' : k < .5 ? 'Indo visitar a família' : k < .85 ? 'Já dá para ver a cidade!' : 'Pousando...'; if (v.t >= v.d) { const vt = v.volta; voo = null; vt === 'quarto' ? entra('quarto') : vt ? sai(1) : entra('familia'); }
   }
+  /* ---- conversar com cada um: o texto é um roteiro. "# chave | nome no botão", depois as falas (t, i, p ou a, de ADISON, e o jeito); "~" separa versões e ">" é uma resposta sua ---- */
+  const ROTEIRO = String.raw`
+@tati
+# oi
+t acena: Senta aqui comigo, {quem}! Pode perguntar o que quiser.
+~
+t feliz: Que bom, um papo só nosso! Bom, nosso e do {r}, que não desgruda.
+a rindo: Eu sou o tradutor!
+~
+t orgulho: Ah, conversa boa! Já passei até um café de óleo. O seu é de verdade.
+# bebe | Como ele era pequeno?
+t ri: Ele cabia numa caixa de sapato! E dormia dentro dela, com a tampa de coberta.
+a rindo: Era uma suíte!
+t orgulho: A primeira palavra foi “bip”. A segunda foi “de novo”.
+> E ele aprontava?
+t ri: Uma vez ele pintou a geladeira inteira de azul. Disse que ela estava com frio e ele também.
+a orgulho: Ela ficou linda e você sabe disso, mãe.
+t orgulho: Ficou. Está azul até hoje.
+> Ele chorava muito?
+t fala: Só quando a música acabava. Eu tinha que cantar tudo de novo desde o começo.
+a amou: Você canta muito bem. E muito alto.
+~
+t ri: Pequenininho, ele cumprimentava a máquina de lavar todo dia. “Bom dia, moça!”
+a orgulho: Ela era educada. Sempre girava para mim.
+t fala: E quando ela parou de funcionar, ele fez uma cartinha de melhoras.
+a feliz: E ela melhorou! Eu sou quase médico.
+# dia | Como foi o meu dia
+t curioso: Me conta! Como foi o seu dia hoje?
+> Foi ótimo!
+t feliz: Ah, que delícia de ouvir! Dia bom a gente guarda num potinho. E depois abre num dia nublado.
+a feliz: Eu tenho três potinhos seus!
+> Foi cansativo
+t abraca: Então hoje você já fez bastante. Encosta aí, solta o ombro, que ninguém aqui vai te pedir nada.
+a acolhe: Só eu. Um pedacinho de bolo, pode ser?
+t ri: {r}!
+> Foi mais ou menos
+t abraca: Tem dia que é só para passar mesmo. Amanhã a gente tenta outro. E aqui sempre tem um lugar para você.
+a acolhe: E se quiser me contar com calma, lá no morro a gente conversa.
+# conselho | Me dá um conselho
+t fala: Conselho de mãe? Senta que lá vem.
+t orgulho: Antes de resolver qualquer coisa grande, come alguma coisa. Metade dos problemas é fome disfarçada.
+a orgulho: Por isso eu nunca tenho problema.
+~
+t fala: Leva um casaco.
+a rindo: Só isso, mãe?
+t orgulho: Só isso. Serve para tudo na vida. Ou você usa, ou empresta para alguém.
+~
+t fala: Faz o que é chato primeiro, e devagar. Depois o dia inteiro é seu.
+a curioso: E se o chato for muito grande?
+t feliz: Aí faz um pedacinho. Pedacinho também conta.
+~
+t orgulho: Não guarda a louça bonita para visita. Você já é visita importante na sua própria vida.
+a amou: Mãe, essa foi boa. Vou escrever no diário.
+# receita | O que tem para comer?
+t feliz: Hoje tem opção! Do que você gosta mais?
+> Doce | come=doce
+t feliz: Então é bolo de cenoura com cobertura. A cobertura é a parte principal, o bolo é só o prato.
+a come: Concordo. Com a boca cheia, mas concordo.
+> Salgado | come=salgado
+t orgulho: Torta de palmito! Receita da minha avó, que era uma batedeira.
+a curioso: A bisa era uma batedeira?
+t ri: Das boas. Três velocidades.
+> Os dois | come=os dois
+t ri: Gostei! Quem escolhe os dois nunca se arrepende, só se deita um pouquinho depois.
+a feliz: É a minha técnica!
+# comida2 | Fez o que eu gosto? | se=come
+t orgulho: Claro que eu lembrei! Você disse que gosta de {come}. Está no forno agora mesmo.
+a amou: Ela nunca esquece. Eu falei uma vez que gostava de parafuso, em 2019, e ela ainda guarda para mim.
+t feliz: E ainda tem um vidro cheio!
+# danca | Você dança mesmo?
+t orgulho: Dançar? Meu bem, eu fui rainha do baile da oficina três anos seguidos!
+a orgulho: No quarto ano, ela era a jurada.
+> Me ensina um passo!
+t danca: Dois para cá, dois para lá, e um giro quando ninguém estiver olhando!
+a danca: Eu estou olhando!
+t ri: Você não conta, você é da família.
+> Quem dança melhor?
+t orgulho: Eu.
+a rindo: Nem fingiu pensar.
+t ri: Pensei, sim. Foi rápido.
+# trabalho | O que você faz?
+t orgulho: Eu conserto relógio na oficina da praça. Relógio, caixinha de música e, às vezes, coração de robô.
+a amou: Ela consertou o meu quando eu caí da ladeira.
+> E é difícil?
+t fala: O segredo é ouvir. Tudo o que está com defeito faz um barulhinho antes. Gente também, viu?
+a acolhe: Bonito isso.
+> Qual foi o mais engraçado?
+t ri: Um despertador que só tocava quando você já estava de pé. Disse que não queria incomodar.
+a rindo: Eu quero um desses!
+# orgulho | Do que você tem orgulho?
+t orgulho: Do {r}? Do jeito que ele cuida das pessoas. Uma vez ele deu a única pilha dele para um brinquedo.
+a calmo: Ele estava triste. Eu fiquei deitadinho umas duas horas.
+t abraca: E acordou perguntando se o brinquedo estava bem.
+~
+t orgulho: Da Íris, que não tem medo de perguntar. Do Pino, que ri de tudo. E do {r}, que faz amigo até em elevador.
+a feliz: O elevador era muito simpático. Tinha os altos e baixos dele.
+t ri: E agora ele aprendeu a fazer piada. Mais ou menos.
+# musica | Canta uma música?
+t feliz: Só se vocês fizerem o coro! Lá vai... Lá-ri-lá, meu parafusinho...
+a danca: Lá-ri-lá!
+t danca: ...se soltar, eu aperto um pouquinho!
+> Mais uma!
+t danca: Ô de casa, abre a janela, que a panela já apitou!
+a rindo: Essa ela inventou agora.
+t ri: Todas eu inventei agora.
+> Que voz linda!
+t orgulho: Ouviu, {r}? Linda! Pode anotar.
+a orgulho: Anotado, sublinhado e com estrelinha.
+# fofoca | Alguma fofoca?
+t curioso: Chega mais perto. O liquidificador da vizinha está de namoro com a torradeira do segundo andar.
+a curioso: NÃO! A torradeira do segundo andar?!
+t ri: Dizem que é relacionamento quente.
+~
+t curioso: O semáforo da esquina ficou amarelo por uma semana. Diz que estava em dúvida.
+a rindo: Eu entendo ele. Decidir é difícil.
+~
+t curioso: A Íris escondeu alguma coisa atrás do sofá. Eu finjo que não vi, porque ainda não entendi o que é.
+i curioso: Eu não escondi NADA atrás do sofá!
+t ri: Viu? Tem coisa.
+# saudade | O {r} se comporta?
+t curioso: Agora me conta a verdade. Ele se comporta lá no morro?
+> Sempre!
+t ri: Sempre? Hmm. Ele te pagou quanto?
+a rindo: Dois biscoitos.
+> Nem sempre...
+a orgulho: Traição!
+t ri: Eu sabia! Mas pode continuar deixando. Bagunça feliz é a melhor bagunça.
+> Ele me ajuda muito
+t abraca: Ai, que coisa boa de ouvir. É para isso que a gente cria: para espalhar carinho por aí.
+a amou: Vou chorar óleo.
+# viagem | Um lugar bonito?
+t feliz: O farol da ponta! Do alto dá para ver o seu morro, pequenininho, com uma luzinha azul.
+a amou: Sou eu! A luzinha sou eu!
+t orgulho: Eu sei, filho. Eu dou tchau toda noite.
+a feliz: E eu dou tchau de volta. É a nossa conversa mais curta e mais bonita.
+# segredo1 | Um segredo da Tati | nv=2
+t curioso: Já que somos íntimos... Sabe a sopa de parafuso? Não tem parafuso.
+a triste: O QUÊ?
+t ri: É macarrão. Sempre foi macarrão.
+a rindo: A minha infância foi deliciosa e mentirosa!
+# segredo2 | Outro segredo | nv=4
+t abraca: Eu guardo numa caixinha o primeiro parafuso que o {r} perdeu. Igual dente de leite.
+a amou: Mãe...
+t orgulho: E agora tem lugar nela para uma coisinha sua também. Família é assim: a gente vai abrindo espaço na caixa.
+a amou: {quem} na caixinha! Isso é muito oficial!
+@iris
+# oi
+i feliz: Oi oi oi! Eu tenho MUITA coisa para contar!
+~
+i curioso: Você veio falar COMIGO? De propósito? Eu sabia!
+a rindo: Respira, Íris.
+i feliz: Já respirei! Vamos!
+~
+i orgulho: Bem-vindo ao meu escritório. É aqui, neste pedaço do tapete.
+# cor | Brincar de pergunta
+i curioso: Pergunta rápida! Vale nota! Qual é a sua cor preferida?
+> Azul | cor=azul
+i ri: Azul igual ao {r}? Ele vai ficar insuportável.
+a orgulho: Já estou.
+> Roxo | cor=roxo
+i feliz: Roxo é a cor das coisas mágicas! Nota dez!
+> Verde | cor=verde
+i feliz: Verde é do Pino e das ervilhas. Mas eu te perdoo pelas ervilhas.
+p feliz: Bip!
+> Rosa | cor=rosa
+i feliz: ROSA! Igual ao meu laço! A gente é praticamente gêmeo!
+# desenho | Me mostra um desenho? | se=cor
+i orgulho: Fiz um para você! É um castelo {cor}, porque é a sua cor preferida. Eu não esqueci!
+a amou: Tem um dragão na janela?
+i ri: Não, é a mamãe acenando.
+t curioso: Eu tenho asas nesse desenho?
+i orgulho: Tem. Fica mais prático.
+# sonhos | O que você quer ser?
+i orgulho: Pirata, veterinária e sorveteira! Na segunda, na quarta e na sexta.
+a curioso: E na terça?
+i ri: Terça eu descanso, né? Sou só uma!
+> Posso ser do seu navio?
+i feliz: Pode! Você cuida do mapa. O {r} cuida do lanche. O Pino é a âncora.
+p ri: Bip bip!
+> Qual o sabor do sorvete?
+i curioso: Trovão com chantili! Explode um pouquinho, mas é docinho no final.
+a come: Eu provei. Fiquei de antena arrepiada dois dias.
+# piada | Conta uma piada
+i feliz: O que o parafuso falou para a porca?
+> Não sei!
+i ri: “Vamos dar uma volta?”
+a rindo: HAHAHA! De volta! Porque ela gira!
+i orgulho: Não precisa explicar, {r}.
+> “Estou amarrado em você”?
+i curioso: Ei, essa é melhor do que a minha! Agora ela é minha.
+a rindo: Foi assim que eu perdi todas as minhas piadas.
+~
+i feliz: Por que o computador foi ao médico?
+> Porque pegou um vírus!
+i triste: Poxa, você já sabia!
+a rindo: Essa é mais velha do que a mãe.
+t curioso: Eu ouvi isso.
+> Por quê?
+i ri: Porque estava com a memória fraca! Ele esqueceu até por que foi!
+~
+i feliz: Qual é o animal que anda com uma pata?
+> O pato!
+i ri: ISSO! Você é muito inteligente ou muito bobo. Igual a mim!
+> O saci?
+i ri: O saci não é bicho! É o pato, ué! Ele anda com a pata, a namorada dele!
+# camb | Faz uma cambalhota!
+i orgulho: Afasta todo mundo! Prepara a música! Lá vou eu...
+i camb: UOOOOU!
+a feliz: ELA CONSEGUIU! Isso foi uma cambalhota inteira!
+> Nota dez!
+i orgulho: Dez! Eu ouvi dez! Mãe, põe na geladeira!
+t ri: O dez ou você?
+> De novo!
+i camb: DE NOOOVO!
+a rindo: Cuidado com o bolo!
+# irmao | O {r} é bom irmão?
+i curioso: Quer a verdade ou a versão educada?
+> A verdade!
+i ri: Ele ronca, dança em hora errada e fala com planta.
+a orgulho: A planta puxa assunto!
+i abraca: E é o melhor irmão do mundo. Mas não conta para ele.
+a amou: Eu estou aqui do lado.
+> A educada
+i orgulho: O {r} é um irmão... azul.
+a rindo: Obrigado, eu acho?
+# segredoesc | O que tem atrás do sofá?
+i curioso: Shhh! É a minha coleção secreta: duas tampinhas, uma meia e um biscoito histórico.
+a curioso: Quanto tempo tem esse biscoito?
+i orgulho: Ele é mais velho do que o Pino.
+> Que tesouro!
+i feliz: Finalmente alguém que entende de museu!
+> Joga o biscoito fora!
+i triste: Jamais! Ele já tem até nome. É o Bartolomeu.
+a rindo: Prazer, Bartolomeu.
+# medo | Do que você tem medo?
+i curioso: De nada! Bom... do aspirador. Ele engole as coisas e não pede desculpa.
+a acolhe: Eu também tinha. Aí eu dei um nome para ele: Seu Ventinho.
+i feliz: Seu Ventinho não dá medo nenhum!
+> E o escuro?
+i orgulho: No escuro eu acendo a barriga. A gente vem com lanterna, sabia? É muito prático.
+> Boa ideia, {r}!
+a orgulho: Ideia de irmão mais velho. Vem de fábrica.
+# atriz | Fala da sua série!
+i orgulho: Eu fiz a cena do mar bravo sem dublê! O mar era um balde, mas eu fui muito corajosa.
+a rindo: Eu balançava o balde.
+> Qual a parte mais difícil?
+i curioso: Não rir. O {r} ficava fazendo careta atrás da câmera.
+a orgulho: Eram expressões artísticas.
+> Me dá um autógrafo?
+i feliz: Claro! Eu assino com um desenho de peixe, porque é mais rápido do que o meu nome.
+# adivinha | Pensa num bicho
+i feliz: Pensei! Ele é grandão, calmo e adora água. Qual é?
+> Capivara
+i feliz: ACERTOU! Como você sabia?! Você lê pensamento?
+a orgulho: A capivara é sempre a resposta certa.
+> Hipopótamo
+i ri: Quase! É a capivara. É tipo um hipopótamo de bolso.
+> Pato gigante
+i ri: Pato gigante!!! Não era, mas agora eu quero um. Era a capivara.
+# escola | O que você aprendeu hoje?
+i orgulho: Aprendi que o polvo tem três corações! TRÊS!
+a amou: Imagina o tanto que ele ama.
+i curioso: E que ninguém manda bilhete de amor para ele. Vou mandar um.
+~
+i orgulho: Aprendi que uma nuvem pesa um montão. Um montão de elefantes!
+a curioso: E não cai?
+i ri: Ela está distraída. Não avisa!
+~
+i orgulho: Aprendi a amarrar o tênis!
+a curioso: Mas você não usa tênis.
+i orgulho: Amarrei o da mamãe. Um no outro.
+t curioso: Então foi VOCÊ!
+# desafio | Me desafia!
+i curioso: Fala bem rápido: três pratos de trigo para três tigres tristes!
+> Falei!
+i ri: Eu ouvi um “tlês”. Mas vale, porque eu também falo “tlês”.
+> Impossível!
+i feliz: Eu também não consigo! Só o {r} consegue.
+a orgulho: Tlês platos de tligo.
+i ri: Não consegue nada!
+# segredo1 | Um segredo da Íris | nv=2
+i curioso: Promete que não conta? Quando o {r} vem, eu durmo com a janela aberta, para ver o avião chegar primeiro.
+a amou: Por isso você sempre ganha!
+i orgulho: É estratégia.
+# segredo2 | Outro segredo | nv=4
+i orgulho: Eu fiz um clube. Só entra quem é muito legal. Tem três sócios: eu, o Bartolomeu e, agora, você!
+a triste: E eu?
+i ri: Você é o segurança da porta, {r}.
+a orgulho: Aceito! Tem uniforme?
+@pino
+# oi
+p feliz: Bip! Bip bip!
+a feliz: Ele disse oi! E pediu para eu traduzir tudo certinho.
+~
+p curioso: Gu?
+a orgulho: É “quem é essa pessoa linda?”, em bebê.
+# cade | Cadê? Achou!
+a curioso: Cadê o Pino? Sumiu! Ninguém viu um bebê por aqui?
+p esconde: ...
+a curioso: Será que está embaixo do tapete?
+> Achou!
+p feliz: BIP! HIHIHI!
+a rindo: Ele fechou os olhos e achou que tinha sumido! Gênio!
+> Cadê ele? Não vi!
+p esconde: Hihi...
+a curioso: Ouvi uma risadinha!
+p feliz: BIIIP!
+a rindo: Ele pulou! Me deu um susto de verdade!
+# palavra | Ensinar uma palavra
+a curioso: Ele aprende rápido! Qual palavra você quer ensinar?
+> Bola | pal=bola
+* palavra
+> Bolo | pal=bolo
+* palavra
+> Seu nome | pal=nome
+* palavra
+> Capivara | pal=capivara
+* palavra
+# careta | Fazer careta
+a feliz: Faz a sua melhor careta para ele. Eu espero!
+> Língua para fora
+p ri: HIHIHI! Bip!
+a rindo: Ele tentou fazer igual! Só que robô não tem língua. Saiu um biquinho.
+> Olho arregalado
+p curioso: Oooh.
+p ri: Hihihihi!
+a orgulho: Primeiro o suspense, depois a risada. Ele tem senso de drama.
+> Cara de sério
+p curioso: ...
+p ri: PFFFT!
+a rindo: Ninguém resiste à cara de sério. Nem você, eu vi!
+# cantar | Cantar para ele
+a feliz: Ele gosta de música com barulhinho. Qual vai ser?
+> A do sapo
+a danca: O sapo pula, o sapo gira, o sapo faz... Pino?
+p feliz: BIP!
+a rindo: Quase! Era “croac”, mas ficou melhor assim.
+> Uma de ninar
+a calmo: Dorme, dorme, parafusinho, que a lua já ligou...
+p calmo: Zzz... bip.
+a acolhe: Shhh. Funcionou. Em mim também, quase.
+p feliz: BIP!
+a rindo: Era mentira! Ele estava fingindo! Aprendeu comigo.
+> Um rock!
+p danca: BIP BIP BIP BIIIP!
+a danca: Olha a cabecinha dele! Nasceu para o palco!
+# papa | Dar papinha
+a curioso: Hoje tem papinha de banana ou de cenoura. Qual colher vai primeiro?
+> Banana, no aviãozinho
+a feliz: Olha o avião! Vrrrum... pediu permissão para pousar...
+p feliz: Aaah... nhac!
+a orgulho: Pouso perfeito. Só sujou a antena. A minha.
+> Cenoura
+p curioso: Bi...?
+p ri: Pfffft!
+a rindo: Ele devolveu. No meu rosto. Com muita educação.
+# contar | Contar até três
+a feliz: Vamos lá, Pino! Um...
+p feliz: Bip!
+a feliz: Dois...
+p feliz: Bip bip!
+> Três!
+p feliz: BIP BIP BIP BIP!
+a rindo: Foram quatro! Ele dá um de brinde!
+> Pula para o dez!
+p curioso: Biiiiiiip...
+a orgulho: Ele está calculando. Pode demorar. Ele puxou o meu processador.
+# torre | Montar uma torre
+a curioso: Um bloco... dois blocos... Segura a respiração...
+> Mais um!
+a orgulho: TRÊS! É o prédio mais alto da sala!
+p feliz: BIIIP!
+a rindo: E ele derrubou. Era o plano dele desde o início.
+> Assopra!
+p ri: Fuuu... hihihi!
+a rindo: Caiu tudo! Ele bateu palma para a própria bagunça.
+# colo | Pegar no colo
+p abraca: Bip...
+a amou: Ele encostou a antena em você. Isso é o abraço mais importante que existe.
+> Fazer cafuné
+p abraca: Hmmm... bip.
+a acolhe: Ele ficou molinho. Você tem mão boa para cafuné. Eu sei, eu sou cliente.
+> Girar devagarinho
+p feliz: Uiii! Hihihi!
+a rindo: Ele quer de novo. Eu também quero. Tem fila?
+# segredo1 | Um segredo do Pino | nv=2
+p curioso: Bip. Bi-bip. Bu.
+a curioso: Ele disse que... Espera. Sério, Pino?
+p orgulho: Bip!
+a rindo: Foi ELE que comeu o giz da Íris, a borracha e metade do meu desenho! E não se arrepende!
+@todos
+# oi
+t feliz: Todo mundo na roda! Quem puxa assunto?
+i feliz: EU! EU! EU!
+p feliz: Bip!
+~
+a feliz: Reunião de família! A pauta de hoje é: bolo.
+t ri: Aprovado por unanimidade.
+# vota | Fazer uma votação
+i orgulho: Votação oficial! Pizza ou macarrão?
+> Pizza | come2=pizza
+i feliz: PIZZA! Dois votos! Três, com o Pino!
+p feliz: Bip!
+t ri: Perdi. Mas eu escolho o sabor.
+> Macarrão | come2=macarrão
+t orgulho: Alguém de bom gosto nesta casa!
+a rindo: Eu voto nos dois. É voto de robô, vale.
+> Pizza de macarrão | come2=pizza de macarrão
+i curioso: ...
+a amou: Gênio.
+t ri: Meu Deus, eles são dois agora.
+# historia | Contar uma história
+t fala: Era uma vez um robô que morava...
+> ...numa nuvem
+i feliz: E a nuvem tinha escorregador!
+a orgulho: E ele escorregava até o café da manhã!
+p feliz: BIP!
+t ri: E fim, porque chegou a hora do bolo. Melhor final de todos.
+> ...no fundo do mar
+i curioso: E o melhor amigo dele era o polvo dos três corações!
+a amou: E um dos corações era do robô.
+t abraca: Ah, não, agora eu me emocionei.
+> ...numa geladeira
+i ri: E ele era AZUL de tanto frio!
+a rindo: Essa história é sobre mim?
+t ri: É baseada em fatos reais.
+# quem | Quem é mais...
+i curioso: Jogo! Quem é mais bagunceiro?
+> O {r}
+a orgulho: Eu exijo provas!
+i ri: Olha embaixo da sua cama.
+a rindo: Retiro o que eu disse.
+> A Íris
+i orgulho: Obrigada! Obrigada! Eu treino muito.
+t ri: Isso não era um elogio, filha.
+> O Pino
+p orgulho: Bip.
+a rindo: Ele aceitou o prêmio! Olha a pose!
+> A Tati
+t curioso: Eu?!
+i ri: A oficina, mãe! Tem um relógio dentro da panela!
+t ri: Era onde ele cabia!
+# quem2 | Quem dorme mais?
+t curioso: Essa é boa. Quem dorme mais aqui em casa?
+> O {r}
+a rindo: Eu não durmo. Eu recarrego com os olhos fechados.
+i ri: E ronca!
+> O Pino
+p calmo: Zzz...
+a rindo: Ele respondeu dormindo. Está decidido.
+> Eu durmo mais!
+i feliz: Campeão! Quer um travesseiro de medalha?
+a orgulho: Eu treino com você. A gente é uma dupla.
+# coral | Cantar em coral
+t feliz: Vozes a postos! Íris no agudo, Pino no bip, {r} no... onde ele quiser!
+i danca: Lá lá láááá!
+p danca: Bip bip bip!
+a danca: Tum tss, tum tss!
+> Bis! Bis!
+t danca: Mais uma, que o público pediu!
+i danca: LÁ LÁ LÁÁÁÁÁ!
+a rindo: A vizinha bateu na parede. Acho que é percussão!
+> Que afinação!
+t ri: Afinação a gente não tem. Mas volume, ó!
+# planos | O que vamos fazer?
+i curioso: E da próxima vez? O que a gente vai fazer?
+> Piquenique
+t feliz: Eu levo a toalha, o {r} leva a fome.
+a orgulho: Sou muito bom em levar isso.
+> Praia
+i feliz: Eu vou fazer um castelo com elevador!
+a curioso: Lata pode ir na água? Vou de boia. Três boias.
+> Cinema em casa
+i orgulho: Vamos ver a MINHA série!
+a orgulho: Ou a minha.
+t ri: Ou a que tem as duas mães mais bonitas: eu, em dois episódios.
+`;
+  const LETRA = { t: 'tati', i: 'iris', p: 'pino', a: 'a' }, PAPOS = (() => {
+    const tudo = {}; let gente, tema, ver, onde2;
+    for (const l of ROTEIRO.split('\n')) {
+      if (l[0] === '@') { gente = tudo[l.slice(1)] = {}; continue; } if (!l.trim()) continue;
+      if (l[0] === '#') { const [k, n, ...o] = l.slice(2).split(' | '); tema = gente[k] = { k, n, v: [] }; for (const x of o) { const [a, b] = x.split('='); tema[a] = a === 'nv' ? +b : b; } ver = null; }
+      if (l[0] === '#' || l[0] === '~') { ver = { f: [], r: [] }; tema.v.push(ver); onde2 = ver.f; continue; }
+      if (l[0] === '>') { const [n, g] = l.slice(2).split(' | '); const r = { n, g: g && g.split('='), f: [] }; ver.r.push(r); onde2 = r.f; continue; }
+      if (l[0] === '*') { onde2.push(['*', l.slice(2)]); continue; }
+      const m = /^([tipa]) (\S+): (.*)$/.exec(l); onde2.push(m[1] === 'a' ? ['a', m[3], '', m[2]] : [LETRA[m[1]], m[3], m[2]]);
+    } return tudo;
+  })();
+  const GENTE = { tati: ['Tati', 'A mãe dele. Ri alto e dá conselho', '#ffd8c4', '#e0584f'], iris: ['Íris', 'A irmãzinha. Tem mil ideias', '#ffd98a', '#1f9a8f'], pino: ['Pino', 'O bebê. O ADISON traduz', '#d6f5e1', '#35b877'], todos: ['Todo mundo', 'Roda de conversa na sala', '#fff3c4', '#1b2440'] };
+  const carinha = k => { const [, , a, b] = GENTE[k]; return k === 'todos' ? '<svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2.500 19c0-4 2.500-6 5.500-6s5.500 2 5.500 6M14 13.300c4-.9 7.500 1.200 7.500 5.700"/></svg>' : `<svg viewBox="0 0 24 24" class="cara"><path d="M12 5V2.500" stroke="${b}"/><circle cx="12" cy="2.300" r="1.500" fill="${b}" stroke="none"/><rect x="2.500" y="5" width="19" height="16" rx="5.500" fill="${a}" stroke="${b}" stroke-width="1.200"/><rect x="5" y="8" width="14" height="10" rx="3.500" fill="#1b2238" stroke="none"/><path d="M8.300 12.500q.9-1.500 1.800 0M13.900 12.500q.9-1.500 1.800 0M10.700 15q1.300 1 2.600 0" stroke="#bff3ff" stroke-width="1.200"/></svg>`; };
+  let papo = null, caixaP; const guardaP = () => { const q = cs(); q.am ||= {}; q.ja ||= {}; q.diz ||= {}; return q; }, nivelP = id => Math.min(5, Math.floor((guardaP().am[id] || 0) / 2)), nomeP = id => id === 'todos' ? 'Todos' : GENTE[id][0];
+  const LUGAR = { tati: { tati: [-1.12, .3], iris: [2.55, -.7], pino: [-2.6, -.3] }, iris: { iris: [-.95, .7], tati: [-2.6, -1], pino: [2.5, .2] }, pino: { pino: [-.85, 1], tati: [-2.5, -.9], iris: [2.55, -.4] } };
+  const enche = x => { const d = guardaP().diz; return x.replace(/\{(come|cor|come2)\}/g, (_, k) => d[k] || ''); };
+  function falas(l) { const o = []; for (const f of l) if (f[0] === '*') o.push(...palavra()); else o.push([f[0], enche(f[1]), ...f.slice(2)]); return o; }
+  function palavra() { // cada vez que você ensina, o Pino chega mais perto
+    const q = guardaP(), k = q.diz.pal || 'bola', w = k === 'nome' ? (mem.nome || 'amigo').split(' ')[0] : k, n = (q.fala ||= {})[k] = (q.fala[k] || 0) + 1, ini = w.slice(0, 2).toLowerCase(), W = w.toUpperCase();
+    return n === 1 ? [['pino', 'Bip?', 'curioso'], ['a', 'De novo, Pino. Devagarinho: ' + w + '.', '', 'curioso'], ['pino', ini[0].toUpperCase() + ini[1] + '... bip!', 'feliz'], ['a', 'Já saiu o começo! Se a gente repetir mais vezes, ele aprende.', '', 'orgulho']] : n === 2 ? [['pino', ini[0].toUpperCase() + ini[1] + '... ' + ini + '... ' + w.slice(0, -1).toLowerCase() + 'ip!', 'feliz'], ['a', 'QUASE! Faltou só o finalzinho!', '', 'amou'], ['tati', 'Eu ouvi da cozinha! Continua, continua!', 'feliz']] : n === 3 ? [['pino', ini[0].toUpperCase() + ini[1] + '... ' + W + '!', 'feliz'], ['a', 'ELE FALOU! ELE FALOU ' + W + '! MÃE!', '', 'amou'], ['tati', 'Ai, meu coração de lata! Foi você que ensinou!', 'abraca'], ['iris', 'Eu demorei muito mais. Mas eu estava ocupada.', 'orgulho']] : [['pino', W + '! ' + W + '! ' + W + '!', 'feliz'], ['a', 'Agora ele não para mais. Parabéns para nós.', '', 'rindo']];
+  }
+  function abrePapo(id) {
+    if (lar !== 'familia') return; cenas = []; danca3 = 0; limpaConvite(); menuL.hidden = true; papo = { id, op: null, fim: null, vi: [] }; P.forEach(F => { const l = LUGAR[id]?.[F.id]; F.est = 'calmo'; F.eT = 0; if (l) [F.x2, F.z2] = l; else { delete F.x2; delete F.z2; } }); reage('feliz', 1.5); mostraDock(false); mede(); SOM.bip();
+    narra(sorte(PAPOS[id].oi.v).f, temas);
+  }
+  function narra(l, fim) { papo.op = null; papo.fim = fim; conversa(falas(l)); filaF.ini = 1; calado = 0; desenhaPapo(); }
+  function temas() { // três assuntos por vez, primeiro os que ainda não foram
+    const q = guardaP(), id = papo.id, ja = q.ja[id] ||= [], nv = nivelP(id), pode = Object.values(PAPOS[id]).filter(t => t.k !== 'oi' && (!t.nv || nv >= t.nv) && (!t.se || q.diz[t.se])); let l = pode.filter(t => !ja.includes(t.k) && !papo.vi.includes(t.k)); if (l.length < 3) { const r = pode.filter(t => !l.includes(t) && !papo.vi.includes(t.k)).sort((a, b) => ja.indexOf(a.k) - ja.indexOf(b.k)); l = [...l, ...r]; } if (l.length < 3) { papo.vi = []; l = [...l, ...pode.filter(t => !l.includes(t))]; }
+    const novo = l.filter(t => t.nv || t.se), res = [...novo.slice(0, 1), ...l.filter(t => t !== novo[0]).slice(0, 8).sort(() => Math.random() - .5)].slice(0, 3); papo.vi.push(...res.map(t => t.k));
+    papo.op = [...res.map(t => [troca(t.n), () => comecaTema(t), t.nv]), ['Outros assuntos', () => { temas(); desenhaPapo(); }]]; papo.fim = null;
+  }
+  function comecaTema(t) {
+    const q = guardaP(), id = papo.id, ja = q.ja[id] ||= [], n = (papo.nv ||= {})[t.k] ?? Math.random() * t.v.length | 0, v = t.v[n % t.v.length]; papo.nv[t.k] = n + 1; const fecha = () => { const a = nivelP(id); q.am[id] = (q.am[id] || 0) + 1; q.ja[id] = [...ja.filter(k => k !== t.k), t.k]; guarda(); if (nivelP(id) > a) { SOM.amei(); chuva('cora', 6); P.forEach(F => (id === 'todos' || F.id === id) && estP(F.id, 'abraca', 2)); } temas(); };
+    narra(v.f, v.r.length ? () => { papo.op = v.r.map(r => [r.n, () => { if (r.g) { q.diz[r.g[0]] = r.g[1]; guarda(); } narra(r.f, fecha); }]); papo.fim = null; } : fecha);
+  }
+  function fechaPapo(mudo) { if (!papo) return; const id = papo.id; papo = null; filaF = []; falante = null; P.forEach(F => { delete F.x2; delete F.z2; }); caixaP.hidden = true; mede(); if (mudo) return; mostraDock(false); if (id !== 'todos') falaP({ tati: ['tati', sorte(['Adorei a conversa! Volta aqui quando quiser.', 'Vou te chamar de novo quando o café passar!']), 'acena'], iris: ['iris', sorte(['Tchau! Depois eu te conto o resto! Tem MUITO resto!', 'Foi uma ótima reunião. Pode ir, eu te libero.']), 'acena'], pino: ['pino', 'Bip-bip!', 'acena'] }[id]); }
+  let papoH = ''; function desenhaPapo() {
+    if (!papo) return; const id = papo.id, nv = nivelP(id), t = caixaP.children[0], o = caixaP.children[1], c = cria2('span', 'amiz'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Amizade: ' + nv + ' de 5 corações'); for (let i = 0; i < 5; i++) c.append(cria2('i', i < nv ? 'tem' : '', '♥')); const x = cria2('button', 'sai', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Terminar a conversa'); x.onclick = () => fechaPapo(); const tr = cria2('button', 'tr', 'Trocar'); tr.type = 'button'; tr.onclick = () => { fechaPapo(true); mostraDock(false); fala = null; menuGente(true); };
+    t.innerHTML = carinha(id); t.append(cria2('b', '', nomeP(id)), c, tr, x); o.classList.toggle('uma', !papo.op); if (papo.op) o.replaceChildren(...papo.op.map(([n, f, s]) => { const b = cria2('button', s ? 'seg4' : '', n); b.type = 'button'; b.onclick = () => { ligaSom(); SOM.bip(); parado = 0; f(); }; return b; })); else { const b = cria2('button', 'pula', 'Continuar'); b.type = 'button'; b.onclick = pulaFala; o.replaceChildren(b); }
+  }
+  function pulaFala() { if (!papo || papo.op) return; parado = 0; if (fala && fala.i < fala.txt.length) { fala.i = fala.txt.length; $('balao').textContent = fala.txt; return; } if (filaF.length) { fala = null; falante = null; calado = 0; } }
+  function tickPapo() { parado = Math.min(parado, 3); if (papo.op) return; if (fala && fala.i >= fala.txt.length && filaF.length && fala.fim > 1.1 + fala.txt.length * .03) fala = null; if (papo.fim && !filaF.length && !filaF.ini && (!fala || fala.i >= fala.txt.length && fala.fim > .35)) { papo.fim(); desenhaPapo(); } }
+  function menuGente(ab, b) { ab ??= menuL.hidden || menuL.dataset.q !== 'gente'; menuL.hidden = !ab; menuL.dataset.q = 'gente'; b?.setAttribute('aria-expanded', ab); if (!ab) return; menuL.replaceChildren(cria2('p', '', 'Com quem você quer falar?'), ...Object.entries(GENTE).map(([k, [n, s]]) => { const q = cria2('button'); q.type = 'button'; q.innerHTML = carinha(k); const z = cria2('span', '', n); z.append(cria2('small', '', s.replace('ADISON', nomeDele()))); q.append(z); q.onclick = () => { ligaSom(); abrePapo(k); }; return q; })); }
   /* ---- entrar, sair e cada quadro ---- */
   const LEVA = () => [R.raiz, ceu, sol, luzP, balaoS, ...parts, ...orbita]; let clarao, barraV, dk, menuL, saiu = 0;
   function troca4(f) { cortinaL.style.opacity = 1; setTimeout(() => { try { f(); } finally { requestAnimationFrame(() => { cortinaL.style.opacity = 0; }); } }, CALMO ? 60 : 300); }
   let cortinaL;
   function limpa4() { some3(G); G = null; alvos = []; partes = {}; cobre = null; luzMat = null; filaF = []; falante = null; cenas = []; danca3 = 0; P = []; voo = null; }
-  function prepara() { if (modo) saiModo(); abre(''); paraCalma(); limpaConvite(); tiraChegada(); pend = null; humor = null; fala = null; $('balao').classList.add('some'); clearTimeout(retomada); giro = vGiro = 0; parado = 0; chuvaL.visible = floco.visible = resp.visible = false; }
+  function prepara() { fechaPapo(true); if (modo) saiModo(); abre(''); paraCalma(); limpaConvite(); tiraChegada(); pend = null; humor = null; fala = null; $('balao').classList.add('some'); clearTimeout(retomada); giro = vGiro = 0; parado = 0; chuvaL.visible = floco.visible = resp.visible = false; }
   function entra(n, volta) { // troca de lugar com um piscar da tela
     if (lar === n && n !== 'voo') return; troca4(() => {
       if (n !== 'quarto' && dormindo) { dormindo = false; botaoSono(); } const era = lar; prepara(); limpa4(); lar = n; document.body.classList.toggle('lar', n !== 'voo'); idas++; sonoK = 0; on = true; cn.environment = cena.environment; G = new T.Group(); cn.add(G, ...LEVA()); R.antena.visible = !(mem.look.cabeca && PECAS.cabeca[mem.look.cabeca]?.[2]);
       if (n === 'quarto') quarto(); else if (n === 'familia') familia(); else monta4(volta); luzP.intensity = 0; mostraDock(false); $('b-humor').hidden = n === 'voo'; barraV.hidden = n !== 'voo'; mede(true); luz4(1); hora = null; pintaCeu();
       if (n === 'quarto') { visto.add('quarto'); if (!mem.casa.viu) { mem.casa.viu = 1; guarda(); reage('orgulho', 4); diz('Bem-vindo ao meu quarto! Eu arrumei. Quer dizer, empurrei tudo para baixo da cama. Decora comigo?'); } else { reage('feliz', 2.4); diz(sorte(['Lar, doce lar! Tira o sapato e entra.', 'O meu cantinho! Toca nas coisas, que elas mexem.', 'Shhh... aqui é a central de cochilos.', 'Está arrumado, viu? Não abre o baú.', 'Entra{n}! A melhor almofada é a sua.'])); } }
-      if (n === 'familia') { P.forEach((F, i) => { F.est = 'acena'; F.eT = -i * .2; F.dur = 2.2; }); SOM.amei(); mola.y.v = 3; anotaD('familia'); setTimeout(() => lar === 'familia' && conversa(sorte(CHEGA)), 700); mem.casa ||= {}; mem.casa.visitas = (+mem.casa.visitas || 0) + 1; guarda(); }
+      if (n === 'familia') { P.forEach((F, i) => { F.est = 'acena'; F.eT = -i * .2; F.dur = 2.2; }); SOM.amei(); mola.y.v = 3; anotaD('familia'); setTimeout(() => lar === 'familia' && !papo && conversa(sorte(CHEGA)), 700); mem.casa ||= {}; mem.casa.visitas = (+mem.casa.visitas || 0) + 1; guarda(); }
     });
   }
   function sai(pousou) { if (lar) troca4(() => saiJa(pousou)); }
@@ -5032,15 +5554,15 @@ const Lar = (() => {
       if (cobre) { const c = suave(lim(sonoK * 1.6 - .6, 0, 1)); cobre.scale.y = .3 + c * 1.22 + (dormindo ? S(t * 1.5) * .025 : 0); cobre.position.x = .78 + c * .22; }
     }
     if (lar === 'familia') {
-      P.forEach((F, i) => moveP(F, dt, i)); if (falante && !fala) { falante = null; calado = .35; } if (filaF.length && !fala && (calado -= dt) <= 0) falaP(filaF.shift());
+      P.forEach((F, i) => moveP(F, dt, i)); if (falante && !fala) { falante = null; calado = papo ? .12 : .35; } if (filaF.ini && !filaF.length) filaF.ini = 0; if (filaF.length && !fala && (calado -= dt) <= 0) falaP(filaF.shift()); if (papo) tickPapo();
       if (danca3 > 0) { danca3 -= dt; if ((prox -= dt) <= 0) { prox += .2145; const i = Math.round((12.8 - danca3) / .2145), b = [48, 48, 53, 53, 45, 45, 55, 55][(i >> 3) % 8], m = [72, 0, 76, 79, 0, 76, 77, 0, 81, 0, 79, 77, 0, 76, 74, 0][i % 16]; if (i % 2 === 0) nota(hz(b), 0, .17, 'triangle', .07); if (i % 4 === 2) for (const q of [12, 16, 19]) nota(hz(b + q), 0, .09, 'triangle', .02); if (m) nota(hz(m), 0, .16, 'square', .018); if (i % 8 === 0) solta1('nota' in tx ? 'nota' : 'estr', (Math.random() - .5) * 5, 2.4, .5, .3); } if (danca3 <= 0) { todosP('ri', 2); diz(sorte(['Ufa! A minha mãe não cansa nunca.', 'De novo! De novo! Quer dizer, depois do bolo.'])); reage('rindo', 2.4); } }
-      else if (!painelAberto() && !fala && !filaF.length && !falante && !humor && !cenas.length && parado > 9 && (saiu += dt) > 7) { saiu = 0; conversa(novaF(FRASESF.map(l => [l]))[0]); }
+      else if (!papo && !painelAberto() && !fala && !filaF.length && !falante && !humor && !cenas.length && parado > 9 && (saiu += dt) > 7) { saiu = 0; conversa(novaF(FRASESF.map(l => [l]))[0]); }
     }
   }
   function pose(g) { // o lugar dele em cada cena
-    if (lar === 'familia') g.x += .42; if (lar === 'voo') { const t = tempo; g.x = 0; g.aE = 1.1 + S(t * 3) * .1; g.aD = humor ? 2.3 + S(t * 8) * .25 : 1.1 - S(t * 3) * .1; g.fE = g.fD = .5; g.pE = g.pD = 0; g.y = 0; }
+    if (lar === 'familia') g.x += papo && papo.id !== 'todos' ? 1.12 : .42; if (lar === 'voo') { const t = tempo; g.x = 0; g.aE = 1.1 + S(t * 3) * .1; g.aD = humor ? 2.3 + S(t * 8) * .25 : 1.1 - S(t * 3) * .1; g.fE = g.fD = .5; g.pE = g.pD = 0; g.y = 0; }
   }
-  const Q = { quarto: { larg: 5.9, alto: 4.9, p: .13 }, familia: { larg: 6.7, alto: 4.6, p: .15 }, voo: { larg: 6.9, alto: 5.4, p: .1 } };
+  const Q = { quarto: { larg: 5.9, alto: 4.9, p: .13 }, familia: { larg: 6.7, alto: 4.6, p: .15 }, papo: { larg: 4.9, alto: 4.2, p: .13 }, roda: { larg: 6.7, alto: 4.2, p: .13 }, voo: { larg: 6.9, alto: 5.4, p: .1 } };
   function onde4() { // chamado com o raio já apontado
     const v = h => { for (let q = h.object; q; q = q.parent) if (!q.visible) return false; return true; }, hr = lar === 'voo' ? null : raio.intersectObject(R.raiz, true).find(v); let m = null; if (lar !== 'voo') for (const [o, n] of alvos) { const h = raio.intersectObject(o, true).find(v); if (h && (!m || h.distance < m[0])) m = [h.distance, n]; }
     if (m && (!hr || m[0] < hr.distance)) { alvo = m[1]; return 'enfeite'; } ondeY = hr ? hr.point.y - R.raiz.position.y : 9; for (let o = hr?.object; o; o = o.parent) { if (o.userData.parte) return o.userData.parte; if (o === R.cab) return 'cabeca'; if (o === R.corpo) return 'barriga'; if (R.bracos.includes(o)) return 'mao'; if (R.pernas.includes(o)) return 'pe'; } return null;
@@ -5056,10 +5578,10 @@ const Lar = (() => {
   }
 
   /* ---- botões e painel de decorar ---- */
-  const IL = { morro: '<path d="M2 19c3-8 7-11 10-11s7 3 10 11zM17 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>', cama: '<path d="M3 18V7M3 14h18v4M21 14v-1a4 4 0 0 0-4-4h-6v5M7 11.500a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3z"/>', folha: '<path d="M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19c3-5 6-8 9-9"/>', rolo: '<path d="M4 4h13v5H4zM17 6h3v6h-9v3M9.500 15h3v6h-3z"/>', porta: '<path d="M6 21V3h12v18M3 21h18M14.500 12v.1"/>', casa: '<path d="M3 11 12 4l9 7M6 9.500V20h12V9.500M10 20v-5h4v5"/>', aviao: '<path d="M2 13l8-1 5-8h2l-2 8 5 .5 2-2.500h1l-1 4 1 4h-1l-2-2.500-5 .5 2 6h-2l-5-6-8-1z"/>', abraco: '<path d="M12 20s-8-5-8-11a4.300 4.300 0 0 1 8-2 4.300 4.300 0 0 1 8 2c0 6-8 11-8 11z"/>', nota: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>' }, ic = k => '<svg viewBox="0 0 24 24">' + IL[k] + '</svg>';
+  const IL = { balao: '<path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>', morro: '<path d="M2 19c3-8 7-11 10-11s7 3 10 11zM17 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>', cama: '<path d="M3 18V7M3 14h18v4M21 14v-1a4 4 0 0 0-4-4h-6v5M7 11.500a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3z"/>', folha: '<path d="M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19c3-5 6-8 9-9"/>', rolo: '<path d="M4 4h13v5H4zM17 6h3v6h-9v3M9.500 15h3v6h-3z"/>', porta: '<path d="M6 21V3h12v18M3 21h18M14.500 12v.1"/>', casa: '<path d="M3 11 12 4l9 7M6 9.500V20h12V9.500M10 20v-5h4v5"/>', aviao: '<path d="M2 13l8-1 5-8h2l-2 8 5 .5 2-2.500h1l-1 4 1 4h-1l-2-2.500-5 .5 2 6h-2l-5-6-8-1z"/>', abraco: '<path d="M12 20s-8-5-8-11a4.300 4.300 0 0 1 8-2 4.300 4.300 0 0 1 8 2c0 6-8 11-8 11z"/>', nota: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>' }, ic = k => '<svg viewBox="0 0 24 24">' + IL[k] + '</svg>';
   const bt4 = (i, n, f, c = '') => { const b = cria2('button', c); b.type = 'button'; b.innerHTML = ic(i); b.append(cria2('span', '', n)); b.onclick = () => { ligaSom(); f(b); }; return b; };
-  function desenhaDock() { dk.replaceChildren(...(lar === 'familia' ? [bt4('abraco', 'Abraço', abraco, 'forte'), bt4('nota', 'Dançar', danca), bt4('camera', 'Foto', foto), bt4('porta', 'Ir para', abreMenu)] : [bt4('cama', dormindo ? 'Acordar' : 'Dormir', () => dormindo ? acorda() : dorme(), 'forte'), bt4('folha', 'Relaxar', () => abre('p-descanso')), bt4('rolo', 'Decorar', () => { if (dormindo) acorda(true); abre('p-casa'); }), bt4('porta', 'Ir para', abreMenu)])); dk.querySelector('button:last-child').setAttribute('aria-expanded', 'false'); }
-  function abreMenu(b) { const ab = menuL.hidden; menuL.hidden = !ab; b?.setAttribute('aria-expanded', ab); if (!ab) return; const L = [['morro', 'Lá fora', 'O morro, os jogos e as roupas', () => lar === 'familia' ? entra('voo', 1) : sai()], ['cama', 'Quarto', 'Dormir, relaxar e decorar', () => entra('quarto')], ['aviao', 'Visitar a família', 'Dez segundos de avião', () => entra('voo')]].filter((_, i) => i !== (lar === 'quarto' ? 1 : lar === 'familia' ? 2 : 0) && !(lar === 'familia' && i === 1)); menuL.replaceChildren(...L.map(([i, n, s, f]) => { const q = bt4(i, n, () => { menuL.hidden = true; f(); }); q.querySelector('span').append(cria2('small', '', s)); return q; })); }
+  function desenhaDock() { dk.classList.toggle('cinco', lar === 'familia'); dk.replaceChildren(...(lar === 'familia' ? [bt4('balao', 'Conversar', b => menuGente(null, b), 'forte'), bt4('abraco', 'Abraço', abraco), bt4('nota', 'Dançar', danca), bt4('camera', 'Foto', foto), bt4('porta', 'Ir para', abreMenu)] : [bt4('cama', dormindo ? 'Acordar' : 'Dormir', () => dormindo ? acorda() : dorme(), 'forte'), bt4('folha', 'Relaxar', () => abre('p-descanso')), bt4('rolo', 'Decorar', () => { if (dormindo) acorda(true); abre('p-casa'); }), bt4('porta', 'Ir para', abreMenu)])); dk.querySelector('button:last-child').setAttribute('aria-expanded', 'false'); }
+  function abreMenu(b) { const ab = menuL.hidden || menuL.dataset.q !== 'ir'; menuL.dataset.q = 'ir'; menuL.hidden = !ab; b?.setAttribute('aria-expanded', ab); if (!ab) return; const L = [['morro', 'Lá fora', 'O morro, os jogos e as roupas', () => lar === 'familia' ? entra('voo', 1) : sai()], ['cama', 'Quarto', 'Dormir, relaxar e decorar', () => lar === 'familia' ? entra('voo', 'quarto') : entra('quarto')], ['aviao', 'Visitar a família', 'A Tati, a Íris e o Pino', () => entra('voo')]].filter((_, i) => i !== (lar === 'quarto' ? 1 : lar === 'familia' ? 2 : 0)); menuL.replaceChildren(...L.map(([i, n, s, f]) => { const q = bt4(i, n, () => { menuL.hidden = true; f(); }); q.querySelector('span').append(cria2('small', '', s)); return q; })); }
   let aba4 = 'parede', slotQ = 0; const amostra = f => { const c = document.createElement('canvas'); c.width = c.height = 160; f(c.getContext('2d'), 160); return c; };
   function desenha4() {
     const q = cs(), g = $('grade4'), it = (n, on2, v, f) => { const d = cria2('div', 'item'), b = cria2('button'); b.type = 'button'; b.setAttribute('aria-pressed', !!on2); if (v) b.append(v); b.append(n); b.onclick = f; d.append(b); return d; }, muda = (k, v, r = k) => { q[k] = v; guarda(); SOM.troca(); faz(r); mola.sq.v += 1.4; desenha4(); if (Math.random() < .35) { reage('orgulho', 2); diz(sorte(['Ficou a minha cara! Quadrada e linda.', 'Uau! Parece quarto de revista.', 'Gostei! Agora combina com a minha antena.', 'Isso! E eu nem precisei arrastar nada.'])); } };
@@ -5081,11 +5603,11 @@ const Lar = (() => {
 #dock2{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;background:var(--papel);border-radius:26px;padding:6px;box-shadow:0 5px 0 rgba(20,40,80,.16);width:max-content;max-width:calc(100% - 12px)}#dock2[hidden],#menu-lar[hidden],#voo[hidden]{display:none}#dock2 button{background:none;border-radius:20px;padding:6px 8px;min-width:72px;min-height:52px;display:grid;justify-items:center;font-size:14px;font-weight:600;line-height:1.2}#dock2 .forte{background:var(--forte)}#dock2 svg,#menu-lar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #menu-lar{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);width:min(320px,calc(100% - 24px));display:grid;gap:6px;background:var(--papel);border-radius:26px;padding:8px;box-shadow:0 5px 0 rgba(20,40,80,.16)}#menu-lar button{display:flex;align-items:center;gap:14px;border-radius:20px;background:#e9f3fb;padding:8px 18px;min-height:58px;font-weight:700;font-size:17px;text-align:left}#menu-lar small{display:block;font-weight:500;font-size:14px;color:#4c5a75}
 #voo{position:absolute;left:12px;right:12px;bottom:max(16px,env(safe-area-inset-bottom));max-width:440px;margin:auto;background:var(--papel);border-radius:26px;padding:12px 16px 12px 18px;box-shadow:0 5px 0 rgba(20,40,80,.16);display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;font-weight:700}#voo div{grid-column:1/-1;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--forte) calc(var(--k,0)*100%),#e3eaf3 0);position:relative}#voo i{position:absolute;left:calc(var(--k,0)*100% - 16px);top:-10px;width:32px;height:32px;display:grid;place-items:center}#voo svg{width:32px;height:32px;fill:#e5484d;stroke:#fff;stroke-width:1.2;stroke-linejoin:round}#voo button{background:#e9f3fb;border-radius:20px;padding:0 16px;font-weight:600;font-size:15px}
-body.lar h1{color:#fff;text-shadow:0 1px 6px rgba(20,30,60,.65)}#vu,#flash{position:absolute;inset:0;pointer-events:none;opacity:0}#vu{background:#1b2440;transition:opacity .28s}#flash{background:#fff}#grade4{flex:none;display:flex;overflow-x:auto;gap:8px;padding:8px 16px 10px;scrollbar-width:none}#grade4 canvas{border-radius:14px}#pe4{display:grid;gap:8px}#pe4[hidden]{display:none}#pe4 p{margin:0;font-size:15px}@media(min-width:820px){#grade4{flex:1;overflow:hidden auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start}}@media(max-width:350px){#dock2 button{min-width:0;padding-inline:6px}}`; document.head.append(st);
-    dk = cria2('nav'); dk.id = 'dock2'; dk.hidden = true; dk.setAttribute('aria-label', 'Casa dele'); menuL = cria2('div'); menuL.id = 'menu-lar'; menuL.hidden = true; barraV = cria2('div'); barraV.id = 'voo'; barraV.hidden = true; barraV.innerHTML = '<span id="voo-q"></span><button type="button">Chegar logo</button><div><i>' + ic('aviao') + '</i></div>'; barraV.querySelector('button').onclick = () => { if (voo) voo.t = Math.max(voo.t, voo.d - 1.2); }; cortinaL = cria2('div'); cortinaL.id = 'vu'; clarao = cria2('div'); clarao.id = 'flash'; palco.append(dk, menuL, barraV, clarao, cortinaL);
+#dock2.cinco button{min-width:60px;padding-inline:5px}#menu-lar p{margin:4px 8px 2px;font-weight:700;font-size:17px}#menu-lar .cara{width:36px;height:36px;margin:0 -5px;flex:none}#papo{position:absolute;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));max-width:480px;margin:auto;background:var(--papel);border-radius:26px;padding:8px 10px 10px;box-shadow:0 5px 0 rgba(20,40,80,.16);z-index:3}#papo[hidden]{display:none}.cab4{display:flex;align-items:center;gap:8px;padding-left:4px}.cab4 svg{width:32px;height:32px;flex:none;fill:none;stroke:currentColor;stroke-width:1.500;stroke-linecap:round}.cab4 b{font-size:18px}.amiz{flex:1;white-space:nowrap;font-size:16px;line-height:1}.amiz i{font-style:normal;color:#d5deea}.amiz .tem{color:#e5484d}.cab4 button{background:none;font-weight:600;font-size:15px;padding:0 10px;border-radius:22px}.cab4 .sai{font-size:26px;width:44px;padding:0;line-height:1}.ops4{display:grid;grid-template-columns:1fr 1fr;gap:7px;min-height:119px;margin-top:4px}.ops4 button{background:#e9f3fb;border-radius:18px;min-height:56px;padding:5px 10px;font-weight:700;font-size:16px;line-height:1.2}.ops4 .seg4{background:#ffe1ea}.ops4 button:nth-child(3):last-child{grid-column:1/-1}.ops4.uma{align-items:center;grid-template-columns:1fr}.ops4 .pula{background:var(--forte);justify-self:center;padding:0 30px;min-height:52px;border-radius:26px}body.lar h1{color:#fff;text-shadow:0 1px 6px rgba(20,30,60,.65)}#vu,#flash{position:absolute;inset:0;pointer-events:none;opacity:0}#vu{background:#1b2440;transition:opacity .28s}#flash{background:#fff}#grade4{flex:none;display:flex;overflow-x:auto;gap:8px;padding:8px 16px 10px;scrollbar-width:none}#grade4 canvas{border-radius:14px}#pe4{display:grid;gap:8px}#pe4[hidden]{display:none}#pe4 p{margin:0;font-size:15px}@media(min-width:820px){#grade4{flex:1;overflow:hidden auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start}}@media(max-height:479px){#papo{left:auto;right:12px;width:min(330px,46%)}#menu-lar{width:min(560px,calc(100% - 24px));grid-template-columns:1fr 1fr}#menu-lar p{grid-column:1/-1}}@media(max-width:370px){#dock2.cinco{gap:0;width:calc(100% - 12px)}#dock2.cinco button{min-width:0;flex:1 1 auto;padding-inline:2px;font-size:13px}}@media(max-width:350px){#dock2 button{min-width:0;padding-inline:6px}}`; document.head.append(st);
+    dk = cria2('nav'); dk.id = 'dock2'; dk.hidden = true; dk.setAttribute('aria-label', 'Casa dele'); menuL = cria2('div'); menuL.id = 'menu-lar'; menuL.hidden = true; barraV = cria2('div'); barraV.id = 'voo'; barraV.hidden = true; barraV.innerHTML = '<span id="voo-q"></span><button type="button">Chegar logo</button><div><i>' + ic('aviao') + '</i></div>'; barraV.querySelector('button').onclick = () => { if (voo) voo.t = Math.max(voo.t, voo.d - 1.2); }; cortinaL = cria2('div'); cortinaL.id = 'vu'; clarao = cria2('div'); clarao.id = 'flash'; caixaP = cria2('div'); caixaP.id = 'papo'; caixaP.hidden = true; caixaP.append(cria2('div', 'cab4'), cria2('div', 'ops4')); palco.append(dk, menuL, caixaP, barraV, clarao, cortinaL);
     const p = cria2('section', 'painel'); p.id = 'p-casa'; p.hidden = true; p.setAttribute('aria-label', 'Decorar o quarto'); p.innerHTML = '<div class="topo"><h2>Decorar o quarto</h2><button data-fecha aria-label="Fechar">×</button></div><div class="abas" role="tablist" id="abas4"></div><div id="grade4"></div><div class="pe" id="pe4"></div>'; $('p-descanso').before(p); p.querySelector('[data-fecha]').onclick = () => abre('');
   }
-  return { cena: cn, entra, sai, saiJa, tick, pose, onde: onde4, toca: toca4, dock: () => { desenhaDock(); menuL.hidden = true; }, mostra: v => { dk.hidden = v; }, fechaMenu: () => { menuL.hidden = true; }, desenha: desenha4, monta: monta5, luz: () => luz4(1), topo: () => lar === 'voo' ? '' : cor2(corTopo, dormindo ? .42 : hora === 'noite' ? .68 : .96), q: () => Q[lar], frase: () => sorte(FRASES), falando: () => !!falante && falante !== R, cs, faz, abraco, danca, foto, estado: () => ({ lar, voo, P, filaF, falante, on, sonoK, alvos: alvos.map(a => a[1]) }), poeAlvo: a => { alvo = a; toca4(); }, vista: a => { aba4 = a; desenha4(); } };
+  return { cena: cn, entra, sai, saiJa, tick, pose, onde: onde4, toca: toca4, dock: () => { desenhaDock(); menuL.hidden = true; }, mostra: v => { dk.hidden = v || !!papo; caixaP.hidden = v || !papo; }, fechaMenu: () => { menuL.hidden = true; }, desenha: desenha4, monta: monta5, luz: () => luz4(1), topo: () => lar === 'voo' ? '' : cor2(corTopo, dormindo ? .42 : hora === 'noite' ? .68 : .96), q: () => { if (!papo) return Q[lar]; const q = Q[papo.id === 'todos' ? 'roda' : 'papo']; q.b = H < 480 ? 40 : caixaP.offsetHeight + 34; return q; }, menu: abreMenu, papo: abrePapo, gente: menuGente, papos: PAPOS, tema: (t, v) => { (papo.nv ||= {})[t.k] = v; comecaTema(t); }, papoE: () => papo && { id: papo.id, op: papo.op?.map(o => o[0]), n: filaF.length }, escolhe: i => papo.op[i][1](), pula: pulaFala, frase: () => sorte(FRASES), falando: () => !!falante && falante !== R, cs, faz, abraco, danca, foto, estado: () => ({ lar, voo, P, filaF, falante, on, sonoK, alvos: alvos.map(a => a[1]) }), poeAlvo: a => { alvo = a; toca4(); }, vista: a => { aba4 = a; desenha4(); } };
 })();
 function mostraDock(esconde) { if (lar) { $('dock').hidden = true; if (lar !== 'voo' && !esconde) { Lar.dock(); Lar.mostra(false); } else Lar.mostra(true); } else { $('dock').hidden = !!esconde; if (larPronto) { Lar.mostra(true); Lar.fechaMenu(); } } }
 Lar.monta(); larPronto = 1;
@@ -5141,7 +5663,7 @@ if (!noClaude) {
     lido = c; b2.textContent = 'Confirmar troca'; b2.classList.add('forte'); conta2('Achei a cópia' + (c.data ? ' de ' + dataBr(c.data) : '') + (c.m.robo ? ', do ' + c.m.robo : '') + '. Ela vai trocar a memória de agora. Toque em "Confirmar troca" se for isso mesmo.'); some = setTimeout(() => { volta(); conta2(); }, 30000); };
 }
 // Sem internet: o sw.js guarda uma cópia do site no aparelho. A versão é a data da publicação
-const VERSAO = '25/12/2026, 19:45';
+const VERSAO = '25/12/2026, 19:59';
 if (!noClaude && location.protocol === 'https:') {
   const cx = cria2('div'), p = cria2('p', '', 'Guardando uma cópia dele neste aparelho...'), bt = cria2('button', 'bt', 'Buscar versão nova'), sw = navigator.serviceWorker, diga = t => p.textContent = t; bt.type = 'button'; bt.style.cssText = 'width:100%;margin-top:8px';
   cx.id = 'sem-net'; cx.append(cria2('b', '', 'Usar sem internet'), p, cria2('p', '', 'Versão de ' + VERSAO + '.'), bt); $('i-som').closest('label').before(cx);
@@ -5175,7 +5697,7 @@ if (!noClaude && location.protocol === 'https:') {
 addEventListener('online', () => { if (!$('p-musica').hidden) painelMusica(); }); addEventListener('offline', () => { if (!$('p-musica').hidden) painelMusica(); });
 
 setTimeout(() => { try { for (const k of ['robo-amigo-antes', 'robo-amigo-tenta']) localStorage.removeItem(k); } catch {} }, 1500);
-window.robo = { Lar, lar: () => lar, aquece, prontos: () => PRONTOS, ritmoQ, nivelQ: () => nivelQ, ligaSom, somVivo, planoVencido, anotaPlano, papeia: txt => { const r = Papo.pensa(txt, { ...mem, temIa: false, vestindo: vestindo(), placar: resumoPlacar(), musicas: todas(), hum: resumoHumor() }); for (const [k, v] of [...(r.guarda || []), ...(r.faz ? [r.faz] : [])]) { if (k === 'nome') mem.nome = v; if (k === 'gosto' && !mem.gostos.includes(v)) mem.gostos.push(v); if (k === 'lembra') mem.lembra.push(v); if (k === 'aprende') mem.aprendeu.push(v); guardaDele(k, v); } return { t: troca(r.t || ''), h: r.h, chips: r.chips, faz: r.faz, guarda: r.guarda, grave: r.grave }; }, zeraPapo: () => Papo.zera(), Diario, ag: { ler: () => ag, avisoAgenda, daAviso, desenhaAgenda, leAgenda, poe: x => { ag = x; }, anotaD, folha, paginas, escreve, CENAS: ESCR }, vivo: { convida, chamaAgora, regou, fazVaso, montaVivo, mostraBau, USO, limpaConvite, pend: () => pend, JUNTOS, borda: z => borda(z), CEU, NUV }, Series, clima: t => { mem.clima = t; atualizaClima(); }, falaTempo: s => falaTempo(s), festa: () => fst, tocaFesta: a => { alvoFesta = a; fst.alvo = fst.toques.find(o => o.userData.toque === a); toca('festa'); }, chega, CHEG, PRESENTES, cheg: () => cheg, tiraChegada: () => { tiraChegada(); humor = null; dormindo = false; fala = null; }, bum: () => R.bum[0].visible && R.bum[1].visible, chamaNave, temIlha,  giraPara: v => { giro = v; vGiro = 0; livreEm = tempo + 4; },  RISCOS, desenho, cav: () => cav, ORDENS,  age, ATOS, SONHOS, sonha, finge, birra, acorda, aperto: () => aperto, humor: () => humor, sono: v => dormeT = v, sonho: () => sonho, noRosto, parado: v => parado = v,  COMPOE, instrumentos, BIPS, FIXAS, tocaMusica, tocando, lerLink, bat: () => bat, entraModo, abreJogo, comecaCalma, ESP, ep: () => ep, saiModo, naTela, emPx, rosas, poe, comidas: () => comidas, senta: () => senta, semVoz, cuida, evento, mem: () => mem, sente: (h, a) => { mem.vida = { h, m: 0, a: a ?? HUM[h].base, desde: Date.now() }; mostraHumor(); }, responde, abreChat, passo, pinta, reage, para: () => roda = false, veste: vesteAgora, toca, abre, estado: () => ({ humor: humor?.n, dormindo, fala: fala?.txt, giro, look: mem.look }), hora: h => { mem.hora = h; pintaCeu(); }, inclina: v => inclina = v, dorme };
+window.robo = { nRosas: () => rosas.filter(r => r.visible && (() => { for (let q = r; q; q = q.parent) if (q === Lar.cena) return true; return false; })()).length + (pego ? 1 : 0), Lar, lar: () => lar, aquece, prontos: () => PRONTOS, ritmoQ, nivelQ: () => nivelQ, ligaSom, somVivo, planoVencido, anotaPlano, papeia: txt => { const r = Papo.pensa(txt, { ...mem, temIa: false, vestindo: vestindo(), placar: resumoPlacar(), musicas: todas(), hum: resumoHumor() }); for (const [k, v] of [...(r.guarda || []), ...(r.faz ? [r.faz] : [])]) { if (k === 'nome') mem.nome = v; if (k === 'gosto' && !mem.gostos.includes(v)) mem.gostos.push(v); if (k === 'lembra') mem.lembra.push(v); if (k === 'aprende') mem.aprendeu.push(v); guardaDele(k, v); } return { t: troca(r.t || ''), h: r.h, chips: r.chips, faz: r.faz, guarda: r.guarda, grave: r.grave }; }, zeraPapo: () => Papo.zera(), Diario, ag: { ler: () => ag, avisoAgenda, daAviso, desenhaAgenda, leAgenda, poe: x => { ag = x; }, anotaD, folha, paginas, escreve, CENAS: ESCR }, vivo: { convida, chamaAgora, regou, fazVaso, montaVivo, mostraBau, USO, limpaConvite, pend: () => pend, JUNTOS, borda: z => borda(z), CEU, NUV }, Series, clima: t => { mem.clima = t; atualizaClima(); }, falaTempo: s => falaTempo(s), festa: () => fst, tocaFesta: a => { alvoFesta = a; fst.alvo = fst.toques.find(o => o.userData.toque === a); toca('festa'); }, chega, CHEG, PRESENTES, cheg: () => cheg, tiraChegada: () => { tiraChegada(); humor = null; dormindo = false; fala = null; }, bum: () => R.bum[0].visible && R.bum[1].visible, chamaNave, temIlha,  giraPara: v => { giro = v; vGiro = 0; livreEm = tempo + 4; },  RISCOS, desenho, cav: () => cav, ORDENS,  age, ATOS, SONHOS, sonha, finge, birra, acorda, aperto: () => aperto, humor: () => humor, sono: v => dormeT = v, sonho: () => sonho, noRosto, parado: v => parado = v,  COMPOE, instrumentos, BIPS, FIXAS, tocaMusica, tocando, lerLink, bat: () => bat, entraModo, abreJogo, comecaCalma, ESP, ep: () => ep, saiModo, naTela, emPx, rosas, poe, comidas: () => comidas, senta: () => senta, semVoz, cuida, evento, mem: () => mem, sente: (h, a) => { mem.vida = { h, m: 0, a: a ?? HUM[h].base, desde: Date.now() }; mostraHumor(); }, responde, abreChat, passo, pinta, reage, para: () => roda = false, veste: vesteAgora, toca, abre, estado: () => ({ humor: humor?.n, dormindo, fala: fala?.txt, giro, look: mem.look }), hora: h => { mem.hora = h; pintaCeu(); }, inclina: v => inclina = v, dorme };
 }
 
 </script>
