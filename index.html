@@ -108,7 +108,6 @@ body.teclado{position:fixed;left:0;right:0;top:0}body.teclado:has(.painel:not([h
     <div><div id="h-nome"></div><div class="medidor"><div><i id="h-barra"></i></div><span id="h-num"></span></div><p id="h-motivo"></p></div>
     <div><b>O que anima ele agora</b><div id="h-ajuda"></div></div>
     <div><b>Segredos dele</b><div id="descobertas"></div></div>
-    <button class="bt" id="b-diario2" style="background:#f8e6cf">Ler o diário dele</button>
     <div><b>Presentes que ele te deu</b><p id="presentes"></p></div>
     <div><b>Jeito dele</b><div class="seg" id="seg-jeito"></div></div>
   </div>
@@ -3720,7 +3719,7 @@ passo.q = 0;
 const pinta = () => gl.render(cena, cam);
 
 /* ---------- começa ---------- */
-nasceHumor(); vesteCorpo(); aplica(); veste(R, mem.look); hora = null; mede(true); pintaCeu(); abreFesta(); atualizaClima(); montaVivo(); setTimeout(leTempo, 1200); setTimeout(leAgenda, 1600); $('b-diario2').onclick = () => Diario.abre();
+nasceHumor(); vesteCorpo(); aplica(); veste(R, mem.look); hora = null; mede(true); pintaCeu(); abreFesta(); atualizaClima(); montaVivo(); setTimeout(leTempo, 1200); setTimeout(leAgenda, 1600); { const b = cria2('button', 'bt', 'Ler o diário dele'); b.id = 'b-diario2'; b.type = 'button'; b.style.background = '#f8e6cf'; b.onclick = () => Diario.abre(); $('presentes').parentElement.before(b); }
 // quem já usava antes do diário: o que ele viveu no último dia vira a primeira página
 if (!mem.folha && !mem.diario?.length && Array.isArray(mem.dia?.l) && mem.dia.l.length) { const e = {}; for (const q of mem.dia.l) { const [k, x] = String(q).split(':'); e[k] = k === 'lanche' ? x : 1; } if (/-12-2[45]$/.test(mem.dia.d)) e.natal = 1; mem.folha = { d: mem.dia.d, e }; }
 folha(); if (fst && mem.festa?.abriu) mem.folha.e[fst.n] ||= 1; mede(true); setInterval(pintaCeu, 60000);
@@ -3753,7 +3752,7 @@ if (!noClaude) {
     lido = c; b2.textContent = 'Confirmar troca'; b2.classList.add('forte'); conta2('Achei a cópia' + (c.data ? ' de ' + dataBr(c.data) : '') + (c.m.robo ? ', do ' + c.m.robo : '') + '. Ela vai trocar a memória de agora. Toque em "Confirmar troca" se for isso mesmo.'); some = setTimeout(() => { volta(); conta2(); }, 30000); };
 }
 // Sem internet: o sw.js guarda uma cópia do site no aparelho. A versão é a data da publicação
-const VERSAO = '24/12/2026, 23:27';
+const VERSAO = '24/12/2026, 23:33';
 if (!noClaude && location.protocol === 'https:') {
   const cx = cria2('div'), p = cria2('p', '', 'Guardando uma cópia dele neste aparelho...'), bt = cria2('button', 'bt', 'Buscar versão nova'), sw = navigator.serviceWorker, diga = t => p.textContent = t; bt.type = 'button'; bt.style.cssText = 'width:100%;margin-top:8px';
   cx.id = 'sem-net'; cx.append(cria2('b', '', 'Usar sem internet'), p, cria2('p', '', 'Versão de ' + VERSAO + '.'), bt); $('i-som').closest('label').before(cx);
