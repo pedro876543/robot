@@ -1,0 +1,6 @@
+{
+  "crons": [
+    { "path": "/api/avisos?hora=meio", "schedule": "30 15 * * *" },
+    { "path": "/api/avisos?hora=noite", "schedule": "0 22 * * *" }
+  ]
+}
