@@ -11,10 +11,13 @@ const enxuga = txt => { // só o que o robô usa: sem descrição, convidados ne
   }
   return ev;
 };
+// /api/agenda?teste=google ou ?teste=icloud: lê um calendário público de feriados, só para conferir se a leitura funciona
+const TESTE = { google: 'https://calendar.google.com/calendar/ical/pt.brazilian%23holiday%40group.v.calendar.google.com/public/basic.ics', icloud: 'https://calendars.icloud.com/holidays/br_pt.ics' };
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store'); const nao = (n, erro) => res.status(n).json({ erro });
-  if (req.method !== 'POST') return nao(405, 'metodo'); const o = req.headers.origin; try { if (o && new URL(o).host !== req.headers.host) return nao(403, 'origem'); } catch { return nao(403, 'origem'); }
-  let u; try { const b = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; u = new URL(String(b.u).trim().replace(/^webcals?:/i, 'https:')); } catch { return nao(400, 'link'); }
+  const teste = req.method === 'GET' && TESTE[new URL(req.url, 'https://x').searchParams.get('teste')];
+  if (req.method !== 'POST' && !teste) return nao(405, 'metodo'); const o = req.headers.origin; try { if (o && new URL(o).host !== req.headers.host) return nao(403, 'origem'); } catch { return nao(403, 'origem'); }
+  let u; if (teste) u = new URL(teste); else try { const b = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; u = new URL(String(b.u).trim().replace(/^webcals?:/i, 'https:')); } catch { return nao(400, 'link'); }
   const corta = new AbortController(), fim = setTimeout(() => corta.abort(), 9000);
   try {
     for (let i = 0; ; i++) {
