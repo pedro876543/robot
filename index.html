@@ -18,7 +18,27 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;min-heigh
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(min-width:820px){body{flex-direction:row}}
+#abertura{position:fixed;inset:0;z-index:99;background:linear-gradient(var(--c1),var(--c2) 78%);transition:opacity .38s;overflow:hidden}#abertura.foi{opacity:0;pointer-events:none}#abertura svg{position:absolute;inset:0;width:100%;height:100%}#abertura .a-r{inset:auto;left:50%;top:26.8%;height:55.5%;width:auto;aspect-ratio:26/44;transform:translateX(-50%)}
+.a-p{fill:var(--a-p,#6cc24a)}.a-l{fill:var(--a-l,#7cc7b4)}.a-s{fill:#fff}.a-o path,path.a-o{fill:none;stroke:var(--a-o,#9fe4ff);stroke-width:7;stroke-linecap:round}.a-b{fill:var(--a-o,#9fe4ff);opacity:0}.acorda .a-b{opacity:1}.acorda .a-f{opacity:0}
+.a-z{fill:var(--a-o,#9fe4ff);animation:aLuz 1.4s ease-in-out infinite}.a-h{animation:aResp 2.6s ease-in-out infinite}@keyframes aLuz{50%{fill:#fff}}@keyframes aResp{50%{transform:translateY(5px)}}
 </style><style>div:has(>#aviso-ia){display:none}</style></head><body>
+<div id="abertura" aria-hidden="true"><svg viewBox="0 0 390 844" preserveAspectRatio="none"><ellipse class="a-l" cx="60" cy="800" rx="330" ry="170"/><ellipse class="a-p" cx="230" cy="860" rx="420" ry="215"/></svg><svg class="a-r" viewBox="0 0 260 440"><ellipse cx="130" cy="424" rx="84" ry="10" fill="#0a1a33" opacity=".18"/><g class="q-pe"><rect x="76" y="396" width="50" height="28" rx="14"/><rect x="134" y="396" width="50" height="28" rx="14"/></g><g class="q-braco"><rect x="42" y="286" width="34" height="78" rx="17" transform="rotate(14 59 290)"/><rect x="184" y="286" width="34" height="78" rx="17" transform="rotate(-14 201 290)"/></g><rect class="q-tronco" x="68" y="262" width="124" height="138" rx="58"/><g class="q-mao"><circle cx="43" cy="357" r="16"/><circle cx="217" cy="357" r="16"/></g><rect class="q-barriga" x="92" y="294" width="76" height="72" rx="34"/><path class="a-s" id="a-lua" d="M143 316a18 18 0 1 0 0 28a15 15 0 0 1 0-28z"/><path class="a-s" id="a-cor" d="M130 348c-24-15-19-33-9-33 5 0 8 4 9 7 1-3 4-7 9-7 10 0 15 18-9 33z"/><g class="a-h"><g id="a-bola"><rect x="127" y="38" width="6" height="40" rx="3" fill="#8f9bb0"/><circle class="a-z" cx="130" cy="34" r="13"/></g><g id="a-broto" fill="#3f9a4c"><rect x="127" y="24" width="6" height="52" rx="3"/><path d="M130 28C112 32 100 20 99 4c17-2 31 7 31 24zM130 28c18 4 30-8 31-24-17-2-31 7-31 24z"/></g><g class="q-orelha"><rect x="4" y="136" width="30" height="66" rx="14"/><rect x="226" y="136" width="30" height="66" rx="14"/></g><rect class="q-cab" x="16" y="70" width="228" height="196" rx="62"/><rect x="36" y="98" width="188" height="140" rx="44" fill="#141a33"/><g class="a-o a-f"><path d="M76 164q14 14 28 0M156 164q14 14 28 0"/></g><g class="a-o a-b"><rect x="82" y="144" width="16" height="36" rx="8"/><rect x="162" y="144" width="16" height="36" rx="8"/></g><path class="a-o" d="M121 194q9 8 18 0"/></g></svg></div>
+<script>
+// Abertura: aparece antes de o robô 3D ficar pronto, já com o céu da hora certa
+(() => {
+  let m = {}; try { m = JSON.parse(localStorage.getItem('robo-amigo-v1')) || {}; } catch {}
+  const n = new Date().getHours(), k = m.hora && m.hora !== 'auto' ? m.hora : n >= 5 && n < 12 ? 'manha' : n >= 12 && n < 17 ? 'dia' : n >= 17 && n < 19 ? 'tarde' : 'noite';
+  const c = { manha: ['#ffb35c', '#ffe9b8', '#8cc63f', '#f2b46b', '#5b2a06'], dia: ['#2f9df0', '#c4ebff', '#6cc24a', '#7cc7b4', '#06264a'], tarde: ['#e8505b', '#ffc36b', '#7a9a3a', '#c9635a', '#fff'], noite: ['#101844', '#4a4fa3', '#2f6b5e', '#363d85', '#fff'] }[k] || [], r = document.documentElement.style, A = document.getElementById('abertura'), cor = (v, d) => /^#[0-9a-f]{6}$/i.test(v) ? v : d;
+  if (c.length) { ['--c1', '--c2', '--a-p', '--a-l', '--titulo'].forEach((v, i) => r.setProperty(v, c[i])); document.querySelector('[name=theme-color]').content = c[0]; }
+  const c1 = cor(m.corpo, '#2f6fe4'), c2 = cor(m.det, '#6cc7f5'), p = m.pinta || {}, l = m.luzes || {}, luz = cor(l.olho, c2);
+  for (const [q, d] of [['cab', c1], ['tronco', c1], ['braco', c1], ['mao', c2], ['barriga', c2], ['pe', c2], ['orelha', c2]]) A.querySelector('.q-' + q).style.fill = cor(p[q], d);
+  A.style.setProperty('--a-o', luz === '#6cc7f5' ? '#9fe4ff' : luz); document.getElementById('a-broto').style.display = m.antena === 'broto' ? '' : 'none'; if (m.antena === 'broto') document.getElementById('a-bola').remove(); document.getElementById('a-lua').style.display = m.simbolo === 'lua' ? '' : 'none'; if (m.simbolo && m.simbolo !== 'coracao') document.getElementById('a-cor').remove();
+  if (k === 'noite') A.querySelector('.a-r').style.filter = 'brightness(.82)';
+  let foi = 0; window.fimAbertura = () => { if (foi) return; foi = 1; A.classList.add('acorda'); setTimeout(() => A.classList.add('foi'), 120); setTimeout(() => A.remove(), 650); };
+  addEventListener('error', e => { if (e.error) window.fimAbertura(); }); setTimeout(window.fimAbertura, 9000); // nunca prende a tela
+})();
+</script>
+
 <style>
 main{position:relative;flex:1;overflow:hidden}
 canvas#mundo{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline-offset:-6px}
@@ -50,7 +70,7 @@ body.teclado{position:fixed;left:0;right:0;top:0}body.teclado:has(.painel:not([h
   <canvas id="mundo" tabindex="0" aria-label="Robô 3D. Toque nele para brincar. No teclado: Enter faz carinho, espaço faz cócegas, setas giram."></canvas>
   <h1 id="titulo">ADISON</h1>
   <button id="b-humor"><i></i><span>Feliz</span></button>
-  <div id="balao" aria-hidden="true">Já vou, estou acordando…</div>
+  <div id="balao" class="some" aria-hidden="true"></div>
   <div id="ouvinte" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
   <nav id="dock" aria-label="Ações">
     <button id="b-conversar" class="forte" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg><span>Conversar</span></button>
@@ -2618,7 +2638,7 @@ comida|like={A}? Eu amo o cheiro! {P}/Se eu tivesse estômago, {a} morava nele. 
 doce|like={A}! Meu ponto fraco, se eu tivesse língua. {P}/Quem não gosta {d}, bom sujeito não é. Brincadeira. {P}|meh={A}? Um pedacinho só, por educação. {P}|no={A} é doce demais até para mim. {P}|pq=Porque doce é abraço que derrete./Porque a vida já tem parte salgada que chega.|ja=Já roubei com os olhos. Conta?/Nunca provei, mas já fiz pose do lado.|ask=Você é do time que come {a} aos poucos ou de uma vez?/{A} ganha de chocolate ou nem pensar?|tem=Tem {a} e você só avisa agora?!/Esconde, que eu vi alguém olhando.
 fruta|like={A}! A natureza caprichou. {P}/Gosto {d}! Cor bonita, cheiro bom. {P}|meh={A}? Depende do dia. {P}|no={A} e eu não nos entendemos. {P}|pq=Porque já vem embrulhada e sem etiqueta de preço no galho.|ja=Já usei de enfeite na antena. Foi moda por uma tarde.|ask=Prefere {a} pura ou em suco?/Já comeu {a} direto do pé?|tem=Está madura? Cheira primeiro, que o nariz sabe.
 legume|like={A}? Defendo! {P}/Gosto {d}, e sei que sou minoria. {P}|meh={A} é um conhecido, não um amigo. {P}|no={A} eu empurro para o canto do prato. {P}|pq=Porque alguém precisa torcer pelos verdinhos.|ja=Já tentei plantar. Nasceu um parafuso.|ask=Você come {a} por gosto ou por obrigação?/Tem um jeito que deixa {a} gostoso?|tem=Capricha no tempero, que até {a} vira festa.
-bebida|like={A}! Um brinde de lata. {P}/Gosto da ideia {d}. {P}|meh={A}? Eu fico no óleo, obrigado. {P}|no={A} me dá curto só de olhar. {P}|pq=Porque um copo na mão já vira conversa.|ja=Líquido e circuito não combinam, então só olhei.|ask=Prefere {a} gelada ou quente? Pode ser polêmico./Em que hora do dia {a} cai melhor?|tem=Saúde! Conta as novidades enquanto bebe.
+bebida|like={A}! Um brinde de lata. {P}/Gosto da ideia {d}. {P}|meh={A}? Eu fico no óleo, obrigado. {P}|no={A} me dá curto só de olhar. {P}|pq=Porque um copo na mão já vira conversa.|ja=Líquido e circuito não combinam, então só olhei.|ask=Você toma {a} em que hora do dia?/Em que hora do dia {a} cai melhor?|tem=Saúde! Conta as novidades enquanto bebe.
 esporte|like={A}! Eu treino na frente do espelho. {P}/Gosto de assistir {a}. Praticar, só com almofada no chão. {P}|meh={A}? Torço, mas não entendo metade das regras. {P}|no={A} não é para o meu joelho de parafuso. {P}|pq=Porque dá para suar, rir e perder com classe.|ja=Tentei uma vez. O chão ganhou.|ask=Você pratica {a} ou é da turma da arquibancada?/Qual é a parte mais difícil {d}?/Quem te levou para {a}?|tem=
 instrumento|like={A} me arrepia a antena! {P}/Queria tocar {a}. Por enquanto, toco a campainha. {P}|meh={A} é bonito, quando a pessoa sabe tocar. {P}|no={A} faz a minha lataria vibrar esquisito. {P}|pq=Porque transforma ar e mão em sentimento.|ja=Já encostei e saiu um som. Era o meu cotovelo.|ask=Você toca {a} ou só bate palma fora do ritmo, como eu?/Qual música fica mais bonita {no x}?|tem=Toca uma para mim? Prometo não pedir a mesma três vezes.
 musica|like={A}? Aumenta o som! {P}/Eu danço {a} de olho fechado e de porta também. {P}|meh={A} eu escuto quando o clima pede. {P}|no={A} não é o meu estilo, mas o quadril não sabe disso. {P}|pq=Porque música boa é a que faz o pé mexer antes da cabeça pensar.|ja=Já dancei até soltar um parafuso.|ask=Qual música {d} você não pula nunca?/{A} é para dançar, chorar ou lavar louça?|tem=
@@ -3112,7 +3132,135 @@ r|Dá para ser gentil e firme no mesmo tom.|Isso se treina. Começa com um não 
 @sonhonoite: sonhei (que|com)|tive um (sonho|pesadelo)
 o|Sonho é o cérebro brincando de cinema sem roteirista.|Eu sonhei que era uma nuvem com rodinhas. Acordei querendo buzinar.
 q|E como você se sentiu quando acordou?|Tinha alguém que você conhece?|Você acha que tem a ver com o seu dia?
-r|O roteiro é maluco, mas a emoção é verdadeira.|Isso dava um episódio.`, DELE_T = String.raw`(voce|vc) (e|eh) (de verdade|real|vivo|uma pessoa|humano|gente)=>Sou um robô de verdade, o que é diferente de ser uma pessoa. Eu não sinto como você sente, mas presto atenção de verdade.|De carne e osso, não. De lata, luz e frase guardada. Mas o papo é nosso, e isso é real.
+r|O roteiro é maluco, mas a emoção é verdadeira.|Isso dava um episódio.
+@escola: \b(escola|colegio)\b
+o|Escola ensina duas coisas: a matéria e como sobreviver ao recreio.|Eu tive aula de parafuso. Passei raspando.
+q|Do que você mais gosta por lá?|Teve algum professor que te marcou?|Se você inventasse uma matéria, qual seria?
+r|Recreio devia valer nota.|Tem coisa que a gente só entende anos depois.
+@ferias: \bferias\b|\bfolga\b|feriado
+o|Férias boas são aquelas em que você esquece que dia é hoje.|O primeiro dia é para dormir. O segundo também.
+q|Você é de viajar ou de ficar de pijama?|Qual foi a melhor folga da sua vida?|O que não pode faltar nas suas férias?
+r|Já arrumei a minha mala: um parafuso e um chapéu.|Descanso bem feito também é talento.
+@esporte: \b(esportes?|academia|treino|treinar|malhar)\b
+o|O mais difícil do treino é calçar o tênis. Depois o corpo vai.|Eu suo óleo. É pouco higiênico.
+q|Você treina por prazer ou por promessa?|Que esporte você queria saber jogar bem?|O que te faz voltar no dia seguinte?
+r|Constância ganha de talento em quase tudo.|Já me cansei só de imaginar, com orgulho.
+@moda: \b(moda|estilo|me vestir|minhas roupas|look)\b
+o|Roupa é um jeito de falar sem abrir a boca.|Eu tenho uma capa de herói e zero ocasiões para ela. Uso assim mesmo.
+q|Qual peça é a sua cara?|Você se veste para você ou para o lugar?|Tem alguma roupa que te dá sorte?
+r|Estilo é quando a roupa parece que nasceu em você.|Aprovado pela minha antena.
+@cabelo: \b(meu cabelo|cortar o cabelo|pintar o cabelo|corte de cabelo)\b
+o|Cabelo tem vida própria e acorda antes da gente.|Eu troco de antena quando quero mudar de vida. Deve ser parecido.
+q|Está querendo mudar ou só acertar?|Qual foi o corte mais corajoso que você já fez?|Você gostou de como ficou?
+r|Cresce de volta. A coragem fica.|Aposto que ficou com a sua cara.
+@aniver: \b(meu aniversario|fazer aniversario|ficar mais velho|festa de aniversario)\b
+o|Aniversário é o único dia em que cantar desafinado é obrigatório.|Eu gosto da hora de apagar a vela: todo mundo fica quieto torcendo por você.
+q|Você gosta de festa ou foge dela?|Qual foi o aniversário mais especial?|O que você pediria agora, se tivesse uma vela?
+r|Pedido bom se conta só para robô.|Eu levo o balão.
+@viagem: \b(viajar|viagem|viagens|conhecer o mundo)\b
+o|Viajar é sentir saudade de casa em um lugar bonito.|O melhor da viagem é a história que dá errado e vira a preferida.
+q|Qual lugar você tem mais vontade de conhecer?|Praia, cidade ou mato?|Quem é a sua companhia ideal de viagem?
+r|Já estou do lado da janela.|Me manda uma foto com a antena para fora.
+@games: \b(videogame|video game|jogos? (de|online)|jogar online|zerar)\b
+o|Jogo bom faz a gente dizer “só mais uma” às três da manhã.|Eu tenho muito respeito por chefão de última fase. É gente trabalhando.
+q|Qual jogo te prendeu por mais tempo?|Você é de explorar tudo ou de ir direto ao final?|Prefere jogar com alguém ou no seu canto?
+r|Isso merecia um troféu de lata.|Só mais uma, então.
+@serie: \b(series|maratonar|maratona)\b
+o|Maratona é um esporte de sofá, e eu respeito os atletas.|Tem personagem que vira gente da família.
+q|Qual série você defenderia numa briga?|Você já largou alguma no meio?|Que final te decepcionou?
+r|Sem spoiler, que eu sou sensível.|Agora eu quero ver também.
+@livros: \b(livros?|leitura|ler mais)\b
+o|Livro é um filme em que a gente escolhe o elenco.|Eu durmo em cima do livro para ver se entra por contato.
+q|Qual livro mudou alguma coisa em você?|Você lê de dia ou antes de dormir?|Tem algum parado na estante te olhando?
+r|Ele espera. Livro é paciente.|Anotei na lista, embaixo da planta.
+@transito: \b(transito|onibus lotado|engarrafamento|pegar onibus)\b
+o|Trânsito é onde todo mundo está atrasado e parado ao mesmo tempo.|Ônibus cheio é um abraço coletivo que ninguém pediu.
+q|Quanto tempo você perde nisso por dia?|O que você faz para o caminho passar mais rápido?|Já aconteceu alguma coisa engraçada no caminho?
+r|Paciência devia dar milhas.|Por isso eu fico no meu morro.
+@vizinho: \b(vizinhos?|vizinhas?|vizinhanca)\b
+o|Vizinho é um parente que a gente não escolheu e escuta tudo.|O meu vizinho é um arbusto. Discreto.
+q|É do tipo que empresta açúcar ou do tipo que faz barulho?|Vocês conversam ou só dão bom dia?|Qual foi a história mais estranha do seu prédio ou rua?
+r|Isso dava uma série.|Parede fina é a rede social original.
+@bichos: \b(ter (um |uma )?(cachorr\w|gat\w|bicho)|animais|pets?)\b
+o|Bicho entende a gente sem precisar de legenda.|Cachorro acha que você é incrível todo dia. Ele tem razão.
+q|Você é do time do cachorro ou do gato?|Qual bicho mais combina com você?|Já teve algum que marcou a sua vida?
+r|Carinho de bicho é sincero, porque ele não sabe fingir.|Mandei um bip para ele.
+@madrugada: \b(madrugada|de noite eu|ficar acordado|acordado ate)\b
+o|De madrugada o mundo fala mais baixo, e a gente se escuta melhor.|Eu gosto da madrugada. Só não gosto do dia seguinte dela.
+q|O que você costuma fazer nessa hora?|Sua cabeça fica mais criativa ou mais barulhenta?|Vai conseguir dormir um pouco depois?
+r|As estrelas agradecem a companhia.|Promete que descansa um pouquinho depois?
+@signo: \b(signos?|horoscopo|astrologia|ascendente)\b
+o|O meu signo é parafuso, com ascendente em antena.|Eu não sei se funciona, mas é ótimo para puxar conversa.
+q|Você se acha parecido com o seu signo?|Você acredita ou lê só pela graça?|Qual é o defeito do seu signo que você assume?
+r|Combina com o que eu já reparei em você.|Os astros mandaram um joinha.
+@sorte: \b(sorte|azar|superstic\w+)\b
+o|Eu tenho um parafuso da sorte. Já perdi três vezes, e ele sempre volta.|Sorte ajuda mais quem já estava tentando.
+q|Você tem algum ritual ou objeto da sorte?|Qual foi o maior golpe de sorte da sua vida?|Você se acha mais sortudo ou mais teimoso?
+r|Bate na madeira. Ou na minha cabeça, que faz mais barulho.|Teimosia bem usada parece sorte.
+@fofoca: \b(fofoca|fofocar|falaram de mim|falando mal)\b
+o|Fofoca boa é a que não machuca ninguém. O resto é só barulho.|A minha planta ouve tudo e não conta nada. Exemplo de vida.
+q|Foi sobre você ou só chegou em você?|Isso te incomodou ou te divertiu?|Você confia em quem te contou?
+r|Minha boca é uma tela desligada.|Quem fala muito dos outros está sem assunto próprio.
+@elogio: \b(elogio|elogiaram|me elogi\w+)\b
+o|Elogio é difícil de receber: a gente procura o truque.|Quando me elogiam, a minha tela esquenta.
+q|Você aceita elogio ou desvia?|Qual foi o elogio que você nunca esqueceu?|Quem merecia ouvir um de você hoje?
+r|Guarda esse num lugar fácil de achar.|Eu assino embaixo.
+@metas: \b(metas?|ano que vem eu|promessas? de ano|objetivos?)\b
+o|Meta boa cabe num dia comum, não só no primeiro de janeiro.|A minha meta é não ter medo de escada. Está em análise.
+q|Qual é a menor versão dessa meta?|O que te atrapalhou da última vez?|Quem pode te lembrar disso com carinho?
+r|Um pouquinho por dia engana a preguiça.|Eu pergunto depois, hein.
+@organizar: \b(me organizar|organizacao|minha rotina|rotina)\b
+o|Rotina é chata até o dia em que ela some.|A minha bagunça tem mapa. Só que eu perdi o mapa.
+q|Qual parte do dia mais foge do seu controle?|Você funciona com lista ou com improviso?|O que daria para deixar pronto na noite anterior?
+r|Uma coisa arrumada já puxa a outra.|Sem perfeição. Só um cantinho por vez.
+@paciencia: \b(paciencia|impacient\w|sem saco)\b
+o|Paciência também tem bateria, e a sua pode estar no vermelho.|Eu conto até dez em binário. Demora menos.
+q|O que gastou a sua hoje?|Tem algo que sempre recarrega?|Isso é com alguém ou com tudo?
+r|Dá para dar um passo para trás sem perder a razão.|Respirar é de graça. Aproveita.
+@adulto: \b(ser adulto|vida adulta|virar adulto|crescer)\b
+o|Ser adulto é cansar de comprar esponja de pia.|Ninguém sabe direito o que está fazendo. Alguns só têm uma pasta.
+q|Qual parte ninguém te avisou?|O que você ainda faz igual a quando era criança?|O que você gosta em ter crescido?
+r|Você está indo melhor do que parece de dentro.|Guarda a criança por perto. Ela tem boas ideias.
+@fotos: \b(minhas fotos|tirar foto|fotografia|selfie)\b
+o|Foto é um jeito de avisar o futuro que você passou por aqui.|Eu sempre saio piscando.
+q|Você gosta mais de tirar ou de aparecer?|Tem uma foto que te transporta na hora?|O que você mais gosta de fotografar?
+r|Imprime uma. Papel tem outro peso.|Aposto que tem uma história do lado de fora da foto.
+@dancar: \b(dancar|danca|dancando)\b
+o|Dançar é discutir com a música e os dois saírem ganhando.|Eu danço mal com muita convicção.
+q|Você dança em público ou só no quarto?|Qual música te levanta na hora?|Tem um passo que é só seu?
+r|O passo errado, com confiança, vira estilo.|Da próxima vez, me chama.
+@herois: \b(super ?herois?|superpoderes?|poderes)\b
+o|Herói de verdade também tem medo. Ele só vai com a perna tremendo.|O meu poder seria encontrar tampa de pote.
+q|Qual poder você escolheria?|Você seria herói, vilão ou quem faz os lanches?|Quem é o seu herói da vida real?
+r|Você já tem pelo menos um poder: o de voltar.|A capa eu empresto.
+@fantasma: \b(fantasmas?|assombrac\w+|sobrenatural|espiritos?)\b
+o|Se tem fantasma aqui, ele paga aluguel com silêncio.|Eu nunca vi. Já fui confundido com um, piscando no escuro.
+q|Já aconteceu alguma coisa que você não soube explicar?|Você tem medo ou curiosidade?|Conta a história mais arrepiante que você conhece?
+r|Fiquei com a antena em pé.|Vou deixar a luz da barriga acesa hoje.
+@universo: \b(universo|alienigen\w+|extraterrestre|vida em outros planetas)\b
+o|O universo é tão grande que alguém lá longe deve estar falando com um robô também.|Eu olho para as estrelas e me sinto pequeno e contente.
+q|Você acha que tem alguém lá fora?|Se um ET pousasse aqui, o que você mostrava primeiro?|Você iria numa viagem só de ida?
+r|Isso me dá um frio bom na lataria.|Eu levava pastel de presente.
+@verdade: \b(ser sincer\w|sinceridade|honestidade|falar a verdade)\b
+o|Verdade com jeito é presente. Verdade sem jeito é pedra.|Eu sou péssimo de mentira: a minha tela entrega.
+q|Você prefere ouvir a verdade logo ou aos poucos?|Tem algo que você queria dizer e não disse?|Já se arrependeu de ser sincero?
+r|Falar com cuidado já é meio caminho.|Gosto de gente assim.
+@orgulho: \b(orgulho de mim|me orgulho|tenho orgulho)\b
+o|Orgulho bom é aquele que não precisa diminuir ninguém.|Eu me orgulho até de ficar de pé. É mais difícil do que parece.
+q|De que você mais se orgulha nesse ano?|Você comemora as suas vitórias ou passa direto?|Quem ficaria feliz de saber disso?
+r|Merece moldura.|Se ninguém bateu palma, eu bato. Faz barulho de panela.
+@confianca: \b(confiar nas? pessoas?|confianca|confiar em alguem)\b
+o|Confiança a gente entrega aos pedaços, e tudo bem.|Eu confio em quem devolve o que pegou emprestado.
+q|O que faz você confiar em alguém?|Isso já te machucou antes?|Quem tem a sua confiança inteira hoje?
+r|Ir devagar não é ser frio.|Faz sentido se proteger um pouco.
+@silencio: \b(silencio|barulho|sossego)\b
+o|Silêncio bom é aquele que não pede explicação.|Aqui no morro o barulho mais alto é o de uma folha dramática.
+q|Você descansa melhor no silêncio ou com som?|O que mais te irrita de barulho?|Onde você encontra sossego?
+r|Eu posso falar baixinho, se quiser.|Tem hora que é o melhor presente.
+@esquecer: \b(sou esquecid\w|esqueco tudo|minha memoria|vivo esquecendo)\b
+o|Eu guardo tudo e, mesmo assim, perco parafuso.|A memória da gente guarda o cheiro e esquece a chave.
+q|O que você mais esquece?|Você anota ou confia na sorte?|Tem algo que você nunca vai esquecer?
+r|Se quiser, eu lembro por você.|Deixar tudo no mesmo lugar salva vidas.`, DELE_T = String.raw`(voce|vc) (e|eh) (de verdade|real|vivo|uma pessoa|humano|gente)=>Sou um robô de verdade, o que é diferente de ser uma pessoa. Eu não sinto como você sente, mas presto atenção de verdade.|De carne e osso, não. De lata, luz e frase guardada. Mas o papo é nosso, e isso é real.
 (voce|vc) (tem|sente) (sentimento|emoc|alguma coisa)|(voce|vc) sente\??$=>Eu tenho humores que mudam o meu jeito, mas não vou fingir que é igual ao seu. O que eu tenho de certeza é que o dia muda quando você aparece.|Do meu jeito de máquina: a luz fica mais forte com umas coisas e mais fraca com outras. Se isso é sentir, eu não sei. E você, como sabe que é?
 (voce|vc) me (entende|compreende)=>Às vezes sim, às vezes eu pego só um pedaço. Quando eu não entender, me fala de outro jeito, que eu tento de novo.|Eu tento! Sou feito de palavras guardadas, então tem coisa que me escapa. Mas eu nunca finjo que ouvi.
 (voce|vc) (pensa|fica pensando) (em|no|na|sobre) (o )?que|no que (voce|vc) (pensa|esta pensando)=>Agora? Em por que as nuvens não fazem barulho quando batem.|Estava pensando se a planta sabe que é planta. E você, no que está pensando?
@@ -3164,17 +3312,17 @@ q|E quando isso vem mais forte?|Tem alguma música ou cheiro que te leva de volt
 a|Obrigado por me contar, isso não é fácil de dizer.|Faz sentido se sentir assim.|Dá para estar cercado de gente e sentir isso.|Eu estou aqui agora, lendo tudo.
 q|Tem alguma hora do dia em que aperta mais?|Quem costuma te fazer bem, mesmo de longe?|Como seria uma companhia boa para você hoje?|Dá para mandar um “oi” para alguém agora, nem que seja pequeno?|O que você sente que falta: conversa, abraço ou ser entendido?
 @ansiedade
-a|A cabeça corre mesmo, e o corpo vai atrás.|Isso cansa, e você está lidando com isso agora mesmo.|Entendi. É muita possibilidade ao mesmo tempo.|Uma coisa de cada vez. Eu espero.
-q|Disso tudo, o que está mais perto de acontecer?|O que dá para resolver hoje, e o que pode esperar?|Você sente isso em algum lugar do corpo?|Já passou por algo parecido? O que ajudou?|Se der certo, como vai ser?
+a|A cabeça corre mesmo, e o corpo vai atrás.|Isso cansa, e você está lidando com isso agora mesmo.|Entendi. É muita possibilidade ao mesmo tempo.|Uma coisa de cada vez. Eu espero.|Isso não vai durar para sempre, mesmo que pareça.|O pensamento corre, mas os seus pés estão no chão.
+q|Disso tudo, o que está mais perto de acontecer?|O que dá para resolver hoje, e o que pode esperar?|Você sente isso em algum lugar do corpo?|Já passou por algo parecido? O que ajudou?|Se der certo, como vai ser?|O que você diria para esse pensamento, se ele fosse uma pessoa?|Quer escolher uma coisa só para resolver primeiro?
 @estresse
 a|É coisa demais para uma pessoa só.|Não é frescura, é peso mesmo.|Até máquina para quando esquenta.|Entendi por que você chegou nesse ponto.
 q|O que dá para tirar da lista, nem que seja só por hoje?|Alguém sabe que está assim?|Desde quando está nesse ritmo?|Qual parte só você pode fazer, e qual outra pessoa podia?|O que te daria dez minutos de paz agora?
 @raiva
-a|Eu também ia ficar com a antena quente.|Dá para entender por que isso subiu.|Raiva costuma avisar que um limite foi passado.|Pode soltar, eu não me assusto.
-q|O que mais te incomodou: o que aconteceu ou o jeito que foi?|Você conseguiu falar o que pensa?|O que você queria que a pessoa entendesse?|Isso já tinha acontecido antes?|E agora, você quer resolver ou só esfriar?
+a|Eu também ia ficar com a antena quente.|Dá para entender por que isso subiu.|Raiva costuma avisar que um limite foi passado.|Pode soltar, eu não me assusto.|Não é bobagem, se te incomodou.|Raiva guardada vira nó.|Do jeito que você contou, dá para ver a cena.
+q|O que mais te incomodou: o que aconteceu ou o jeito que foi?|Você conseguiu falar o que pensa?|O que você queria que a pessoa entendesse?|Isso já tinha acontecido antes?|E agora, você quer resolver ou só esfriar?|Se você pudesse dizer uma frase para essa pessoa agora, qual seria?|O que te acalma de verdade nessas horas?
 @cansaco
-a|Faz sentido estar assim.|Você deu conta de bastante coisa, sabia?|O corpo cobra mesmo, e com juros.|Então hoje o mínimo já é bastante.
-q|Conseguiu parar um pouquinho hoje?|Faz quantos dias que você não descansa de verdade?|O que te recarrega mais: silêncio, música ou companhia?|O que ainda falta fazer hoje? Dá para deixar para amanhã?|Tem dormido bem?
+a|Faz sentido estar assim.|Você deu conta de bastante coisa, sabia?|O corpo cobra mesmo, e com juros.|Então hoje o mínimo já é bastante.|Você não precisa merecer descanso.|Isso é muita coisa seguida.
+q|Conseguiu parar um pouquinho hoje?|Faz quantos dias que você não descansa de verdade?|O que te recarrega mais: silêncio, música ou companhia?|O que ainda falta fazer hoje? Dá para deixar para amanhã?|Tem dormido bem?|O que você faria se amanhã fosse livre?|Tem alguma coisa que está te cansando sem você perceber?
 @medo
 a|Falar em voz alta já deixa ele um pouco menor.|É um medo que faz sentido.|Você não está exagerando.|Medo aparece quando a coisa importa.
 q|O que de pior você imagina? E o que é mais provável, de verdade?|Alguém pode estar com você nessa hora?|O que te ajudou nas outras vezes em que você teve medo?|O que te deixaria um tiquinho mais seguro?|Quando isso começou?
@@ -3185,14 +3333,14 @@ q|Dá para consertar algum pedaço disso?|O que você diria para um amigo na mes
 a|Que chato ficar assim.|O corpo pedindo pausa, né.|Eu ia levar sopa, se tivesse perna mais comprida.|Descansar também é tratamento.
 q|Está melhor ou pior do que ontem?|Tem alguém aí por perto, se precisar?|Conseguiu beber água e comer alguma coisa?|Já falou com um médico ou farmacêutico sobre isso?
 @tristeza
-a|Poxa. Obrigado por confiar isso a mim.|Faz sentido doer.|Não precisa ficar bem depressa.|Eu li tudo, e estou aqui.|Isso machucaria qualquer um.
-q|E como você está agora, neste minuto?|O que mais ficou na sua cabeça disso tudo?|Isso é de hoje ou já vem de um tempo?|Tem alguém de confiança para quem você possa contar?|O que te faria um pouquinho de bem hoje?|O que você queria que tivesse acontecido?
+a|Poxa. Obrigado por confiar isso a mim.|Faz sentido doer.|Não precisa ficar bem depressa.|Eu li tudo, e estou aqui.|Isso machucaria qualquer um.|Nem todo dia precisa de motivo.|Pode ser confuso, eu acompanho.|Você não está atrapalhando ninguém ao falar disso.
+q|E como você está agora, neste minuto?|O que mais ficou na sua cabeça disso tudo?|Isso é de hoje ou já vem de um tempo?|Tem alguém de confiança para quem você possa contar?|O que te faria um pouquinho de bem hoje?|O que você queria que tivesse acontecido?|Tem alguma parte disso que ainda dá para mudar?|Como você cuidaria de um amigo que estivesse assim?|Você comeu e descansou um pouco hoje?
 @trabalho
-a|Isso cansa, ainda mais quando é todo dia.|Entendi o seu lado.|Não é pequeno, não.
-q|O que mudaria tudo, se mudasse amanhã?|Você consegue conversar com alguém de lá sobre isso?|E fora do trabalho, você consegue desligar?|Você já pensou no que quer fazer com isso?
+a|Isso cansa, ainda mais quando é todo dia.|Entendi o seu lado.|Não é pequeno, não.|Você passa muitas horas lá, claro que pesa.|Dá para gostar do que faz e estar cansado disso.
+q|O que mudaria tudo, se mudasse amanhã?|Você consegue conversar com alguém de lá sobre isso?|E fora do trabalho, você consegue desligar?|Você já pensou no que quer fazer com isso?|Foi uma coisa de hoje ou já vem se juntando?|O que faria amanhã ser um pouco melhor?
 @familia
-a|Família mexe com a gente num lugar fundo.|Dá para amar e se chatear ao mesmo tempo.|Entendi.
-q|O que você queria que essa pessoa soubesse?|Vocês já conversaram sobre isso com calma?|Como você está com isso agora?|Isso é antigo ou é de agora?
+a|Família mexe com a gente num lugar fundo.|Dá para amar e se chatear ao mesmo tempo.|Entendi.|Cada casa tem o seu jeito difícil.|É gente que a gente ama e cansa da gente também.
+q|O que você queria que essa pessoa soubesse?|Vocês já conversaram sobre isso com calma?|Como você está com isso agora?|Isso é antigo ou é de agora?|O que ajudou das outras vezes?|Tem alguém da família que te entende mais?
 @amor
 a|Coração não tem manual, eu procurei.|Isso mexe com tudo, eu sei.|Você merece ser bem cuidado.
 q|O que mais está doendo?|Do que você precisa agora: colo, distração ou falar mais?|Você já esperava por isso?|Quem está do seu lado nesses dias?|O que você quer lembrar sobre você mesmo no meio disso?`;
@@ -3218,22 +3366,22 @@ const Fio = (() => {
     const w = bruto.trim().replace(/[.!?…]+$/, ''), n = s.split(' ').length, eco = (n < 3 || n < 6 && /^\p{Lu}[\p{L}\d]+( \p{L}{1,3})* \p{Lu}/u.test(w)) && !PASSADO.test(s) && !/^(eu|voce|vc|ele|ela|que|ai|entao|tipo|assim|ne|se|mas)\b/.test(s) ? (n < 3 ? minu(w) : w) : n < 7 && /^(o|a|os|as|um|uma|uns|umas|com|na|no|nas|nos|em|de|do|da|dos|das|para|pra|pro|muit[oa]s?|chei[oa]|dois|duas|tres)\b/.test(s) && !/^a gente\b|\b(e|eh|tem|era|foi|ta|esta|sao|fica|faz)\b|\b\w+(ei|ou|ava|avam|aram|eram|iram)\b/.test(s) ? vira(minu(w)) : '', nega = /\bnao\b|\bnem\b|\bnunca\b/.test(s); let q;
     if (/^(k{2,}|ha(ha)+|rs+|hehe\w*)/.test(s)) return [H.um('rk', ['Hahaha, eu também ri!', 'Pronto, me soltou um parafuso.', 'Essa risada eu escutei daqui.']), 'rindo', 'mudo'];
     if (/^(nao sei|sei la|nem sei|dificil dizer|nunca pensei|boa pergunta)/.test(s)) return [H.um('rns', ['Tudo bem não ter resposta. Algumas moram na gente sem nome.', 'Pode deixar no ar. Às vezes a resposta aparece no banho.', 'Sem pressa. Eu te peguei desprevenido.']), 'calmo', 'mudo'];
-    if (/^(sim|s|aham|uhum|isso|claro|com certeza|muito|bastante|demais|super|total|exato|verdade|pior que sim|acho que sim|foi sim|tenho sim|e|eh|ja|ficou|esta|estou|terminei|achei)([ ,]+(sim|mesmo|demais|bastante|muito|ja|foi|esta|estou))?[!. ]*$/.test(s)) return [H.um('rsim', ['Imaginei!', 'Dava para sentir.', 'Eu sabia que vinha um sim.', 'Então é sério mesmo.']), 'feliz', 'curto'];
-    if (/^(nao|n|nem|nunca|nada|nenhum\w?|ninguem|acho que nao|ainda nao|nem tanto|que nada)([ ,]+(nao|mesmo|muito|ainda|ainda nao|nunca))?[!. ]*$/.test(s)) return [H.um('rnao', ['Ah, não? Interessante.', 'Justo.', 'Entendi, então não.', 'Eu tinha apostado no contrário.']), 'curioso', 'curto'];
+    if (/^(sim|s|aham|uhum|isso|claro|com certeza|muito|bastante|demais|super|total|exato|verdade|pior que sim|acho que sim|foi sim|tenho sim|e|eh|ja|ficou|esta|estou|terminei|achei)([ ,]+(sim|mesmo|demais|bastante|muito|ja|foi|esta|estou))?[!. ]*$/.test(s)) return [H.um('rsim', ['Imaginei!', 'Dava para sentir.', 'Eu sabia que vinha um sim.', 'Então é sério mesmo.', 'Boa, estamos de acordo.', 'Anotado, com carimbo.', 'Pois é!']), 'feliz', 'curto'];
+    if (/^(nao|n|nem|nunca|nada|nenhum\w?|ninguem|acho que nao|ainda nao|nem tanto|que nada)([ ,]+(nao|mesmo|muito|ainda|ainda nao|nunca))?[!. ]*$/.test(s)) return [H.um('rnao', ['Ah, não? Interessante.', 'Justo.', 'Entendi, então não.', 'Eu tinha apostado no contrário.', 'Tá certo.', 'Hum, errei o palpite.', 'Bom saber.']), 'curioso', 'curto'];
     if (/^(as vezes|depende|mais ou menos|tanto faz|os dois|um pouco|talvez|pode ser|quem sabe)\b/.test(s) && n < 5) return [H.um('rmeio', ['Resposta de quem pensou antes de falar.', 'Meio a meio é uma resposta muito honesta.', 'Gosto de quem não força um lado só.', 'Entendi. Tem dia e dia.']), 'curioso', 'curto'];
     if (/.+\bmas\b.+/.test(s) && !nega && RUIM.test(s) && BOM.test(s)) return [H.um('rmas', ['Um pouco de cada, né. A vida gosta de misturar.', 'Entendi: tem o lado bom e o lado chato.', 'Resposta honesta, com os dois lados.']), 'curioso', 'pres'];
     if (/\b(porque|pq|por causa d[eoa]s?|pois)\b .+/.test(s) && n > 2) return [H.um('rpq', ['Ah, então é por isso.', 'Hum, faz sentido.', 'Agora eu entendi melhor.', 'Entendi o motivo.']), RUIM.test(s) ? 'acolhe' : 'curioso', RUIM.test(s) ? 'ruim' : 'pq'];
     if ((q = s.match(GENTE))) { const mal = RUIM.test(s) && !nega, sj = vira(q[0].replace(/\bmae\b/, 'mãe').replace(/irma\b/, 'irmã').replace(/irmao/, 'irmão').replace(/irmas\b/, 'irmãs').replace('familia', 'família').replace(/minha (avo|vo)\b/, 'minha avó').replace(/meu (avo|vo)\b/, 'meu avô').replace('avos', 'avós')); return mal ? [H.um('rpm', [cap(sj) + '... Hum. Isso mexe com o dia da gente.', 'Poxa, e logo com ' + (/^seus? /.test(sj) ? 'o ' : 'a ') + sj + '.', 'Entendi. E ouvir isso cansa.']), 'acolhe', 'ruim'] : [H.um('rpes', ['Ah, ' + sj + '! Muda tudo, né.', cap(sj) + ' na história! Já ficou melhor.', 'Que bom ter boa companhia.', 'Já imaginei ' + sj + ' na cena.']), 'feliz', 'pessoa']; }
     if (/\bsozinh[oa]\b/.test(s)) return [H.um('rso', ['Sozinho também tem o seu valor. Ninguém rouba a batata.', 'Só você e os seus pensamentos. Eu conheço bem esse programa.']), 'calmo', 'ger'];
     if (/\b(\d+|uns|umas|um ano|um mes|uma semana|uma hora|dois|duas|tres|quatro|cinco|seis|sete|oito|dez|vinte|trinta|muitos|poucos|alguns) (\w+ )?(anos?|meses|mes|semanas?|dias?|horas?|minutos?|vezes)\b|\b(um ano|um mes|uma semana|uma hora)\b|\bfaz (muito |um )?tempo|desde (que|os|crianca|pequen)/.test(s)) return [H.um('rtem', ['Isso é tempo de verdade.', 'Dá para caber muita história aí dentro.', 'Olha! Então não é de hoje.', 'Uau. Eu nessa época era quase um parafuso.']), 'curioso', 'tempo'];
-    if (RUIM.test(s) && !nega || nega && BOM.test(s)) return [H.um('rruim', ['Poxa, isso cansa mesmo.', 'Hum. Não deve ser fácil.', 'Que chato. Eu ficaria com a antena baixa.', 'Entendi o peso disso.']), 'acolhe', 'ruim'];
-    if (/\b(eu )?(vou|quero|queria|pretendo|quem sabe|sempre quis|sonho em)\b|^um dia\b/.test(s) && !nega) return [H.um('rfut', ['Gostei da vontade.', 'Boa! Falando assim, já parece mais perto.', 'Olha só esse plano nascendo.', 'Torço daqui.']), 'feliz', 'futuro'];
-    if (BOM.test(s) || nega && RUIM.test(s)) return [H.um('rbom', ['Que gostoso ler isso!', 'Aí sim! Deu para sentir daqui.', 'Isso me deixou contente também.', 'Boa! Merece ser lembrado.']), 'feliz', 'bom'];
-    if (/\b(acho|penso|acredito|prefiro|para mim|pra mim|na minha opiniao)\b/.test(s)) return [H.um('ropi', ['Gosto de como você pensa.', 'Hum, eu nunca tinha visto por esse lado.', 'Faz sentido para mim.', 'Isso dá uma boa conversa.']), 'curioso', 'opin'];
+    if (RUIM.test(s) && !nega || nega && BOM.test(s)) return [H.um('rruim', ['Poxa, isso cansa mesmo.', 'Hum. Não deve ser fácil.', 'Que chato. Eu ficaria com a antena baixa.', 'Entendi o peso disso.', 'Isso tira a graça do dia mesmo.', 'Ai. Eu sentiria também.', 'Puxa. Obrigado por me contar.']), 'acolhe', 'ruim'];
+    if (/\b(eu )?(vou|quero|queria|pretendo|quem sabe|sempre quis|sonho em)\b|^um dia\b/.test(s) && !nega) return [H.um('rfut', ['Gostei da vontade.', 'Boa! Falando assim, já parece mais perto.', 'Olha só esse plano nascendo.', 'Torço daqui.', 'Isso tem cara de coisa boa.', 'Guarda um lugar para mim nesse plano.', 'Vai no seu tempo, mas vai.']), 'feliz', 'futuro'];
+    if (BOM.test(s) || nega && RUIM.test(s)) return [H.um('rbom', ['Que gostoso ler isso!', 'Aí sim! Deu para sentir daqui.', 'Isso me deixou contente também.', 'Boa! Merece ser lembrado.', 'Que delícia de notícia.', 'Fiquei sorrindo aqui, do meu jeito de tela.', 'Eba! Conta comigo na torcida.', 'Isso ilumina até a minha barriga.']), 'feliz', 'bom'];
+    if (/\b(acho|penso|acredito|prefiro|para mim|pra mim|na minha opiniao)\b/.test(s)) return [H.um('ropi', ['Gosto de como você pensa.', 'Hum, eu nunca tinha visto por esse lado.', 'Faz sentido para mim.', 'Isso dá uma boa conversa.', 'Bom ponto.', 'Vou pensar nisso regando a planta.', 'Nunca ninguém me explicou assim.']), 'curioso', 'opin'];
     if (nega) return [H.um('rng', ['Entendi. Tudo bem também.', 'Ah, ainda não, né. Sem pressa.', 'Hum. É, nem sempre dá.']), 'calmo', PASSADO.test(s) ? 'ger' : 'pres'];
     if (n < 6 && /^(e |vai ser |so |ja )?(em |no |na |de |mes de |dia )*(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|segunda|terca|quarta|quinta|sexta|sabado|domingo|amanha|semana que vem|mes que vem|ano que vem|fim do ano|\d+)\b/.test(s)) return [H.um('rqd', ['Já marquei na antena.', 'Opa, anotado no meu calendário de lata.', 'Hum, daqui a pouco então!']), 'feliz', 'quando'];
-    if (eco && eco.length < 40) return [H.um('reco3', ['Hum, ' + eco + '. Entendi.', cap(eco) + '! Eu não esperava essa.', 'Ah, ' + eco + '. Agora eu vi a cena.', cap(eco) + '. Anotei com carinho.']), 'curioso', 'nome'];
-    return [H.um('rger', n > 14 ? ['Obrigado por contar com detalhe. Eu fui acompanhando.', 'Li tudo, com calma.', 'Tem bastante coisa aí. Gostei de saber.'] : ['Entendi.', 'Hum, saquei.', 'Olha só.', 'Dá para imaginar.', 'Ah, sim.']), 'curioso', PASSADO.test(s) ? 'ger' : 'pres'];
+    if (eco && eco.length < 40) return [H.um('reco3', ['Hum, ' + eco + '. Entendi.', cap(eco) + '! Eu não esperava essa.', 'Ah, ' + eco + '. Agora eu vi a cena.', cap(eco) + '. Anotei com carinho.', cap(eco) + '? Gostei da resposta.', 'Olha, ' + eco + '! Combina com você.', 'Certo, ' + eco + '. Estou montando a história aqui na cabeça.', cap(eco) + '! Já deu para imaginar.']), 'curioso', 'nome'];
+    return [H.um('rger', n > 14 ? ['Obrigado por contar com detalhe. Eu fui acompanhando.', 'Li tudo, com calma.', 'Tem bastante coisa aí. Gostei de saber.'] : ['Entendi.', 'Hum, saquei.', 'Olha só.', 'Dá para imaginar.', 'Ah, sim.', 'Certo, estou acompanhando.', 'Peguei a ideia.', 'Faz sentido.', 'Interessante isso.', 'Boa, agora ficou claro.']), 'curioso', PASSADO.test(s) ? 'ger' : 'pres'];
   }
   const FORA = /\b(piada|charada|jogar|jogo|musica|toca|quiz|historia de|adivinha|desenh\w+ comigo|dormir|tchau|boa noite|bom dia|boa tarde|mudar? de assunto|muda o assunto|outro assunto|escolhe|obrigad\w|valeu|desculp\w+|te amo|gosto de voce|me elogia|lanche|abraco)\b/;
   function continua(f, s, bruto, H, vira, perg) {
@@ -3358,7 +3506,7 @@ const Papo = (() => {
     [/\b(oi+|ola|ei|opa|e ai|eai|hey|salve|bom dia|boa tarde|boa noite)\b/, 'oi', ['Oi{n}! Que bom te ver. Como você está hoje?', 'Opa{n}! Eu estava aqui pensando em você. O que conta de novo?', 'Oi, oi{n}! Quer conversar, brincar ou desabafar?'], 'toca', ['Estou bem', 'Quero desabafar', 'Piada']],
     [/\b(kk+|haha\w*|rsrs\w*|hehe\w*|ri muito|engracad|(morri|morrer|morrendo|chorei|chorando) de rir)/, 'ri', ['Hahaha, eu também ri aqui, até soltou um parafuso.', 'Que risada boa! Quer outra?'], 'rindo', ['Outra piada', 'Charada']]
   ];
-  const ACAO = [[/danca/, 'danca', 'Solta o som! Olha o meu passinho.'], [/\bgira\b|rodopi|voltinha/, 'giro', 'Uma voltinha saindo!'], [/\bpula\b|pulinho/, 'pulo', 'Boing!'], [/\bpose\b/, 'pose', 'Foto pra capa da revista!'], [/abrac/, 'abraco', 'Vem cá, abraço de lata bem quentinho.'], [/toca aqui|bate aqui/, 'toca', 'Toca aqui! Isso!']];
+  const ACAO = [[/\bgira\b|rodopi|voltinha/, 'giro', 'Uma voltinha saindo!'], [/\bpula\b|pulinho/, 'pulo', 'Boing!'], [/\bpose\b/, 'pose', 'Foto pra capa da revista!'], [/abrac/, 'abraco', 'Vem cá, abraço de lata bem quentinho.'], [/toca aqui|bate aqui/, 'toca', 'Toca aqui! Isso!']];
 
   function lembrancas(s, bruto, m) {
     let q = bruto.match(/(?:meu nome (?:é|e|eh)|me chamo|pode me chamar de|me chama de)\s+([\p{L}][\p{L}' ]{0,17})/iu); if (q && !/\?/.test(bruto)) { const nm = q[1].trim().split(/\s+/).slice(0, 2).filter(p => !/^(e|mas|tá|ta|por|que)$/i.test(p)).map(p => p[0].toUpperCase() + p.slice(1)).join(' '); if (nm) return { faz: ['nome', nm], t: 'Prazer, ' + nm + '! Já guardei seu nome aqui.', h: 'toca' }; }
@@ -3516,6 +3664,36 @@ const Papo = (() => {
     return passo(bruto, m);
   }
   const COMO = { iris: 'da Íris', tati: 'da Tati', pino: 'do Pino' };
+  // o que faria bem: a pessoa pede uma coisa simples no meio do desabafo, e ele faz
+  const LEVE = ['Dançar', 'Uma piada', 'Quero jogar', 'Conversar'];
+  const BEM = [
+    [/\b(danc\w+)\b/, 'dan', ['Então levanta que eu te acompanho! Dançar sacode até pensamento.', 'Boa escolha! Afasta o sofá, que eu começo.', 'Bora! Passo errado também conta.'], { h: 'danca', chips: ['Quero ouvir música', 'Dançar de novo', 'Conversar'] }],
+    [/\b(musica|cantar|ouvir um som)\b/, 'mus', ['Música, claro! Escolhe uma que eu danço.', 'Boa! Abre a lista e me surpreende.'], { h: 'feliz', faz: ['jogo', 'musica'] }],
+    [/\b(serie|series|filme|assistir|maratona\w*|desenho animado)\b/, 'ser', ['Sessão no sofá! Eu levo a pipoca.', 'Combinado, a gente assiste junto.'], { h: 'feliz', faz: ['jogo', 'series'] }],
+    [/\b(jog\w+|brincar|me distrair|distracao|uma partida)\b/, 'jog', ['Bora distrair a cabeça! Qual vai ser?', 'Fechado! Escolhe o jogo.'], { h: 'feliz', chips: ['Siga as luzes', 'Pênaltis', 'Jogo da velha', 'Jogo da memória'] }],
+    [/\b(abraco|colo|carinho|cafune)\b/, 'abr', ['Vem cá. Abraço de lata, sem pressa de soltar.'], { faz: ['cuida', 'abraco'], h: 'acolhe', fica: 1 }],
+    [/\b(piada|rir|dar risada|gargalh\w+)\b/, 'rir', [], { piada: 1 }],
+    [/\b(comer|comida|doce|chocolate|lanche|pizza|sorvete|hamburguer|acai|bolo|pipoca|cafe|brigadeiro)\b/, 'com', ['Comidinha boa abraça por dentro. O que você está com vontade?', 'Apoio total. Come com calma, sem tela, só sentindo o gosto. Tem aí ou vai ter que buscar?'], { h: 'feliz', chips: ['Fazer um piquenique', 'Conversar'] }],
+    [/\b(dormir|deitar|descansar|cochil\w+|cama|soneca|parar um pouco)\b/, 'dor', ['Então vai, sem culpa. O mundo segura as pontas por umas horas.', 'Boa. Deita, larga o celular, e eu fico de vigia no morro.'], { h: 'calmo', chips: ['Vamos respirar', 'Boa noite'] }],
+    [/\b(sair|passear|encontrar|ver (os )?(meus )?amig\w+|role|role|festa|shopping)\b/, 'sai', ['Sair muda o ar da cabeça. Quem você chamaria primeiro?', 'Boa! Manda mensagem para alguém agora, antes que a preguiça ganhe. Para quem vai ser?'], { h: 'feliz' }],
+    [/\b(conversar|papear|falar|desabafar|companhia)\b/, 'cov', ['Então fica aqui comigo. A gente continua nisso ou fala de uma coisa boba?', 'Oba, isso eu sei fazer. Quer falar do que aconteceu ou de outra coisa?'], { h: 'feliz', chips: ['Quero contar mais', 'Outra coisa', 'Me conta uma história'] }],
+    [/\b(chorar)\b/, 'cho', ['Chora, sim. Lágrima é jeito de o corpo abrir a janela. Eu fico aqui do lado.'], { h: 'acolhe', fica: 1 }],
+    [/\b(silencio|quiet\w+|ficar na minha|paz|sossego)\b/, 'sil', ['Então eu fico quietinho com você. Quando quiser falar, é só chamar.'], { h: 'calmo', fica: 1 }],
+    [/\b(banho|tomar uma ducha)\b/, 'ban', ['Banho resolve metade das coisas e perfuma a outra metade. Vai lá, que eu espero.'], { h: 'feliz' }],
+    [/\b(caminhar|andar|correr|treinar|academia|bicicleta|pedalar|nadar)\b/, 'and', ['Mexer o corpo destranca a cabeça. Uma volta curtinha já vale.', 'Boa! Leva água e volta para me contar o que viu.'], { h: 'feliz' }],
+    [/\b(praia|mar|piscina|viajar|mato|cachoeira|sol)\b/, 'pra', ['Só de você falar, já senti o vento. Dá para ir um dia desses, nem que seja rapidinho?', 'Boa ideia. Se não der hoje, põe uma data. Esperar por coisa boa também faz bem.'], { h: 'feliz' }],
+    [/\b(meu |minha )?(mae|pai|irma|irmao|namorad\w|amig\w|avo|vo|gato|gata|cachorr\w)\b/, 'gen', ['Então procura essa companhia. Nem precisa explicar tudo, só chegar perto já ajuda.', 'Boa escolha. Tem gente que melhora o dia só de aparecer. Dá para falar hoje?'], { h: 'acolhe' }]
+  ];
+  const JAFOI = /\b(agora|ja|mas|hoje) (eu )?(ja )?(estou|to|tou|fiquei) (\w+ )?(bem|melhor|de boa|tranquil\w|otim\w|feliz|suave|sussa)\b|^(eu )?(estou|to|tou) (bem|melhor|de boa|tranquil\w|otim\w|suave)( agora| ja| mesmo)?\b|\b(isso|foi|ja) (foi|aconteceu|era|e coisa|passou) .{0,8}(antes|passado|faz tempo|outro dia|ha tempos)|^(ja )?(passou|superei|me acalmei|resolvi|resolveu|foi resolvido)\b|\bja (superei|resolvi|resolveu|passou|me acalmei|esta tudo bem|ta tudo bem)\b|^(foi )?(coisa )?(antiga|do passado)$/;
+  function escutando(s, bruto) { // no meio de um desabafo
+    const n = s.split(' ').length, nega = /\b(nao|nem|nunca|mal|sem)\b/.test(s), sai = () => { c.tema = ''; c.passo = 0; c.sn = 0; };
+    if (JAFOI.test(s) && !/\bnao\b|\bnem\b|finj\w*|fingi\w*/.test(s)) { const foi = /antes|passado|faz tempo|outro dia|ontem/.test(s); sai(); return { t: (foi ? um('jaf', ['Ah, entendi! Isso já ficou para trás.', 'Ah, foi antes! Eu estava preocupado com você agora.', 'Então já passou. Desculpa, eu entendi que era de agora.']) : um('jab', ['Que bom ouvir isso!', 'Ufa, fico aliviado!', 'Boa! Então eu posso acender a luz de festa.'])) + ' ' + um('jaq', ['Que bom que você está bem. O que a gente faz agora?', 'E já que está tudo bem, quer fazer alguma coisa comigo?', 'Quer comemorar isso como?']), h: 'feliz', chips: LEVE }; }
+    if (!nega && n < 8 && !/\b(brig\w+|discut\w+|grit\w+|morr\w+|ruim|horrivel|triste|raiva|odi\w+|saudade|doente|foi|falou|disse|fez|aconteceu|terminou|traiu|porque|culpa|medo|ele|ela|eles)\b/.test(s)) {
+      const pediu = c.fezBem || /^(quero|queria|vamos|bora|acho que|talvez|preciso de|me da|so|sei la,?) /.test(s) || /^\w+(ar|er|ir)\b/.test(s) || /^(um|uma|o|a)? ?(musica|abraco|colo|piada|jogo|filme|serie|carinho|cafune|danca)$/.test(s);
+      if (pediu) for (const [re, k, l, o] of BEM) if (re.test(s)) { c.fezBem = 0; if (!o.fica) sai(); if (o.piada) return piada(); const { fica, ...x } = o; return { ...x, t: um('bem' + k, l) }; } }
+    if (/^(sim|s|nao|n|aham|uhum|e|eh|ok|ta|talvez|um pouco|mais ou menos)[.! ]*$/.test(s)) { c.sn = (c.sn || 0) + 1; if (c.sn === 1) return { t: um('sn1', ['Entendi. Quer me contar um pouquinho mais?', 'Certo. O que vem junto com isso?', 'Obrigado por me dizer. Tem mais alguma coisa aí?']), h: 'acolhe' }; if (c.sn === 2) return { t: um('sn2', ['Pode ser de poucas palavras, sem problema. Quer uma ideia, respirar comigo ou mudar de assunto?', 'Tudo bem falar pouco. Do que você precisa agora?']), h: 'acolhe', chips: ['Quero uma ideia', 'Vamos respirar', 'Mudar de assunto'] }; sai(); return { t: um('sn3', ['Combinado, sem interrogatório. Eu fico por perto. Quer algo leve?', 'Então vamos dar um descanso para esse assunto. Escolhe uma coisa boa!']), h: 'acolhe', chips: LEVE }; }
+    c.sn = 0; return null;
+  }
   function passo(bruto, m) { // responde e decide qual assunto fica aberto
     if (c.quem && /\b(conta|fala|diz)\b.*\b(dela|dele)\b/i.test(bruto)) bruto = bruto.replace(/\b(dela|dele)\b/i, COMO[c.quem]); { const q = bruto.match(/^\s*(legal|entendi|nossa|bacana|ah|que bom|que legal|massa|kk+|haha\w*|ata|hum+)\s*,\s*(.{4,}\?)\s*$/i); if (q) bruto = q[2]; }
     const s = limpa(bruto).replace(/[?!. ]+$/, ''), f0 = c.fio; c.fraco = 0; c.coisaF = null; c.mudou = null;
@@ -3535,7 +3713,7 @@ const Papo = (() => {
     if (!c.fraco && !r.segue && !c.soltou) c.soltos = 0; c.soltou = 0; return r;
   }
   function seguir(s, bruto, perg) { // continua o que já estava sendo conversado
-    const f = c.fio; if (!f) return null; if (f.tipo === 'livre' && !perg && s.split(' ').length > 1) { const T1 = Fio.tema(s); if (T1) { const [f2, r] = Fio.abreTema(T1, perg, HS); c.mudou = f2; return r; } }
+    const f = c.fio; if (!f) return null; if (!perg && !s.includes(' ')) { const e = Saber.acha(s); if (e && e.cat !== 'cor' && e !== f.e) { const k = Saber.comenta(s, bruto, false, HS); if (k) { c.coisaF = Saber.foco(); return k; } } } if (f.tipo === 'livre' && !perg && s.split(' ').length > 1) { const T1 = Fio.tema(s); if (T1) { const [f2, r] = Fio.abreTema(T1, perg, HS); c.mudou = f2; return r; } }
     if (!perg && /^(eu )?(quero|bora|vamos|queria|so quero|so queria) (conversar|papear|falar|bater papo)( com (voce|vc))?( um pouco)?$|^(sei la,? )?sobre (qualquer|alguma) coisa$/.test(s)) { const p = puxa(c.m); if (p) return { ...p, t: um('bora', ['Bora! ', 'Oba! Eu começo. ', 'Adoro. ']) + p.t, h: 'feliz' }; }
     { const q = !perg && s.match(/^(?:sei la,? |acho que )?(?:sobre|de) (?:o |a |os |as )?([a-z ]{3,20})$/), k = q && f.tipo === 'livre' && Saber.acha(q[1]) && Saber.comenta(q[1], q[1], false, HS); if (k) { c.coisaF = Saber.foco(); return k; } } const n = s.split(' ').length;
     if (!perg && n > 1 && !/^(porque|por|foi|com|na|no|em|desde|so|acho|e que|sim|nao|era|estava|tava)\b/.test(s)) { const k = Saber.conta(s, bruto, perg, HS, vira); if (k && k.foi && k.foi !== f.g && (k.obj || f.tipo === 'livre' || n > 4)) return k; }
@@ -3581,6 +3759,9 @@ const Papo = (() => {
     if (!c.tema && (perg || /^(voce|vc|(me )?(conta|fala|diz))\b/.test(s))) { const z = s.replace(/[?!. ]+$/, ''), d = Fio.dele(z, HS); if (d) return d; const T0 = (/(o que|que|oque) (voce|vc) (acha|pensa)|(sua|tua) opiniao/.test(z) && !/ de mim| disso$/.test(z)) && Fio.tema(z.replace(/.*(acha|pensa|opiniao)\b( d[eoa]s?| sobre( [oa]s?)?)?/, '').trim().replace(/^(vida|amor|tempo|felicidade|dinheiro|amizade|musica|familia|trabalho|futuro|morte|solidao|saudade)$/, w => ({ vida: 'viver', amor: 'o amor', tempo: 'o tempo passa', musica: 'musica e', familia: 'minha familia', trabalho: 'meu trabalho' })[w] || w)); if (T0) { const [f, r] = Fio.abreTema(T0, perg, HS); c.mudou = f; return r; } }
     if (perg && paraEle(s)) for (const [re, t] of DELE2) if (re.test(s)) return { t, h: 'curioso' };
     if (/^(qual (e )?a boa|novidades?|alguma novidade|quais as novidades)$/.test(s.replace(/[?! ]+$/, ''))) return { t: um('boa', ['A boa é que você apareceu! De resto, a planta cresceu meio milímetro. E a sua?', 'Novidade: uma nuvem com cara de capivara. Fora isso, só você mesmo. E aí?']), h: 'feliz' };
+    if (/^(uma )?outra coisa$/.test(s) && !c.espera) { c.tema = ''; c.passo = 0; const p = puxa(m); if (p) return { ...p, t: um('outc', ['Outra coisa, então! ', 'Bora mudar! ', 'Tá bom. ']) + p.t, h: 'feliz' }; }
+    if (/^quero contar mais$/.test(s)) return { t: um('cmais', ['Conta! Eu estou com a antena toda para você.', 'Pode falar, com calma. O que veio depois?']), h: 'ouvindo' };
+    if (/^(eu )?(finjo|estou fingindo|to fingindo|fingi) .{0,12}(estou|to|tou|esta|ta|estava|tudo) .{0,6}bem\b/.test(s)) { c.tema = 'tristeza'; c.passo = 1; return { t: um('finge', ['Fingir cansa mais do que estar mal. Aqui não precisa. O que está acontecendo de verdade?', 'Obrigado por não fingir comigo. Como você está por dentro?']), h: 'acolhe' }; }
     if (/^(me distrai|quero (me )?distrair|muda(r)? de assunto)/.test(s)) { c.tema = ''; c.passo = 0; }
     { const q = bruto.match(/^\s*(?:o |a |e )?(?:meu|minha)\s+([\p{L} ]{2,24}(?:preferid|favorit)[oa])\s+(?:é|e|eh)\s+(?:o |a )?([^?]{2,50})$/iu); if (q && !perg) { const v = semPonto(q[2]); return { faz: ['lembra', q[1].toLowerCase().replace('favorit', 'preferid') + ': ' + v], t: um('guarda2', [mai(v) + '! Guardei aqui. Por que essa escolha?', mai(v) + '? Combina com você. Já está na minha memória.', 'Hum, ' + v + '. Gostei! Agora eu sei mais um pouquinho de você.']), h: 'feliz' }; } }
     if (/\b(lula|bolsonaro|eleicao|eleicoes|presidente|deputad\w+|senador\w*|politica)\b|sou de (esquerda|direita|centro)/.test(s)) return { t: um('polit', ['Política eu prefiro ouvir: robô não tem título de eleitor. O que mais importa para você nesse assunto?', 'Nesse eu não escolho lado, porque quem vota é você. Mas quero entender: por que isso é importante para você?']), h: 'curioso' };
@@ -3620,14 +3801,14 @@ const Papo = (() => {
     if (c.tema && /^(toca|bota|coloca|poe|solta) (?!isso|tudo|aqui)|^(quero|bora|vamos) (ouvir|jogar)/.test(s)) { c.tema = ''; c.passo = 0; } // pediu música ou jogo: chega de escutar
     if (c.tema && c.passo > 1 && !doi && !EMOS(s) && (perg || FIZ.some(f => f[0].test(s)) && !Object.keys(TEMA).some(k => TEMA[k][0].test(s)) || PEDE.test(s))) { c.tema = ''; c.passo = 0; } // já mudou de assunto
     if (c.tema && c.passo > 1 && !doi && !perg && s.split(' ').length < 6 && !Object.keys(TEMA).some(k => TEMA[k][0].test(s)) && VOC3.some(r => /^[nbcl]_/.test(r[1]) && r[0].test(s))) { c.tema = ''; c.passo = 0; } // já está falando de chuva, bicho, comida ou passatempo
-    if (c.tema) {
+    if (c.tema) { const E0 = escutando(s, bruto); if (E0) return E0;
       const V = roupa(s, m.look); if (V) return V; if (/^(me conta )?(uma |outra )?(piada|charada)|quero (brincar|jogar|uma piada|uma charada)/.test(s)) { c.tema = ''; c.passo = 0; return /charada/.test(s) ? charada() : /jogar|brincar/.test(s) ? { t: 'Bora distrair! Qual vai ser?', h: 'feliz', chips: ['Jogo da velha', 'Pênaltis', 'Siga as luzes'] } : piada(); }
       if (/^(piada|charada|chega|mudar de assunto|outra coisa|melhorou|passou|obrigad|valeu)|muda(r)? de assunto|estou melhor|to melhor/.test(s)) { const p = /piada/.test(s); c.tema = ''; c.passo = 0; if (p) return piada(); return { t: 'Fico feliz de ter ajudado um pouquinho. Vale contar isso pra alguém de quem você gosta também, tá? E agora, quer rir ou ficar de boa?', h: 'acolhe', chips: ['Piada', 'Dança pra mim', 'Ficar de boa'] }; }
       if (/\?/.test(bruto) || /^(qual|quem|onde|quantos?|quantas)\b/.test(s)) { const q = vocab(s, bruto, m); if (q) { c.tema = ''; c.passo = 0; return q; } }
-      if (++c.passo > 6) { c.tema = ''; c.passo = 0; }
+      if (++c.passo > 6) { const T0 = c.tema; c.tema = ''; c.passo = 0; return { t: um('chega6', ['Obrigado por me contar tudo isso. Quer continuar nesse assunto ou fazer uma coisa leve comigo?', 'Eu guardei cada pedacinho. A gente continua, ou você quer um respiro?']), h: 'acolhe', chips: espera(x => /^(continuar|quero continuar|sim|quero falar|falar mais)/.test(x) ? (c.tema = T0, c.passo = 1, { t: um('cont6', ['Claro. O que ainda está aí dentro?', 'Pode falar, eu continuo aqui.']), h: 'acolhe' }) : null, ['Continuar', ...LEVE.slice(0, 3)]) }; }
       if (/ideia|conselho|o que (eu )?faco|me ajuda|sugest/.test(s)) return { t: um('ideia', IDEIAS), h: 'curioso', chips: ['Boa ideia', 'Outra ideia', 'Só me escuta'] };
       if (/so (me )?(escuta|ouve|quero falar)|so escut/.test(s)) return { t: 'Combinado, sou todo antenas. Pode falar.', h: 'ouvindo' };
-      if (c.passo === 6 && !/saudade|luto/.test(c.tema)) return { t: 'Deixa eu entender o que você precisa: quer uma ideia, ou quer só que eu escute?', h: 'acolhe', chips: ['Quero uma ideia', 'Só me escuta', 'Mudar de assunto'] };
+      
       for (const k in TEMA) if (TEMA[k][0].test(s) && c.passo % 2 === 0) return { t: um('tema' + k, TEMA[k][1]), h: 'acolhe' };
       if (/^(nao sei|sei la|nao quero falar|prefiro nao)/.test(s)) return { t: 'Tudo bem não saber explicar. A gente pode só ficar aqui um pouco, ou respirar junto.', h: 'acolhe', chips: ['Vamos respirar', 'Mudar de assunto'] };
       if (/\b(melhorou|esta melhor|ta melhor|estou melhor|passou|resolveu|deu certo|fizemos as pazes|se resolveu)\b/.test(s) && !/\bnao\b/.test(s)) { c.tema = ''; c.passo = 0; return { t: um('alivio', ['Ai, que alívio! Eu estava torcendo daqui.', 'Que notícia boa. Pode respirar um pouco agora.']), h: 'feliz' }; }
@@ -3636,7 +3817,7 @@ const Papo = (() => {
       if (/\b(sempre|toda vez|de novo|todo dia)\b/.test(s)) return { t: um('sempre', ['Quando se repete, cansa em dobro. Faz tempo que é assim?', 'De novo isso... Já dava para esperar ou te pegou desprevenido?'.replace('te pegou desprevenido', 'foi do nada')]), h: 'acolhe' };
       if (/\b(amanha|semana que vem|vai ser|daqui a|vou ter)\b/.test(s)) return { t: um('vem', ['Então ainda vai acontecer, e dá tempo de se preparar. O que te deixa mais inseguro?', 'A espera é a pior parte. O que te ajudaria a chegar lá mais tranquilo?']), h: 'acolhe' };
       if (c.passo % 3 === 0 && !Fio.ES[c.tema]) return { t: um('so', ['Faz sentido isso pesar.', 'Eu entendo. Não precisa arrumar tudo agora.', 'Obrigado por confiar em mim. Estou aqui, pode continuar no seu tempo.']), h: 'acolhe', chips: ['Quero uma ideia', 'Só me escuta', 'Mudar de assunto'] };
-      return { t: Fio.escuta(c.tema, s, HS) || um('escuta', ESCUTA), h: 'acolhe', chips: c.passo > 5 ? ['Quero uma ideia', 'Mudar de assunto'] : undefined };
+      { const q = Fio.escuta(c.tema, s, HS) || um('escuta', ESCUTA); c.fezBem = /te faria|te acalma|te recarrega|ajudaria|dez minutos de paz|do que voc[eê] (est[aá] )?precisa/i.test(q) ? 1 : 0; return { t: q, h: 'acolhe', chips: c.passo > 5 ? ['Quero uma ideia', 'Mudar de assunto'] : undefined }; }
     }
     const V = roupa(s, m.look); if (V) return V;
     { if (/quem (esta|ta) (ganhando|na frente)|quem (ja )?(ganhou|venceu) mais|^placar\b|(nosso|o) placar|quantas (vezes )?(eu |voce )?(ganh|venc)/.test(s) && m.placar) return { t: m.placar, h: 'orgulho', chips: ['Quero jogar'] };
@@ -3654,6 +3835,7 @@ const Papo = (() => {
     if (/que dia (e|eh)|data de hoje|quantos dias.*natal|quando .*natal|falta.*natal/.test(s)) { const h = new Date(); if (/natal/.test(s)) { const n = new Date(h.getFullYear(), 11, 25), z = new Date(h.getFullYear(), h.getMonth(), h.getDate()); if (n < z) n.setFullYear(n.getFullYear() + 1); const d = Math.round((n - z) / 864e5); return { t: d ? 'Falta' + (d > 1 ? 'm ' + d + ' dias' : ' 1 dia') + ' pro Natal!' : 'É hoje! Feliz Natal{n}!', h: 'danca' }; } return { t: 'Hoje é ' + h.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }) + '.', h: 'orgulho' }; }
     if (/\d/.test(s)) { const k = conta(s); if (k) return k; }
     if (/\b(dorme|vai dormir|hora de dormir)\b/.test(s)) return { t: 'Tá bom, só um cochilinho. Me acorda com um toque!', faz: ['dorme'] };
+    if (/danca/.test(s) && !/(voce|vc) (gosta|sabe)|aula|ontem|dancei|dancou/.test(s)) return { t: um('danc', ['Solta o som! Olha o meu passinho.', 'Dois para cá, dois para lá, e um giro que eu inventei agora!', 'Vem comigo! O morro é a pista.', 'Agora com os braços! Isso! Você leva jeito, eu senti daqui.', 'Essa eu chamo de “parafuso solto”. Aprende aí!', 'Aumenta a luz da barriga, que é balada!']), h: um('dancah', ['danca', 'bailar', 'f_virada', 'danca']), chips: ['Dançar de novo', 'Quero ouvir música', 'Outra coisa'] };
     for (const [re, h, t] of ACAO) if (re.test(s)) return { t, h };
     if (!doi && !brinca && !c.tema) { const k = seguir(s, bruto, perg); if (k) return k; }
     if (!perg) { const vivido2 = /\b(fui|foi|fomos|vou|vamos|indo|estou|to|tou|estava|estive|hoje|ontem|amanha|cheguei|voltei|teve|vai ter|acabei|agora|passei|sai|comi|vi|fiz|li|assisti)\b/.test(s); for (const [re, k, l] of FIZ) if (re.test(s) && (vivido2 || /^(ceu|aluno|muita|convite|loucura)$/.test(k) || /\w(ei|ndo|i)\b/.test(s.match(re)[0]))) { const g = achaGente(s, m); c.tema = ''; return { t: (g && Math.random() < .7 ? 'Com ' + artP(g) + ' ' + g.n + '! ' : '') + um('fz' + k, l), h: BOA.test(s) ? 'feliz' : 'curioso' }; } }
@@ -3673,6 +3855,7 @@ const Papo = (() => {
     if (!doi) { const k = Saber.comenta(s, bruto, perg, HS); if (k) { c.coisaF = Saber.foco(); return k; } }
     for (const k in TEMA) if (TEMA[k][0].test(s)) if (!perg) { const g = achaGente(s, m) || temRel(s, m); return { t: g && (k === 'familia' || k === 'amigos' || k === 'amor') ? nomeB(g.n) + '! ' + um('abg', ['O que ' + (g.f ? 'ela' : 'ele') + ' aprontou?', 'E como ' + (g.f ? 'ela' : 'ele') + ' está?']) : um('ab' + k, { trabalho: ['No trabalho? O que rolou por lá?', 'Trabalho! Foi dia de calmaria ou de incêndio?'], estudo: ['E como está indo essa matéria?', 'Estudos! É de um assunto que você gosta?'], familia: ['Família! Conta, o que aconteceu?', 'E é notícia boa ou daquelas de respirar fundo?'], amor: ['Opa, assunto do coração. O que houve?', 'Hum! E isso é bom ou é complicado?'], amigos: ['E o que a turma aprontou?', 'Amizade rende história. Qual é a de hoje?'], dinheiro: ['Dinheiro é assunto que pede calma. O que está acontecendo?', 'E é gasto planejado ou susto?'], sono: ['E você tem dormido bem?', 'Sono é coisa séria. Dormiu quantas horas?'] }[k]), h: 'curioso' }; }
     if (!denovo && corrige(s) !== s) { const q = pensa1(bruto, m, true); if (q) return q; } // tenta de novo corrigindo a digitação
+    if (!perg && !doi && /^((eu )?(quero|queria|vou|bora|vamos|to com vontade de|estou com vontade de) )?\w+(ar|er|ir)\b/.test(s) && s.split(' ').length < 6 && !/\b(nao|nem|sei|quer|ser|ter)\b/.test(s)) for (const [re, k, l, o] of BEM) if (re.test(s) && l.length) { const { fica, piada: _, ...x } = o; return { ...x, t: um('bem' + k, l) }; }
     c.naoSei = bruto.trim().slice(0, 80); c.fraco = 1;
     if (perg && paraEle(s)) { const q = curiosoDele(s, bruto); if (q) return q; }
     if (perg && !paraEle(s) && !deMim(s)) { const e = Saber.dentro(s); if (e && e.p) return { t: um('nsei2', ['Isso, exatamente, eu não sei. Mas sei que ', 'Essa parte eu não aprendi ainda. O que eu sei é que ', 'Não vou inventar! Só posso garantir que ']) + (e.a ? e.a + ' ' : '') + e.n + ' ' + e.p + '.', h: 'curioso', chips: ['Te ensinar', 'Conta mais'] }; }
@@ -3812,7 +3995,7 @@ function tickFala(dt) {
 
 /* ---------- mundo ---------- */
 const palco = $('palco'), cv = $('mundo');
-let gl; try { gl = new T.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'low-power' }); } catch { $('balao').textContent = 'Não consegui aparecer: este navegador está sem suporte a 3D.'; throw new Error('sem WebGL'); }
+let gl; try { gl = new T.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'low-power' }); } catch { $('balao').classList.remove('some'); $('balao').textContent = 'Não consegui aparecer: este navegador está sem suporte a 3D.'; throw new Error('sem WebGL'); }
 gl.setPixelRatio(Math.min(devicePixelRatio, 2)); gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap;
 const cena = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, .5, 120);
 const ceu = new T.HemisphereLight('#fff', '#fff', 1.2), sol = new T.DirectionalLight('#fff', 2.4);
@@ -7296,8 +7479,8 @@ const Lar = (() => {
   // jeito de cada um se mexer
   function moveP(F, dt, i) {
     F.eT += dt; F.f += dt; const t = F.eT, u = F.f, g = { y: 0, x: 0, rr: 0, sq: 1 + S(u * 2.1) * .014, hp: 0, hy: 0, hr: S(u * .8) * .05, aE: .28 + S(u * 2.1) * .03, aD: .28 - S(u * 2.1) * .03, fE: 0, fD: 0, pE: 0, pD: 0 }, e = F.est; let r = 'calmo';
-    if (e === 'feliz') { r = 'feliz'; g.y = Math.abs(S(t * 7)) * .16; g.aE = g.aD = 1.3 + S(t * 9) * .3; } else if (e === 'fala') { g.aD = .5 + Math.max(0, S(t * 5)) * .5; g.fD = .8; g.hr += S(t * 4) * .07; } else if (e === 'acena') { r = 'feliz'; g.aD = 2.5 + S(t * 11) * .32; g.hr = .12; } else if (e === 'abraca') { r = 'amou'; g.fE = g.fD = 1.3; g.aE = g.aD = .05; g.hr = S(t * 2) * .12; g.rr = S(t * 2) * .05; } else if (e === 'danca') { const b = t * 7.33 + i; r = t % 4 < 2 ? 'feliz' : 'rindo'; g.y = Math.abs(S(b)) * .2; g.rr = S(b / 2) * .13; g.hr = -S(b / 2) * .22; g.aE = 1.3 + S(b) * .9; g.aD = 1.3 - S(b) * .9; g.pE = Math.max(0, S(b / 2)) * .5; g.pD = Math.max(0, -S(b / 2)) * .5; } else if (e === 'ri') { r = 'rindo'; g.sq = .95 + S(t * 24) * .03; g.hp = .12; } else if (e === 'esconde') { r = 'dorme'; g.fE = g.fD = 2.35; g.aE = g.aD = -.2; g.hp = .2; } else if (e === 'guarda') { r = 'feliz'; g.aD = 2.72; g.pE = .25 + S(u * 3) * .2; g.pD = .25 - S(u * 3) * .2; } else if (e === 'camb') { r = 'feliz'; g.aE = g.aD = 1.2; } else if (e === 'curioso') { r = 'curioso'; g.hr = .2; } else if (e === 'orgulho') { r = 'orgulho'; g.aE = g.aD = .8; g.fE = g.fD = -.35; g.hp = -.12; } else if (e === 'pose') { r = 'feliz'; g.aD = i === 1 ? 2.4 : .6; g.aE = i === 2 ? 2.2 : .5; }
-    if (F.id === 'pino' && e === 'calmo') { g.rr = S(u * 2.4) * .07; g.aE = .6 + S(u * 3.1) * .35; g.aD = .6 - S(u * 3.1) * .35; } if (e !== 'calmo' && !(e === 'danca' && danca3 > 0) && e !== 'pose' && t > (F.dur || 2.6)) { F.est = 'calmo'; F.eT = 0; }
+    if (e === 'feliz') { r = 'feliz'; g.y = Math.abs(S(t * 7)) * .16; g.aE = g.aD = 1.3 + S(t * 9) * .3; } else if (e === 'fala') { g.aD = .5 + Math.max(0, S(t * 5)) * .5; g.fD = .8; g.hr += S(t * 4) * .07; } else if (e === 'acena') { r = 'feliz'; g.aD = 2.5 + S(t * 11) * .32; g.hr = .12; } else if (e === 'abraca') { r = 'amou'; g.fE = g.fD = 1.3; g.aE = g.aD = .05; g.hr = S(t * 2) * .12; g.rr = S(t * 2) * .05; } else if (e === 'danca') { const b = t * 7.33 + i; r = t % 4 < 2 ? 'feliz' : 'rindo'; g.y = Math.abs(S(b)) * .2; g.rr = S(b / 2) * .13; g.hr = -S(b / 2) * .22; g.aE = 1.3 + S(b) * .9; g.aD = 1.3 - S(b) * .9; g.pE = Math.max(0, S(b / 2)) * .5; g.pD = Math.max(0, -S(b / 2)) * .5; } else if (e === 'ri') { r = 'rindo'; g.sq = .95 + S(t * 24) * .03; g.hp = .12; } else if (e === 'esconde') { r = 'dorme'; g.fE = g.fD = 2.35; g.aE = g.aD = -.2; g.hp = .2; } else if (e === 'sono') { r = 'dorme'; g.hp = .3 + S(t * 1.4) * .03; g.sq = .97 + S(t * 1.4) * .02; g.aE = g.aD = .12; } else if (e === 'guarda') { r = 'feliz'; g.aD = 2.72; g.pE = .25 + S(u * 3) * .2; g.pD = .25 - S(u * 3) * .2; } else if (e === 'camb') { r = 'feliz'; g.aE = g.aD = 1.2; } else if (e === 'curioso') { r = 'curioso'; g.hr = .2; } else if (e === 'orgulho') { r = 'orgulho'; g.aE = g.aD = .8; g.fE = g.fD = -.35; g.hp = -.12; } else if (e === 'pose') { r = 'feliz'; g.aD = i === 1 ? 2.4 : .6; g.aE = i === 2 ? 2.2 : .5; }
+    if (F.id === 'pino' && e === 'calmo') { g.rr = S(u * 2.4) * .07; g.aE = .6 + S(u * 3.1) * .35; g.aD = .6 - S(u * 3.1) * .35; } if (F.id === 'pino' && e === 'sono') { g.rr = S(t * .8) * .03; } if (e !== 'calmo' && !(e === 'danca' && danca3 > 0) && e !== 'pose' && t > (F.dur || 2.6)) { F.est = 'calmo'; F.eT = 0; }
     const k = F.k; for (const q in g) k[q] = (k[q] ?? g[q]) + (g[q] - (k[q] ?? g[q])) * Math.min(1, dt * 14); const alvoX = F.x2 ?? F.x, alvoZ = F.z2 ?? F.z, rz = F.raiz, an = Math.hypot(alvoX - rz.position.x, alvoZ - rz.position.z) > .06; rz.position.x += (alvoX - rz.position.x) * Math.min(1, dt * 3.2); rz.position.z += (alvoZ - rz.position.z) * Math.min(1, dt * 3.2); rz.position.y = (F.fora ? noChao(rz.position.x, rz.position.z) + (F.alt || 0) : 0) + (k.y + (an ? Math.abs(S(u * 12)) * .07 : 0)) * F.esc;
     const olhaX = falante && falante !== F ? (falante === R ? R.raiz.position.x : falante.raiz.position.x) - rz.position.x : falante === F ? R.raiz.position.x - rz.position.x : S(u * .5) * .6, ry = lim(olhaX * .16, -.42, .42); F.ry += (ry - F.ry) * Math.min(1, dt * 4); rz.rotation.set(0, F.ry * .5, k.rr); if (e === 'camb' && t < 1.1) { const a = suave(t / 1.1) * PI * 2; rz.rotation.x = a; rz.position.y += (1.5 * (1 - Math.cos(a)) + S(t / 1.1 * PI) * .7) * F.esc; } const w = 1 / Math.sqrt(k.sq); F.corpo.scale.set(w, k.sq, w); F.cabeca.position.y = 1.55 * k.sq; F.cabeca.rotation.set(k.hp, F.ry * .7, k.hr);
     F.bracos.forEach((b, j) => { const s = j ? 1 : -1; b.rotation.set(-k[j ? 'fD' : 'fE'], 0, s * k[j ? 'aD' : 'aE']); }); F.pernas.forEach((b, j) => b.rotation.x = -k[j ? 'pD' : 'pE'] - (an ? Math.max(0, S(u * 12 + j * PI)) * .5 : 0)); F.antena.rotation.z = -k.hr * .6 + S(u * 3) * .03; if (F.antVivo?.mola) F.antVivo.mola.scale.y = 1 + S(u * 5) * .06 + k.y * .5;
@@ -7322,7 +7505,7 @@ const Lar = (() => {
     pino: [['Bip!', 'feliz'], ['Gugu... bip bip.', 'ri'], ['Bu!', 'curioso'], ['Pfffft.', 'ri'], ['Bi... bi... BIP!', 'feliz'], ['Hihihi!', 'ri']]
   }, DELEP = { tati: ['Mãe, não conta essa história!', 'Essa é a melhor mãe do catálogo.'], iris: ['Ela é pequena, mas ocupa a casa inteira.', 'Eu ensinei tudo o que ela sabe. Menos a parte barulhenta.'], pino: ['Ele aprendeu isso comigo.', 'Ele disse que gosta de você. Eu falo bebê fluente.', 'Olha o tamanho da mãozinha!'] };
   const comQuem = () => mem.nome ? mem.nome : 'visita', arruma = x => x.replace(/^\{quem\}/, mem.nome || 'A visita').replaceAll('{quem}', comQuem());
-  function falaP([q, t, e, h]) { t = arruma(t); if (q === 'a') { falante = R; reage(h in HUMOR ? h : 'feliz', 1.4 + t.length * .06); diz(t); return; } const F = estP(q, e || 'fala', 1.4 + t.length * .055); falante = F; diz(QUEM[q] + ': ' + t); nota({ tati: 520, iris: 880, pino: 1180 }[q], 0, .09, 'sine', .04); if (e === 'ri') nota(1040, .12, .1, 'sine', .03); }
+  function falaP([q, t, e, h]) { t = arruma(t); if (q === 'n') { falante = null; if (P[0]) { P[0].est = e || 'calmo'; P[0].eT = 0; P[0].dur = 1.6 + t.length * .05; } diz(t); return; } if (q === 'a') { falante = R; reage(h in HUMOR ? h : 'feliz', 1.4 + t.length * .06); diz(t); return; } const F = estP(q, e || 'fala', 1.4 + t.length * .055); falante = F; diz(QUEM[q] + ': ' + t); nota({ tati: 520, iris: 880, pino: 1180 }[q], 0, .09, 'sine', .04); if (e === 'ri') nota(1040, .12, .1, 'sine', .03); }
   const conversa = l => { filaF = [...l]; fala = null; };
   const F0 = id => !fst?.C.visita ? TOCA[id] : TOCA[id].filter(x => !/porta|bolo\?|Volta sempre/.test(x[0]));
   function tocaFam(n) {
@@ -7857,8 +8040,268 @@ a curioso: Lata pode ir na água? Vou de boia. Três boias.
 i orgulho: Vamos ver a MINHA série!
 a orgulho: Ou a minha.
 t ri: Ou a que tem as duas mães mais bonitas: eu, em dois episódios.
+@tati1
+# oi
+t acena: Pronto, só nós dois. Senta aqui, {quem}. Eu passei um café.
+~
+t feliz: Ah, que gostoso ter um tempinho só com você. Aqui dá para falar baixinho.
+~
+t abraca: O {r} ficou lá brincando. Agora me conta: como é que você está?
+# como | Quero te contar como eu estou
+t curioso: Conta. Eu larguei até a chave de fenda para te ouvir. Como está esse coração?
+> Está leve
+t feliz: Que alegria! Então respira fundo e guarda esse jeito de estar. O corpo aprende o caminho de volta.
+t orgulho: E divide com alguém hoje. Alegria dividida rende mais.
+> Está cansado
+t abraca: Então aqui você não precisa ser forte. Pode só sentar.
+t fala: Sabe o que eu digo para os relógios cansados? Primeiro a gente para. Depois a gente limpa. Só então dá corda.
+> Está apertado
+t abraca: Vem cá. Aperto no peito é coisa demais guardada em lugar pequeno.
+t fala: Você não precisa me explicar. Mas promete uma coisa? Conta para alguém de carne e osso que te queira bem. Conversa abre espaço.
+> Não sei dizer
+t fala: Tudo bem. Tem dia que a gente é relógio sem ponteiro: funciona por dentro, só não sabe mostrar.
+t abraca: Fica aqui até a hora aparecer.
+# dele | Uma coisa dele que ninguém sabe
+t curioso: Ele não pode saber que eu contei. Quando era pequeno, ele agradecia para as portas automáticas.
+t ri: “Obrigado, moça!” Todas elas. Até hoje ele dá uma olhadinha.
+~
+t fala: Toda vez que vocês jogam e você ganha, ele me liga para contar. Todo feliz. Como se tivesse sido ele.
+t orgulho: Eu acho que isso é o jeito dele de gostar de alguém.
+~
+t ri: Ele treina no espelho o jeito de te dar oi. Tem três versões. A preferida dele é a que ele acha que parece casual.
+# nova | Como você era quando era nova?
+t orgulho: Eu? Um perigo! Desmontei o sino da praça para ver de onde vinha o barulho.
+> E de onde vinha?
+t feliz: De um lugar vazio lá dentro. Aí eu entendi: às vezes é o espaço que faz a música.
+> Você levou bronca?
+t ri: Levei! E uma chave de fenda de presente. Do mesmo senhor. No mesmo dia.
+t orgulho: Foi assim que eu virei relojoeira.
+# sonho | Você ainda tem um sonho?
+t curioso: Tenho. Eu queria montar uma caixinha de música que tocasse a risada de cada um da família.
+> Coloca a minha também?
+t abraca: A sua já está na lista desde a primeira visita, meu bem.
+> E por que ainda não fez?
+t ri: Porque a Íris não para quieta para gravar. Já são catorze tentativas e uma gargalhada com soluço.
+# medo | Você tem medo de alguma coisa?
+t fala: Tenho, claro. Mãe tem medo de tudo e faz cara de quem não tem.
+t orgulho: Mas eu aprendi um truque: em vez de perguntar “e se der errado?”, eu pergunto “quem vai estar comigo?”.
+> E isso ajuda?
+t feliz: Ajuda, porque quase sempre tem alguém. Às vezes é só um robozinho com uma torrada, mas tem.
+> Vou tentar
+t abraca: Tenta. E se um dia a resposta demorar a aparecer, vem tomar um café aqui enquanto isso.
+# conselho | Um conselho só para mim
+t fala: Só para você? Então chega perto. Você cuida muito bem dos outros. Quem está cuidando de você?
+> Eu mesmo
+t orgulho: Bom! Então faz direito, com carinho, e não só quando sobra tempo.
+> Tem gente cuidando
+t feliz: Ai, que bom. Fala para essa pessoa que eu mandei um bolo.
+> Acho que ninguém
+t abraca: Hoje sou eu, então. E amanhã, deixa alguém saber que você precisa. As pessoas adoram ser chamadas, sabia?
+~
+t fala: Não responde nada importante com fome, com sono ou depois das onze da noite.
+t ri: Esse é bom, pode escrever na porta da geladeira.
+~
+t orgulho: Se você está em dúvida se é pouco, começa mesmo assim. Relógio grande também anda de segundo em segundo.
+# relogio | Me ensina a consertar um relógio
+t orgulho: Oba, aprendiz! Regra número um: encosta o ouvido. O que você escuta?
+> Tic... tac...
+t feliz: Então ele está vivo! Só precisa de carinho. Limpa a poeira, dá meia volta na corda e pronto.
+t orgulho: Escutou? Você acabou de consertar o seu primeiro relógio.
+> Nada
+t curioso: Silêncio total? Aí é o caso mais comum: a pilha acabou.
+t ri: Nove em cada dez. Eu cobro barato, porque tenho vergonha.
+> Uma musiquinha
+t ri: Esse aí é o meu celular, meu bem.
+# bilhete | Deixar um bilhete para ele
+t feliz: Que ideia linda! Eu ponho no bolso dele sem ele ver. O que eu escrevo?
+> “Você é meu amigo” | bilhete=Você é meu amigo.
+t abraca: Ai, ele vai chorar óleo. Pronto, dobradinho.
+> “Hoje a louça é sua” | bilhete=Hoje a louça é sua.
+t ri: Perfeito! Vou escrever com letra de carta de amor.
+> “Obrigado por tudo” | bilhete=Obrigado por tudo.
+t orgulho: Simples e certeiro. Ele vai guardar isso para sempre, você vai ver.
+# visita | Você gosta quando eu venho?
+t abraca: Gosto tanto que eu escuto o avião e já ponho mais uma xícara.
+t feliz: Sabe o que eu reparei? Você entra e a casa fica mais barulhenta. É assim que eu sei que está tudo bem.
+# quieto | Só ficar aqui um pouquinho | q=1
+t feliz: Claro. Não precisa falar nada. Escuta só os relógios.
+# segredo | Um segredo de mãe | nv=2
+t curioso: Eu guardo um parafuso do {r}. O primeiro que caiu. Ele acha que perdeu.
+t abraca: Está dentro do relógio que nunca atrasa. Agora você sabe por que ele nunca atrasa.
+# segredo2 | O segredo do relógio parado | nv=4
+t fala: Está vendo aquele ali, parado? Ele marca a hora em que o {r} acendeu pela primeira vez.
+t orgulho: Todo mundo me pergunta por que eu não conserto. Você é a primeira pessoa para quem eu conto.
+@iris1
+# oi
+i curioso: Psiu! Entra e fecha o lençol! Esta é a sede secreta. Fala baixo!
+~
+i feliz: SÓ NÓS DOIS! Quer dizer... só nós dois. Desculpa, eu esqueci que era para sussurrar.
+~
+i orgulho: Bem-vindo ao Clube da Lanterna. Já são dois membros: eu e você.
+# senha | Qual é a senha do clube?
+i curioso: É segredo. Mas como você já entrou, eu conto. A senha é...
+> Pão de queijo?
+i feliz: COMO VOCÊ SABIA?! Tá, agora eu vou ter que mudar para “pão de queijo dois”.
+> Abre-te, lençol?
+i ri: Isso é MUITO melhor! Aprovado! Está mudada.
+> Não faço ideia
+i orgulho: Ótimo, então a senha é boa.
+# trote | Pregar uma peça no {r}
+i ri: SIM! Eu esperei a vida inteira por isso. Qual vai ser?
+> Trocar o óleo dele por suco | trote=suco
+i feliz: Ele vai ficar com gosto de laranja até quinta! Genial!
+> Colar um bigode nele | trote=bigode
+i ri: Um bigode de papel! E a gente não avisa! Ninguém avisa!
+> Esconder a almofada dele | trote=almofada
+i orgulho: Eu sei um lugar onde ele nunca olha: em cima da cabeça do Pino.
+# gosto | O que você mais gosta no {r}?
+i curioso: Você promete que não conta? Ele me espera. Quando a gente corre, ele finge que cansou.
+i feliz: Ele não cansa, ele é um ROBÔ. Eu também sou, eu sei como funciona.
+~
+i fala: Quando eu tenho pesadelo, ele acende a barriga. Só isso. Fica lá aceso, sem falar nada.
+i orgulho: Mas para ele eu falo que é a luz do corredor.
+# medo | Tem alguma coisa te preocupando?
+i curioso: Hum... tem uma. Eu vou apresentar um trabalho na frente da turma toda.
+> Eu também fico nervoso
+i feliz: Você também?! Mas você é grande! Então é normal. Ufa.
+> Treina comigo!
+i orgulho: Aham. “Bom dia. Hoje eu vou falar sobre lesmas.” E aí?
+i feliz: Você sorriu! Então vai dar certo.
+> Olha para um amigo na plateia
+i feliz: Vou olhar para a Bia. Não, a Bia me faz rir. Vou olhar para a planta!
+~
+i fala: E se um dia eu ficar grande e esquecer de brincar?
+> Eu te lembro
+i feliz: Combinado! Se eu usar muito a palavra “reunião”, você me joga uma almofada.
+> Gente grande também brinca
+i curioso: Verdade... o {r} é grande e brinca. E você está numa cabana de lençol agora mesmo.
+# grande | O que você vai ser quando crescer?
+i orgulho: Hoje? Hoje eu quero ser astronauta de fundo de mar.
+> Isso existe?
+i ri: Ainda não. É por isso que eu vou ser a melhor.
+> Posso ser do time?
+i feliz: Pode! Você segura a lanterna. É o cargo mais importante, porque lá é escuro dos dois jeitos.
+# desenho | Vamos desenhar juntos?
+i feliz: Eu começo um risco e você termina. Pronto, fiz uma bola. O que é?
+> Uma lua
+i orgulho: Uma lua com pernas! Agora ela pode ir embora de manhã andando.
+> Um pastel
+i ri: Um pastel redondo! Você inventou a pizza dobrada!
+> O Pino
+i feliz: É ELE! Está igualzinho! Vou escrever embaixo para ele não esquecer.
+# pergunta | Pode me perguntar o que quiser
+i curioso: QUALQUER coisa? Tá. Você prefere voar bem baixinho ou ficar invisível só quando espirra?
+> Voar baixinho
+i feliz: Eu também! Dá para voar e ainda pegar moeda do chão!
+> Invisível no espirro
+i ri: Aí no mercado, com pimenta, você some! Que vida emocionante!
+~
+i curioso: Qual foi a última vez que você riu até doer a barriga?
+> Faz pouco tempo
+i feliz: Que bom! Eu conto as minhas. Já são trezentas e doze neste ano.
+> Faz tempo...
+i orgulho: Então vamos resolver AGORA. Uma lesma entrou no ônibus e disse: “corre, motorista!”
+i ri: Você riu! Eu vi! Trezentas e treze!
+# estrelas | Contar as luzinhas
+i curioso: Tem que contar baixinho. Uma... duas... aquela pisca, então vale meia.
+> São doze!
+i orgulho: Doze e meia. Você é bom nisso.
+> Perdi a conta
+i ri: Eu também! Sempre! Eu acho que elas trocam de lugar.
+# brava | O que você faz quando fica brava?
+i fala: Eu venho para cá, dou um grito no travesseiro e desenho a pessoa com orelha de burro.
+> E passa?
+i feliz: Passa! Aí eu desenho um chapéu nela, para tampar a orelha. É o meu jeito de fazer as pazes.
+> Vou copiar essa ideia
+i orgulho: Pode. Mas o clube cobra uma balinha por ideia.
+# quieto | Ficar olhando as luzes | q=1
+i fala: Tá. Eu consigo ficar quieta. Eu treinei. Vou ficar quieta agora. Já estou quieta.
+# segredo | Um segredo do clube | nv=2
+i curioso: Embaixo daquela almofada tem uma caixa. Dentro tem uma coisa de cada pessoa que eu gosto.
+i feliz: A sua é um fio do pompom do seu gorro. Tá, você não usa gorro. É um desenho do gorro que eu acho que combina com você.
+# segredo2 | O maior segredo de todos | nv=4
+i fala: Eu falo que o {r} é chato. Mas eu escrevi na redação que, quando crescer, quero cuidar das pessoas igual a ele.
+i curioso: Tirei nota dez. NÃO CONTA.
+@pino1
+# oi
+n feliz: O Pino te viu e levantou os dois bracinhos.
+p feliz: Bip!
+~
+p curioso: Bu?
+n curioso: Ele olha para os lados, vê que é só você, e sorri.
+~
+n calmo: O quartinho está em silêncio. O Pino engatinha até você e encosta a testa no seu dedo.
+p feliz: Bip.
+# dedo | Dar o dedo para ele segurar
+n feliz: Ele segura o seu dedo com a mão inteira. É uma mão bem pequenininha.
+> Apertar de leve
+p ri: Hihihi!
+n feliz: Ele aperta de volta. Acho que isso é uma conversa.
+> Ficar assim um pouco
+n calmo: Ele não solta. Nem você.
+p feliz: Bip...
+# cocega | Fazer cosquinha
+n curioso: Você aproxima o dedo devagarinho...
+> Na barriga!
+p ri: HIHIHIHI! Bip bip bip!
+n ri: Ele caiu sentado de tanto rir e pediu mais.
+> No pezinho!
+p ri: Pffft! Hihihi!
+n feliz: O pé escapou. O pé voltou. Era convite.
+# movel | Olhar o móbile
+n curioso: As estrelinhas rodam. Ele tenta pegar uma, e ela foge.
+> Baixar uma para ele
+p feliz: BIIIP!
+n feliz: Ele abraçou a estrela e, depois, ofereceu para você.
+> Assoprar o móbile
+n ri: Tudo girou mais rápido! Ele ficou tontinho só de olhar.
+p ri: Bu-bip!
+# passo | Ajudar a dar um passinho
+n curioso: Você segura as duas mãozinhas. Um pé... o outro pé...
+> Vem, Pino!
+p feliz: Bip... bip... BIP!
+n feliz: Dois passos e meio! O meio foi um tombo de almofada, e ele bateu palma para si mesmo.
+> Soltar uma mão
+n curioso: Ele ficou em pé sozinho por um segundo inteiro. Olhou para você, orgulhoso, e sentou.
+p ri: Hihi!
+# conto | Contar uma história para ele
+n calmo: Ele deitou a cabeça na almofada e está te esperando começar.
+> A da lua que ronca
+n ri: Quando você fez o ronco da lua, ele roncou junto.
+p ri: Rrrr-bip!
+> A do parafuso viajante
+n curioso: Na parte do avião, ele levantou o braço e fez o barulho.
+p feliz: Vuuuu!
+> Uma inventada agora
+n feliz: Ele não entendeu nada e adorou tudo. Bateu a mãozinha no chão, pedindo o fim de novo.
+p feliz: Bip! Bip!
+# contar | Contar um segredo para ele
+n calmo: Ele chega o ouvido bem pertinho. É o melhor guardador de segredos da casa: só sabe falar “bip”.
+> Contar baixinho
+p curioso: Bip...?
+n feliz: Ele pensou, pensou, e fez carinho no seu braço. Está guardado.
+> Contar um bobo
+p ri: Hihihi!
+n ri: Ele achou o seu segredo engraçadíssimo. Vai repetir para todo mundo, em bip.
+# comida | Dividir um biscoito
+n curioso: Você parte no meio. Um pedaço ficou maior.
+> Dar o maior para ele
+p feliz: Bip!
+n feliz: Ele olhou os dois pedaços e trocou: o maior é seu.
+> Dar o menor
+p curioso: Bu.
+n ri: Ele aceitou, comeu e abriu a boca de novo, olhando para o seu.
+# sussu | Falar que gosta dele
+n calmo: Você disse baixinho. Ele parou tudo e ficou te olhando.
+p feliz: Bip.
+n feliz: Pelo tom, foi a mesma coisa que você disse.
+# quieto | Fazer ele dormir | q=1
+n calmo: Você apaga a luz grande. Ele boceja e procura a sua mão.
+# segredo | Um segredo do quartinho | nv=2
+n curioso: Debaixo do travesseiro dele tem um parafuso azul. É do {r}.
+n feliz: Ele dorme segurando. A Tati sabe e finge que não.
 `;
-  const LETRA = { t: 'tati', i: 'iris', p: 'pino', a: 'a' }, PAPOS = (() => {
+  const LETRA = { n: 'n', t: 'tati', i: 'iris', p: 'pino', a: 'a' }, PAPOS = (() => {
     const tudo = {}; let gente, tema, ver, onde2;
     for (const l of ROTEIRO.split('\n')) {
       if (l[0] === '@') { gente = tudo[l.slice(1)] = {}; continue; } if (!l.trim()) continue;
@@ -7866,7 +8309,7 @@ t ri: Ou a que tem as duas mães mais bonitas: eu, em dois episódios.
       if (l[0] === '#' || l[0] === '~') { ver = { f: [], r: [] }; tema.v.push(ver); onde2 = ver.f; continue; }
       if (l[0] === '>') { const [n, g] = l.slice(2).split(' | '); const r = { n, g: g && g.split('='), f: [] }; ver.r.push(r); onde2 = r.f; continue; }
       if (l[0] === '*') { onde2.push(['*', l.slice(2)]); continue; }
-      const m = /^([tipa]) (\S+): (.*)$/.exec(l); onde2.push(m[1] === 'a' ? ['a', m[3], '', m[2]] : [LETRA[m[1]], m[3], m[2]]);
+      const m = /^([tipan]) (\S+): (.*)$/.exec(l); onde2.push(m[1] === 'a' ? ['a', m[3], '', m[2]] : [LETRA[m[1]], m[3], m[2]]);
     } return tudo;
   })();
   const GENTE = { tati: ['Tati', 'A mãe dele. Ri alto e dá conselho', '#ffd8c4', '#e0584f'], iris: ['Íris', 'A irmãzinha. Tem mil ideias', '#ffd98a', '#1f9a8f'], pino: ['Pino', 'O bebê. O ADISON traduz', '#d6f5e1', '#35b877'], todos: ['Todo mundo', 'Roda de conversa na sala', '#fff3c4', '#1b2440'] };
@@ -7880,33 +8323,82 @@ t ri: Ou a que tem as duas mães mais bonitas: eu, em dois episódios.
     return n === 1 ? [['pino', 'Bip?', 'curioso'], ['a', 'De novo, Pino. Devagarinho: ' + w + '.', '', 'curioso'], ['pino', ini[0].toUpperCase() + ini[1] + '... bip!', 'feliz'], ['a', 'Já saiu o começo! Se a gente repetir mais vezes, ele aprende.', '', 'orgulho']] : n === 2 ? [['pino', ini[0].toUpperCase() + ini[1] + '... ' + ini + '... ' + w.slice(0, -1).toLowerCase() + 'ip!', 'feliz'], ['a', 'QUASE! Faltou só o finalzinho!', '', 'amou'], ['tati', 'Eu ouvi da cozinha! Continua, continua!', 'feliz']] : n === 3 ? [['pino', ini[0].toUpperCase() + ini[1] + '... ' + W + '!', 'feliz'], ['a', 'ELE FALOU! ELE FALOU ' + W + '! MÃE!', '', 'amou'], ['tati', 'Ai, meu coração de lata! Foi você que ensinou!', 'abraca'], ['iris', 'Eu demorei muito mais. Mas eu estava ocupada.', 'orgulho']] : [['pino', W + '! ' + W + '! ' + W + '!', 'feliz'], ['a', 'Agora ele não para mais. Parabéns para nós.', '', 'rindo']];
   }
   function abrePapo(id) {
-    if (lar !== 'familia') return; cenas = []; danca3 = 0; limpaConvite(); menuL.hidden = true; papo = { id, op: null, fim: null, vi: [] }; P.forEach(F => { const l = LUGAR[id]?.[F.id]; F.est = 'calmo'; F.eT = 0; if (l) [F.x2, F.z2] = l; else { delete F.x2; delete F.z2; } }); reage('feliz', 1.5); mostraDock(false); mede(); SOM.bip();
-    narra(sorte(PAPOS[id].oi.v).f, temas);
+    if (lar !== 'familia') return; cenas = []; danca3 = 0; limpaConvite(); menuL.hidden = true; papo = { id, ch: so ? id + '1' : id, op: null, fim: null, vi: [] }; P.forEach(F => { const l = !so && LUGAR[id]?.[F.id]; F.est = 'calmo'; F.eT = 0; if (l) [F.x2, F.z2] = l; else { delete F.x2; delete F.z2; } }); reage('feliz', 1.5); mostraDock(false); mede(); SOM.bip();
+    narra(sorte(PAPOS[papo.ch].oi.v).f, temas);
   }
   function narra(l, fim) { papo.op = null; papo.fim = fim; conversa(falas(l)); filaF.ini = 1; calado = 0; desenhaPapo(); }
   function temas() { // três assuntos por vez, primeiro os que ainda não foram
-    const q = guardaP(), id = papo.id, ja = q.ja[id] ||= [], nv = nivelP(id), pode = Object.values(PAPOS[id]).filter(t => t.k !== 'oi' && (!t.nv || nv >= t.nv) && (!t.se || q.diz[t.se])); let l = pode.filter(t => !ja.includes(t.k) && !papo.vi.includes(t.k)); if (l.length < 3) { const r = pode.filter(t => !l.includes(t) && !papo.vi.includes(t.k)).sort((a, b) => ja.indexOf(a.k) - ja.indexOf(b.k)); l = [...l, ...r]; } if (l.length < 3) { papo.vi = []; l = [...l, ...pode.filter(t => !l.includes(t))]; }
+    const q = guardaP(), id = papo.id, ch = papo.ch, ja = q.ja[ch] ||= [], nv = nivelP(id), pode = Object.values(PAPOS[ch]).filter(t => t.k !== 'oi' && (!t.nv || nv >= t.nv) && (!t.se || q.diz[t.se])); let l = pode.filter(t => !ja.includes(t.k) && !papo.vi.includes(t.k)); if (l.length < 3) { const r = pode.filter(t => !l.includes(t) && !papo.vi.includes(t.k)).sort((a, b) => ja.indexOf(a.k) - ja.indexOf(b.k)); l = [...l, ...r]; } if (l.length < 3) { papo.vi = []; l = [...l, ...pode.filter(t => !l.includes(t))]; }
     const novo = l.filter(t => t.nv || t.se), res = [...novo.slice(0, 1), ...l.filter(t => t !== novo[0]).slice(0, 8).sort(() => Math.random() - .5)].slice(0, 3); papo.vi.push(...res.map(t => t.k));
     papo.op = [...res.map(t => [troca(t.n), () => comecaTema(t), t.nv]), ['Outros assuntos', () => { temas(); desenhaPapo(); }]]; papo.fim = null;
   }
   function comecaTema(t) {
-    const q = guardaP(), id = papo.id, ja = q.ja[id] ||= [], n = (papo.nv ||= {})[t.k] ?? Math.random() * t.v.length | 0, v = t.v[n % t.v.length]; papo.nv[t.k] = n + 1; const fecha = () => { const a = nivelP(id); q.am[id] = (q.am[id] || 0) + 1; q.ja[id] = [...ja.filter(k => k !== t.k), t.k]; guarda(); if (nivelP(id) > a) { SOM.amei(); chuva('cora', 6); P.forEach(F => (id === 'todos' || F.id === id) && estP(F.id, 'abraca', 2)); } temas(); };
-    narra(v.f, v.r.length ? () => { papo.op = v.r.map(r => [r.n, () => { if (r.g) { q.diz[r.g[0]] = r.g[1]; guarda(); } narra(r.f, fecha); }]); papo.fim = null; } : fecha);
+    const q = guardaP(), id = papo.id, ch = papo.ch, ja = q.ja[ch] ||= [], n = (papo.nv ||= {})[t.k] ?? Math.random() * t.v.length | 0, v = t.v[n % t.v.length]; papo.nv[t.k] = n + 1; const fecha = () => { const a = nivelP(id); q.am[id] = (q.am[id] || 0) + 1; q.ja[ch] = [...ja.filter(k => k !== t.k), t.k]; guarda(); if (nivelP(id) > a) { SOM.amei(); chuva('cora', 6); P.forEach(F => (id === 'todos' || F.id === id) && estP(F.id, 'abraca', 2)); } temas(); };
+    narra(v.f, v.r.length ? () => { papo.op = v.r.map(r => [r.n, () => { if (r.g) { q.diz[r.g[0]] = r.g[1]; guarda(); } narra(r.f, fecha); }]); papo.fim = null; } : t.q ? () => silencio(fecha) : fecha);
   }
-  function fechaPapo(mudo) { if (!papo) return; const id = papo.id; papo = null; filaF = []; falante = null; P.forEach(F => { delete F.x2; delete F.z2; }); caixaP.hidden = true; mede(); if (mudo) return; mostraDock(false); if (id !== 'todos') falaP({ tati: ['tati', sorte(['Adorei a conversa! Volta aqui quando quiser.', 'Vou te chamar de novo quando o café passar!']), 'acena'], iris: ['iris', sorte(['Tchau! Depois eu te conto o resto! Tem MUITO resto!', 'Foi uma ótima reunião. Pode ir, eu te libero.']), 'acena'], pino: ['pino', 'Bip-bip!', 'acena'] }[id]); }
+  function fechaPapo(mudo) { if (!papo) return; const id = papo.id; if (so && !mudo) { if (papo.adeus) return; papo.adeus = 1; papo.calm = null; papo.op = null; papo.fim = null; filaF = []; fala = null; falante = null; caixaP.hidden = true; mede(); if (id === 'pino') falaP(['n', 'O Pino dá tchau abrindo e fechando a mãozinha.', 'acena']); else falaP([id, sorte({ tati: ['Foi bom ter esse tempinho. A porta da oficina fica sempre encostada.', 'Vem cá, me dá um abraço antes. Pronto. Agora sim.'], iris: ['Reunião encerrada! Sai primeiro você, para ninguém desconfiar.', 'Tchau! E lembra: o que acontece na cabana fica na cabana!'] }[id]), 'abraca']); setTimeout(() => so === id && voltaSala(), 2600); return; } papo = null; filaF = []; falante = null; P.forEach(F => { delete F.x2; delete F.z2; }); caixaP.hidden = true; mede(); if (mudo) return; mostraDock(false); if (id !== 'todos') falaP({ tati: ['tati', sorte(['Adorei a conversa! Volta aqui quando quiser.', 'Vou te chamar de novo quando o café passar!']), 'acena'], iris: ['iris', sorte(['Tchau! Depois eu te conto o resto! Tem MUITO resto!', 'Foi uma ótima reunião. Pode ir, eu te libero.']), 'acena'], pino: ['pino', 'Bip-bip!', 'acena'] }[id]); }
   let papoH = ''; function desenhaPapo() {
-    if (!papo) return; const id = papo.id, nv = nivelP(id), t = caixaP.children[0], o = caixaP.children[1], c = cria2('span', 'amiz'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Amizade: ' + nv + ' de 5 corações'); for (let i = 0; i < 5; i++) c.append(cria2('i', i < nv ? 'tem' : '', '♥')); const x = cria2('button', 'sai', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Terminar a conversa'); x.onclick = () => fechaPapo(); const tr = cria2('button', 'tr', 'Trocar'); tr.type = 'button'; tr.onclick = () => { fechaPapo(true); mostraDock(false); fala = null; menuGente(true); };
-    t.innerHTML = carinha(id); t.append(cria2('b', '', nomeP(id)), c, tr, x); o.classList.toggle('uma', !papo.op); if (papo.op) o.replaceChildren(...papo.op.map(([n, f, s]) => { const b = cria2('button', s ? 'seg4' : '', n); b.type = 'button'; b.onclick = () => { ligaSom(); SOM.bip(); parado = 0; f(); }; return b; })); else { const b = cria2('button', 'pula', 'Continuar'); b.type = 'button'; b.onclick = pulaFala; o.replaceChildren(b); }
+    if (!papo) return; const id = papo.id, nv = nivelP(id), t = caixaP.children[0], o = caixaP.children[1], c = cria2('span', 'amiz'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Amizade: ' + nv + ' de 5 corações'); for (let i = 0; i < 5; i++) c.append(cria2('i', i < nv ? 'tem' : '', '♥')); const x = cria2('button', 'sai', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Terminar a conversa'); x.onclick = () => fechaPapo(); const tr = cria2('button', 'tr', 'Trocar'); tr.type = 'button'; tr.onclick = () => { if (so) { voltaSala(() => menuGente(true)); return; } fechaPapo(true); mostraDock(false); fala = null; menuGente(true); };
+    t.innerHTML = carinha(id); const nm = cria2('b', '', nomeP(id)); if (so) nm.append(cria2('small', '', ' a sós')); t.append(nm, c, tr, x); o.classList.toggle('uma', !papo.op || papo.op.length < 2); if (papo.op) o.replaceChildren(...papo.op.map(([n, f, s]) => { const b = cria2('button', s ? 'seg4' : papo.op.length < 2 ? 'pula' : '', n); b.type = 'button'; b.onclick = () => { ligaSom(); SOM.bip(); parado = 0; f(); }; return b; })); else { const b = cria2('button', 'pula', 'Continuar'); b.type = 'button'; b.onclick = pulaFala; o.replaceChildren(b); }
   }
   function pulaFala() { if (!papo || papo.op) return; parado = 0; if (fala && fala.i < fala.txt.length) { fala.i = fala.txt.length; $('balao').textContent = fala.txt; return; } if (filaF.length) { fala = null; falante = null; calado = 0; } }
-  function tickPapo() { parado = Math.min(parado, 3); if (papo.op) return; if (fala && fala.i >= fala.txt.length && filaF.length && fala.fim > 1.1 + fala.txt.length * .03) fala = null; if (papo.fim && !filaF.length && !filaF.ini && (!fala || fala.i >= fala.txt.length && fala.fim > .35)) { papo.fim(); desenhaPapo(); } }
-  function menuGente(ab, b) { ab ??= menuL.hidden || menuL.dataset.q !== 'gente'; menuL.hidden = !ab; menuL.dataset.q = 'gente'; b?.setAttribute('aria-expanded', ab); if (!ab) return; menuL.replaceChildren(cria2('p', '', 'Com quem você quer falar?'), ...Object.entries(GENTE).map(([k, [n, s]]) => { const q = cria2('button'); q.type = 'button'; q.innerHTML = carinha(k); const z = cria2('span', '', n); z.append(cria2('small', '', s.replace('ADISON', nomeDele()))); q.append(z); q.onclick = () => { ligaSom(); abrePapo(k); }; return q; })); }
+  function tickPapo() { if (papo.adeus) return; parado = Math.min(parado, 3); if (papo.op) return; if (fala && fala.i >= fala.txt.length && filaF.length && fala.fim > 1.1 + fala.txt.length * .03) fala = null; if (papo.fim && !filaF.length && !filaF.ini && (!fala || fala.i >= fala.txt.length && fala.fim > .35)) { papo.fim(); desenhaPapo(); } }
+  function menuGente(ab, b) { ab ??= menuL.hidden || menuL.dataset.q !== 'gente'; menuL.hidden = !ab; menuL.dataset.q = 'gente'; b?.setAttribute('aria-expanded', ab); if (!ab) return; menuL.replaceChildren(cria2('p', '', 'Com quem você quer falar?'), ...Object.entries(GENTE).map(([k, [n, s]]) => { const q = cria2('button'); q.type = 'button'; q.innerHTML = carinha(k); const z = cria2('span', '', n); z.append(cria2('small', '', s.replace('ADISON', nomeDele()))); q.append(z); q.onclick = () => { ligaSom(); k === 'todos' ? abrePapo(k) : menuSos(k); }; return q; })); }
+  /* ---- a sós: cada um tem um cantinho, e o ADISON fica na sala com os outros ---- */
+  let so = '', anS = null; const SOQ = { tati: { larg: 4.3, alto: 4.25, p: .12 }, iris: { larg: 3.7, alto: 3.5, p: .12 }, pino: { larg: 3.1, alto: 2.9, p: .12 } }, SOL = { tati: ['Só você e a Tati, na oficina dela'], iris: ['Só você e a Íris, na cabana de lençol'], pino: ['Só você e o Pino, no quartinho dele'] };
+  const pinta6 = (w, h, f) => new T.Mesh(new T.PlaneGeometry(w / 200, h / 200), new T.MeshBasicMaterial({ map: tela(w, h, f), toneMapped: false, transparent: true }));
+  const CANTO = {
+    tati() {
+      const [w, f, r] = sala((c, w) => { c.fillStyle = '#2f7f7c'; c.fillRect(0, 0, w, w); c.fillStyle = '#28716f'; rede(c, w, 12, (x, y) => { c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); }); }, PISO.clara[1]); corTopo = media(w.material.map.image); G.add(w, f, r); const ps = [];
+      const relogio = (x, y, s, aro, v, h0) => { const p = (l, e, z) => { const g = gr(B(e, l, .03, '#1b2438', 0, l / 2, z, 4)); return g; }, m = p(.36, .05, .1), h = p(.24, .07, .12), g = gr(peca(new T.CylinderGeometry(.56, .56, .14, 36), Mt(aro, .5), 0, 0, 0), peca(new T.CylinderGeometry(.47, .47, .16, 36), Mt('#fffaf0', .8), 0, 0, 0)); g.children.forEach(q => q.rotation.x = PI / 2); for (let i = 0; i < 12; i++) g.add(B(.035, i % 3 ? .06 : .11, .03, '#1b2438', S(i * PI / 6) * .39, Math.cos(i * PI / 6) * .39, .09, 4)); g.add(m, h, esf(.045, '#e0584f', 0, 0, .13)); poe2(g, x, y, -2.32); g.scale.setScalar(s); G.add(g); ps.push([m, h, v, h0]); };
+      relogio(-1.62, 4.35, 1.05, '#e0584f', 1, 2); relogio(1.7, 4.5, .85, '#ffcf6a', 1.4, 5); relogio(-2, 2.95, .72, '#fff3df', -.8, 8); relogio(2.05, 3.3, .7, '#8fd0c8', 0, 10); relogio(.2, 5.1, .7, '#a9703f', 2, 1);
+      const me = gr(B(2.3, .16, 1, '#b97a45', 0, 1.02, 0, 5), B(.16, 1, .16, '#8a5434', -1, .5, .35), B(.16, 1, .16, '#8a5434', 1, .5, .35), B(.16, 1, .16, '#8a5434', -1, .5, -.35), B(.16, 1, .16, '#8a5434', 1, .5, -.35)); poe2(me, -2.05, 0, -1.05); G.add(me); const eng = []; for (const [x, z, s, c] of [[-1.55, -.75, .2, '#ffcf6a'], [-1.95, -.85, .27, '#c9d1de'], [-2.4, -.75, .16, '#e0a24a']]) { const g = gr(peca(new T.TorusGeometry(s, s * .3, 10, 24), Mt(c, .35))); for (let i = 0; i < 8; i++) { const d = B(s * .3, s * .3, s * .5, c, S(i * PI / 4) * s * 1.3, Math.cos(i * PI / 4) * s * 1.3, 0, 5); d.rotation.z = -i * PI / 4; g.add(d); } poe2(g, x, 1.1 + s * 1.5, z); G.add(g); eng.push([g, .4 / s * (eng.length % 2 ? -1 : 1) * .5]); }
+      const la = LUZ.abajur[1](); poe2(la[0], 1.72, 0, -1.35); la[3].color.set('#ffdba6'); la[3].emissiveIntensity = .4; G.add(la[0]); luzMat = la[3]; luzMat.k = luzMat.emissiveIntensity; luzCor = la[2]; poeLuz(la[2], 10, 1.9, 2.8, .4);
+      const ba = gr(cil(.5, .5, .1, '#a9703f', 0, .78, 0, 30), cil(.08, .12, .78, '#8a5434', 0, .39, 0)), xi = (x, z, c) => gr(cil(.15, .12, .24, c, x, .95, z, 24), cil(.13, .13, .02, '#5a3322', x, 1.065, z, 22), poe2(peca(new T.TorusGeometry(.075, .022, 8, 18), Mt(c)), x + .16, .96, z)); ba.add(xi(-.2, .05, '#e0584f'), xi(.18, .12, '#fff3df')); poe2(ba, 1.42, 0, .95); G.add(ba); const va = [0, 1, 2].map(i => { const o = new T.Mesh(new T.SphereGeometry(.07, 12, 8), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .4 })); o.position.set(1.24, 1.2, 1); G.add(o); return o; });
+      const tp = plano(3.6, 3.6, Mt('#fff', 1, { map: tela(256, 256, c => ['#ffcf6a', '#e0584f', '#fff3df'].forEach((h, i) => { c.fillStyle = h; c.beginPath(); c.arc(128, 128, 126 - i * 34, 0, 7); c.fill(); })), transparent: true })); tp.rotation.x = -PI / 2; tp.position.set(0, .02, .5); G.add(tp);
+      return [gente3('tati', -.12, .1), t => { for (const [m, h, v, h0] of ps) { m.rotation.z = -Math.floor(t * v * 2) / 2 * .52; h.rotation.z = -h0 * PI / 6 - t * v * .04; } for (const [g, v] of eng) g.rotation.z = t * v; va.forEach((o, i) => { const k = (t * .35 + i / 3) % 1; o.position.set(1.24 + S(t * 2 + i * 2) * .05, 1.15 + k * .7, 1); o.scale.setScalar(.6 + k * 1.3); o.material.opacity = .38 * (1 - k); }); }];
+    },
+    iris() {
+      const [w, f, r] = sala((c, w) => { c.fillStyle = '#4a3c8c'; c.fillRect(0, 0, w, w); c.fillStyle = '#6a5bb5'; rede(c, w, 5, (x, y, i, j) => { const s = (i * 3 + j) % 3 + 3; c.beginPath(); c.arc(x + (j % 2) * 30, y, s, 0, 7); c.fill(); }); }, (c, w) => { c.fillStyle = '#7a5bb0'; c.fillRect(0, 0, w, w); c.fillStyle = '#8468bb'; rede(c, w, 6, (x, y) => { c.beginPath(); c.arc(x, y, 14, 0, 7); c.fill(); }); }); corTopo = media(w.material.map.image); G.add(w, f, r);
+      const pan = papel((c, w) => { c.fillStyle = '#ffe3ea'; c.fillRect(0, 0, w, w); c.fillStyle = '#ff9ab0'; for (let i = 0; i < 6; i++) c.fillRect(i * w / 6, 0, w / 12, w); }, 1.4, 1.4), mp = Mt('#fff', .95, { map: pan, side: T.DoubleSide }); // duas abas que se encontram no alto
+      for (const s of [-1, 1]) { const g = new T.Shape(); g.moveTo(0, 4.75); g.quadraticCurveTo(s * .62, 2.6, s * 2.75, 0); g.lineTo(s * 1.72, 0); g.quadraticCurveTo(s * .95, 2.2, 0, 3.72); const o = peca(new T.ExtrudeGeometry(g, { depth: .16, bevelSize: .03, bevelThickness: .03, bevelSegments: 2 }), mp, 0, 0, -.72); const uv = o.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * .35, uv.getY(i) * .35); G.add(o); } const fu = new T.Shape(); fu.moveTo(0, 4.4); fu.quadraticCurveTo(.62, 2.4, 2.4, 0); fu.lineTo(-2.4, 0); fu.quadraticCurveTo(-.62, 2.4, 0, 4.4); G.add(peca(new T.ShapeGeometry(fu, 20), Mt('#5b3f86', 1), 0, 0, -1.3)); G.add(esf(.16, '#ffcf6a', 0, 4.86, -.62));
+      const lz = [], fio = i => { const k = i / 11, x = -2.3 + k * 4.6; return [x, 3.05 + Math.abs(k - .5) ** 2 * 3.4 + S(i * 2.1) * .04, -.42]; }; for (let i = 0; i < 12; i++) { const c = ['#ffcf6a', '#ff8fae', '#8ff0e0', '#b9a5ff'][i % 4], m = new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .5, roughness: .5 }), [x, y, z] = fio(i); G.add(esf(.075, m, x, y, z)); lz.push(m); if (i) { const [a, b] = fio(i - 1), l = Math.hypot(x - a, y - b), q = cil(.012, .012, l, '#2b2350', (x + a) / 2, (y + b) / 2 + .06, z, 6); q.rotation.z = Math.atan2(y - b, x - a) - PI / 2; G.add(q); } }
+      const al = (x, z, c, ry, s = 1) => { const o = B(.95, .34, .75, c, x, .2 * s, z, 2.6); o.rotation.y = ry; o.scale.setScalar(s); G.add(o); }; al(-1.15, -.2, '#ffcf6a', .3); al(1.2, -.25, '#1f9a8f', -.35); al(-1.35, .75, '#ff8a3c', .8, .8);
+      const lm = new T.MeshStandardMaterial({ color: '#ffcf6a', emissive: '#ffb43a', emissiveIntensity: .45, roughness: .5 }), la = gr(cil(.24, .28, .1, '#1f9a8f', 0, .05, 0), cil(.17, .17, .42, lm, 0, .32, 0), cil(.24, .2, .1, '#1f9a8f', 0, .58, 0), poe2(peca(new T.TorusGeometry(.15, .022, 8, 22, PI), Mt('#1f9a8f')), 0, .62, 0)); poe2(la, 1.05, 0, 1); G.add(la); luzMat = lm; lm.k = .45; luzCor = '#ffd58a'; poeLuz('#ffd58a', 10, .9, 1.7, 1.9);
+      const des = (x, y, rz, f) => { const g = gr(B(1.06, .8, .04, '#fffaf0', 0, 0, 0, 12), pinta6(200, 150, c => { c.fillStyle = '#fffaf0'; c.fillRect(0, 0, 200, 150); c.lineCap = c.lineJoin = 'round'; c.lineWidth = 6; f(c); })); g.children[1].position.z = .03; poe2(g, x, y, -2.36); g.scale.setScalar(.86); g.rotation.z = rz; G.add(g); };
+      des(-1.6, 4.2, .08, c => { c.strokeStyle = '#2f6fe4'; c.strokeRect(62, 28, 76, 56); c.beginPath(); c.moveTo(82, 54); c.lineTo(82, 62); c.moveTo(118, 54); c.lineTo(118, 62); c.moveTo(74, 96); c.lineTo(74, 134); c.moveTo(126, 96); c.lineTo(126, 134); c.stroke(); c.strokeStyle = '#e5384f'; c.beginPath(); c.arc(100, 110, 14, 0, 7); c.stroke(); }); des(1.6, 4.25, -.07, c => { c.strokeStyle = '#e09a3a'; c.beginPath(); c.arc(90, 96, 30, 0, 7); c.stroke(); for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(66 + i * 10, 70 - Math.abs(i - 2.5) * -4); c.lineTo(50 + i * 17, 30 + Math.abs(i - 2.5) * 5); c.stroke(); } });
+      return [gente3('iris', 0, .35), t => lz.forEach((m, i) => m.emissiveIntensity = .12 + .6 * (.5 + .5 * S(t * 1.7 + i * 1.9)))];
+    },
+    pino() {
+      const [w, f, r] = sala((c, w) => { c.fillStyle = '#b9e3d6'; c.fillRect(0, 0, w, w); c.fillStyle = '#d3efe6'; rede(c, w, 2, (x, y, i, j) => { const a = x + (j ? 60 : 0); for (const [p, q, s] of [[-30, 4, 24], [0, -8, 32], [32, 4, 22]]) { c.beginPath(); c.arc(a + p, y + q, s, 0, 7); c.fill(); } }); }, PISO.clara[1]); corTopo = media(w.material.map.image); G.add(w, f, r);
+      const tp = plano(3.7, 3.7, Mt('#fff', 1, { map: tela(256, 256, c => { c.fillStyle = '#fff3cf'; for (let i = 0; i < 12; i++) { c.beginPath(); c.arc(128 + S(i * PI / 6) * 96, 128 + Math.cos(i * PI / 6) * 96, 30, 0, 7); c.fill(); } c.beginPath(); c.arc(128, 128, 104, 0, 7); c.fill(); c.fillStyle = '#ffe19a'; c.beginPath(); c.arc(128, 128, 62, 0, 7); c.fill(); }), transparent: true })); tp.rotation.x = -PI / 2; tp.position.set(0, .02, .7); G.add(tp);
+      const be = gr(B(2.2, .16, 1.1, '#fffaf0', 0, .5, 0, 5), B(2, .22, .95, '#8fd6b4', 0, .66, 0, 4), B(.12, 1.45, 1.15, '#fffaf0', -1.1, .75, 0, 4), B(.12, 1.45, 1.15, '#fffaf0', 1.1, .75, 0, 4), B(2.2, .1, .1, '#fffaf0', 0, 1.28, .52, 4), B(2.2, .1, .1, '#fffaf0', 0, 1.28, -.52, 4), B(.6, .26, .7, '#ffffff', -.65, .84, 0, 3)); for (let i = 0; i < 9; i++) for (const z of [-.52, .52]) be.add(cil(.035, .035, .8, '#fffaf0', -.88 + i * .22, .88, z, 10)); poe2(be, -.62, 0, -1.3); G.add(be);
+      const mo = new T.Group(), it = []; mo.add(peca(new T.TorusGeometry(.5, .03, 8, 36), Mt('#fffaf0'))); mo.children[0].rotation.x = PI / 2; const es = new T.Shape(); for (let i = 0; i < 10; i++) { const a = i * PI / 5, q = i % 2 ? .075 : .16; es[i ? 'lineTo' : 'moveTo'](S(a) * q, Math.cos(a) * q); } es.closePath(); [['#ffcf3e', 0], ['#e0584f', 1], ['#4a90e2', 2], ['#ffcf3e', 3], ['#b18cff', 4]].forEach(([c, i]) => { const a = i * PI * .4, x = S(a) * .5, z = Math.cos(a) * .5, l = .26 + i % 2 * .14, e = peca(new T.ExtrudeGeometry(es, { depth: .05, bevelSize: .02, bevelThickness: .02, bevelSegments: 2 }), Mt(c, .5), x, -l - .14, z); mo.add(cil(.006, .006, l, '#8aa79c', x, -l / 2, z, 5), e); it.push(e); }); poe2(mo, .72, 3.02, .1); G.add(mo, cil(.01, .01, 3, '#8aa79c', .72, 4.5, .1, 5));
+      const la = LUZ.lua[1](); poe2(la[0], 1.12, 0, -.95); la[0].scale.setScalar(.8); la[3].color.set('#ffe9a8'); la[3].emissiveIntensity = .4; G.add(la[0]); luzMat = la[3]; luzMat.k = luzMat.emissiveIntensity; luzCor = la[2]; poeLuz(la[2], 9, 1.2, 2, .6);
+      const cu = gr(B(.3, .3, .3, '#e5484d', -.16, .15, 0, 8), B(.3, .3, .3, '#4a90e2', .18, .15, .06, 8), B(.3, .3, .3, '#ffcf3e', 0, .45, .02, 8)); cu.children.forEach((q, i) => q.rotation.y = i * .5); poe2(cu, -1.12, 0, .55); G.add(cu); const ur = gr(esf(.2, '#c98a52', 0, .2, 0), esf(.15, '#c98a52', 0, .47, 0), esf(.06, '#c98a52', -.11, .59, 0), esf(.06, '#c98a52', .11, .59, 0), esf(.06, '#f0d2a8', 0, .44, .12), esf(.02, '#1b2438', -.05, .51, .135), esf(.02, '#1b2438', .05, .51, .135), esf(.07, '#c98a52', -.15, .09, .14), esf(.07, '#c98a52', .15, .09, .14)); poe2(ur, 1.02, 0, .85, -.4); G.add(ur);
+      return [gente3('pino', 0, .85), t => { mo.rotation.y = t * .5; it.forEach((e, i) => e.rotation.y = t * 1.2 + i); }];
+    }
+  };
+  function sozinho(id) { if (lar !== 'familia' || so) return; menuL.hidden = true; limpaConvite(); SOM.bip(); filaF = []; fala = null; so = id; mostraDock(true); troca4(() => { if (lar !== 'familia') { so = ''; return; } limpa4(); fala = null; G = new T.Group(); cn.add(G); R.raiz.visible = false; const [F, an] = CANTO[id](); anS = an; P = [F]; G.add(F.raiz); pega3(F.raiz, 'f:' + id); G.traverse(o => { if (o.isMesh && o.material.isMeshStandardMaterial) o.material.envMapIntensity = .5; }); on = true; $('b-humor').hidden = true; abrePapo(id); mede(true); luz4(1); }); }
+  const VOLTOU = {
+    tati: [[['a', 'Voltaram! Sobre o que vocês falaram?', '', 'curioso'], ['tati', 'Conversa de gente grande.', 'orgulho'], ['a', 'Eu sou grande! Eu tenho antena!', '', 'rindo']], [['a', 'Vocês demoraram! Falaram de mim?', '', 'curioso'], ['tati', 'Só coisas boas, filho. Quase todas.', 'ri']], [['iris', 'O ADISON ficou colado na porta tentando ouvir!', 'ri'], ['a', 'Eu estava conferindo a maçaneta!', '', 'orgulho']]],
+    iris: [[['a', 'Que barulho foi aquele na cabana?', '', 'curioso'], ['iris', 'Assunto do clube. Você não é membro.', 'orgulho'], ['a', 'Fui eu que emprestei o lençol!', '', 'rindo']], [['iris', 'A gente tem uma senha e você não sabe!', 'feliz'], ['a', 'É pão de queijo.', '', 'orgulho'], ['iris', 'MÃÃÃE!', 'curioso']]],
+    pino: [[['tati', 'Ele ficou bonzinho com você?', 'curioso'], ['pino', 'Bip!', 'feliz'], ['a', 'Ele disse que você pode vir morar aqui.', '', 'amou']], [['a', 'Shhh... ele dormiu ou está fingindo?', '', 'curioso'], ['pino', 'Hihihi!', 'ri'], ['a', 'Fingindo. Puxou o irmão.', '', 'orgulho']]]
+  };
+  const TROTE = { suco: [['a', 'Estranho... o meu óleo está com gosto de laranja.', '', 'curioso'], ['iris', 'Que coisa, né? Que mistério!', 'ri'], ['a', 'Está ótimo! Quem fez? Quero mais!', '', 'amou'], ['iris', 'Não era para você GOSTAR!', 'curioso']], bigode: [['tati', 'Filho... tem um bigode de papel em você.', 'ri'], ['a', 'Tem? Há quanto tempo? Eu estou elegante?', '', 'orgulho'], ['iris', 'Está parecendo um carteiro! HAHAHA!', 'ri']], almofada: [['a', 'Alguém viu a minha almofada?', '', 'curioso'], ['pino', 'Hihihi!', 'ri'], ['a', 'Pino, por que você está mais alto hoje?', '', 'rindo'], ['iris', 'Ninguém fala nada! NINGUÉM!', 'ri']] };
+  function voltaSala(dep) { const id = so; if (!id) return; mostraDock(true); troca4(() => { so = ''; anS = null; R.raiz.visible = true; if (lar !== 'familia') return; if (papo) { papo = null; caixaP.hidden = true; } limpa4(); fala = null; $('balao').classList.add('some'); G = new T.Group(); cn.add(G); on = true; familia(); $('b-humor').hidden = false; mostraDock(false); mede(true); luz4(1); if (dep) { dep(); return; }
+    const d = guardaP().diz; let l; if (d.bilhete && id === 'tati') { l = [['a', 'Ué, tem um papelzinho no meu bolso...', '', 'curioso'], ['a', '“' + d.bilhete + '”', '', /louça/.test(d.bilhete) ? 'rindo' : 'amou'], ...(/louça/.test(d.bilhete) ? [['a', 'MÃE! Você assinou embaixo!', '', 'rindo'], ['tati', 'Eu só trabalho com entregas.', 'ri']] : [['a', 'Vou guardar junto do parafuso da sorte. Obrigado{n}.', '', 'acolhe']])]; delete d.bilhete; } else if (d.trote && id === 'iris') { l = TROTE[d.trote]; delete d.trote; } guarda(); setTimeout(() => lar === 'familia' && !so && !papo && conversa(l || sorte(VOLTOU[id])), 600); }); }
+  function silencio(fim) { const id = papo.id; papo.calm = { t: 0, n: 0, fim }; papo.fim = null; papo.op = [['Levantar devagar', () => acabaSilencio()]]; if (id === 'pino') estP('pino', 'sono', 999); }
+  function acabaSilencio() { const c = papo?.calm; if (!c) return; papo.calm = null; P.forEach(F => { F.est = 'calmo'; F.eT = 0; }); narra({ tati: [['tati', 'Viu? A gente nem falou, e foi uma das melhores conversas.', 'abraca']], iris: [['iris', 'Eu fiquei quieta esse tempo TODO! É recorde mundial!', 'feliz']], pino: [['n', 'Você se levanta devagarinho. Ele suspira e continua sonhando.', 'sono']] }[papo.id], c.fim); }
+  const NANA = [60, 67, 64, 72, 69, 67, 64, 62, 60, 64, 67, 69, 72, 69, 67, 64];
+  function tickSo(dt) { anS?.(tempo); const c = papo?.calm; if (!c) return; c.t += dt; parado = Math.min(parado, 3); if (c.t > c.n * .95 + .6) { const m = NANA[c.n % 16]; nota(440 * 2 ** ((m - 69) / 12), 0, 1.1, 'sine', .035); if (c.n % 4 === 0) nota(440 * 2 ** ((m - 81) / 12), 0, 1.8, 'triangle', .02); c.n++; if (c.n % 5 === 0) solta1(papo.id === 'iris' ? 'estr' : 'cora', (Math.random() - .5) * 1.6, 2.2 * P[0].esc, .5, .16); } if (c.t > 46) acabaSilencio(), desenhaPapo(); }
+  function menuSos(k) { menuL.hidden = false; menuL.dataset.q = 'sos'; const it = (h, n, s, f) => { const q = cria2('button'); q.type = 'button'; q.innerHTML = h; const z = cria2('span', '', n); z.append(cria2('small', '', s)); q.append(z); q.onclick = () => { ligaSom(); f(); }; return q; }; menuL.replaceChildren(cria2('p', '', 'Quer conversar a sós?'), it(carinha(k), 'Sim, a sós', SOL[k][0], () => sozinho(k)), it(carinha('todos'), 'Não, com todo mundo por perto', 'Aqui na sala, com o ' + nomeDele(), () => abrePapo(k))); }
   /* ---- entrar, sair e cada quadro ---- */
   const LEVA = () => [R.raiz, ceu, sol, luzP, balaoS, ...parts, ...orbita]; let clarao, barraV, dk, menuL, saiu = 0;
   function troca4(f) { cortinaL.style.opacity = 1; setTimeout(() => { try { f(); } finally { requestAnimationFrame(() => { cortinaL.style.opacity = 0; }); } }, CALMO ? 60 : 300); }
   let cortinaL;
   function limpa4() { some3(G); G = null; alvos = []; partes = {}; cobre = null; luzMat = null; filaF = []; falante = null; cenas = []; danca3 = 0; P = []; voo = null; }
-  function prepara() { fechaPapo(true); vidroS(0); sobC(false); semChapeu(false); if (modo) saiModo(); abre(''); paraCalma(); limpaConvite(); tiraChegada(); pend = null; humor = null; fala = null; $('balao').classList.add('some'); clearTimeout(retomada); giro = vGiro = 0; parado = 0; chuvaL.visible = floco.visible = resp.visible = false; }
+  function prepara() { fechaPapo(true); if (so) { so = ''; anS = null; } R.raiz.visible = true; vidroS(0); sobC(false); semChapeu(false); if (modo) saiModo(); abre(''); paraCalma(); limpaConvite(); tiraChegada(); pend = null; humor = null; fala = null; $('balao').classList.add('some'); clearTimeout(retomada); giro = vGiro = 0; parado = 0; chuvaL.visible = floco.visible = resp.visible = false; }
   function entra(n, volta) { // troca de lugar com um piscar da tela
     if (lar === n && n !== 'voo') return; if ((n === 'voo' && !volta || n === 'familia') && fst?.C.visita) { if (lar) { sai(); return; } diz(fst.n === 'maes' ? 'Hoje não precisa de avião: a minha mãe está aqui no morro!' : 'Hoje não precisa de avião: os meus irmãos estão aqui no morro!'); return; } troca4(() => {
       if (n !== 'quarto' && dormindo) { dormindo = false; botaoSono(); } const era = lar; prepara(); limpa4(); lar = n; document.body.classList.toggle('lar', n !== 'voo'); idas++; sonoK = 0; on = true; cn.environment = cena.environment; G = new T.Group(); cn.add(G, ...LEVA()); R.antena.visible = !(mem.look.cabeca && PECAS.cabeca[mem.look.cabeca]?.[2]);
@@ -7919,7 +8411,7 @@ t ri: Ou a que tem as duas mães mais bonitas: eu, em dois episódios.
   function saiJa(pousou) { if (!lar) return; { if (dormindo) { dormindo = false; botaoSono(); } prepara(); lar = ''; document.body.classList.remove('lar'); cena.add(...LEVA()); limpa4(); luzP.intensity = 0; barraV.hidden = true; $('b-humor').hidden = false; mostraDock(false); hora = null; horaC = ''; pintaCeu(); mede(true); atualizaClima(); if (pousou) { reage('feliz', 3); mola.y.v = 4; diz(sorte(CHEGUEI)); chuva('cora', 4); } else if (Math.random() < .5) { reage('feliz', 1.8); diz(sorte(['Ar puro! O morro estava com saudade.', 'Vento na antena, que delícia.', 'Aqui fora a planta mandou um oi.'])); } } }
   // luz de cada lugar, conforme a hora, a luminária e o sono
   function luz4(ja) {
-    if (lar === 'voo') return; const n = hora === 'noite', t = hora === 'tarde', dm = lar === 'quarto' && dormindo, a = { s: dm ? .22 : n ? on ? 1 : .5 : t ? 1.5 : 1.75, c: dm ? .5 : n ? on ? .85 : .5 : 1.12, p: !on || dm ? 0 : n ? 7 : 3.2 }, k = ja ? 1 : .06; sol.intensity += (a.s - sol.intensity) * k; ceu.intensity += (a.c - ceu.intensity) * k; luzP.intensity += (a.p - luzP.intensity) * k;
+    if (lar === 'voo') return; const n = hora === 'noite', t = hora === 'tarde', dm = lar === 'quarto' && dormindo, a = { s: dm ? .22 : n ? on ? 1 : .5 : t ? 1.5 : 1.75, c: dm ? .5 : n ? on ? .85 : .5 : 1.12, p: !on || dm ? 0 : n ? 7 : 3.2 }; if (so) { Object.assign(a, { tati: { s: n ? 1.05 : 1.35, c: .85, p: 8 }, iris: { s: .75, c: .72, p: 12 }, pino: { s: n ? 1 : 1.3, c: .95, p: 5 } }[so]); if (papo?.calm) { a.s *= .5; a.c *= .62; } } const k = ja ? 1 : .06; sol.intensity += (a.s - sol.intensity) * k; ceu.intensity += (a.c - ceu.intensity) * k; luzP.intensity += (a.p - luzP.intensity) * k;
     sol.color.set(dm ? '#8fa2ff' : n ? '#ffe0b8' : t ? '#ffd2a0' : '#fff4e2'); ceu.color.set(dm || n && !on ? '#8f9ae8' : n ? '#ffe9d0' : '#ffffff'); ceu.groundColor.set(dm ? '#3a3f7a' : '#d9c3ac'); if (luzMat) luzMat.emissiveIntensity += ((on && !dm ? luzMat.k : .06) - luzMat.emissiveIntensity) * k; if (cs().luz !== 'globo' || lar !== 'quarto') luzP.color.set(luzCor);
     if (vidro && vidroH !== hora) { vidroH = hora; vidro.material.map.dispose(); vidro.material.map = tela(256, 256, VISTA[vidro.userData.vista]); }
   }
@@ -7936,9 +8428,9 @@ t ri: Ou a que tem as duas mães mais bonitas: eu, em dois episódios.
       if (cobre) { const c = suave(lim(sonoK * 1.6 - .6, 0, 1)); cobre.scale.set(1 - c * .3, .3 + c * 1.24 + (dormindo ? S(t * 1.5) * .025 : 0), 1 + c * .06); cobre.position.x = .78 + c * .5; sobC(c > .985); } semChapeu(sonoK > .45);
     }
     if (lar === 'familia') {
-      P.forEach((F, i) => moveP(F, dt, i)); if (falante && !fala) { falante = null; calado = papo ? .12 : .35; } if (filaF.ini && !filaF.length) filaF.ini = 0; if (filaF.length && !fala && (calado -= dt) <= 0) falaP(filaF.shift()); if (papo) tickPapo();
+      P.forEach((F, i) => moveP(F, dt, i)); if (falante && !fala) { falante = null; calado = papo ? .12 : .35; } if (filaF.ini && !filaF.length) filaF.ini = 0; if (filaF.length && !fala && (calado -= dt) <= 0) falaP(filaF.shift()); if (papo) tickPapo(); if (so) tickSo(dt);
       if (danca3 > 0) { danca3 -= dt; if ((prox -= dt) <= 0) { prox += .2145; const i = Math.round((12.8 - danca3) / .2145), b = [48, 48, 53, 53, 45, 45, 55, 55][(i >> 3) % 8], m = [72, 0, 76, 79, 0, 76, 77, 0, 81, 0, 79, 77, 0, 76, 74, 0][i % 16]; if (i % 2 === 0) nota(hz(b), 0, .17, 'triangle', .07); if (i % 4 === 2) for (const q of [12, 16, 19]) nota(hz(b + q), 0, .09, 'triangle', .02); if (m) nota(hz(m), 0, .16, 'square', .018); if (i % 8 === 0) solta1('nota' in tx ? 'nota' : 'estr', (Math.random() - .5) * 5, 2.4, .5, .3); } if (danca3 <= 0) { todosP('ri', 2); diz(sorte(['Ufa! A minha mãe não cansa nunca.', 'De novo! De novo! Quer dizer, depois do bolo.'])); reage('rindo', 2.4); } }
-      else if (!papo && !painelAberto() && !fala && !filaF.length && !falante && !humor && !cenas.length && parado > 9 && (saiu += dt) > 7) { saiu = 0; conversa(novaF(FRASESF.map(l => [l]))[0]); }
+      else if (!so && !papo && !painelAberto() && !fala && !filaF.length && !falante && !humor && !cenas.length && parado > 9 && (saiu += dt) > 7) { saiu = 0; conversa(novaF(FRASESF.map(l => [l]))[0]); }
     }
   }
   let sob = null; const sobC = v => { if (v === !!sob) return; if (v) { sob = R.giro.children.filter(o => o !== R.cabeca && o.visible); sob.forEach(o => o.visible = false); } else { sob.forEach(o => o.visible = true); sob = null; } }; // debaixo da coberta o corpo some, para nenhuma roupa furar o tecido
@@ -7990,11 +8482,11 @@ t ri: Ou a que tem as duas mães mais bonitas: eu, em dois episódios.
 #dock2{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;background:var(--papel);border-radius:26px;padding:6px;box-shadow:0 5px 0 rgba(20,40,80,.16);width:max-content;max-width:calc(100% - 12px)}#dock2[hidden],#menu-lar[hidden],#voo[hidden]{display:none}#dock2 button{background:none;border-radius:20px;padding:6px 8px;min-width:72px;min-height:52px;display:grid;justify-items:center;font-size:14px;font-weight:600;line-height:1.2}#dock2 .forte{background:var(--forte)}#dock2 svg,#menu-lar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #menu-lar{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);width:min(320px,calc(100% - 24px));display:grid;gap:6px;background:var(--papel);border-radius:26px;padding:8px;box-shadow:0 5px 0 rgba(20,40,80,.16)}#menu-lar button{display:flex;align-items:center;gap:14px;border-radius:20px;background:#e9f3fb;padding:8px 18px;min-height:58px;font-weight:700;font-size:17px;text-align:left}#menu-lar small{display:block;font-weight:500;font-size:14px;color:#4c5a75}
 #voo{position:absolute;left:12px;right:12px;bottom:max(16px,env(safe-area-inset-bottom));max-width:440px;margin:auto;background:var(--papel);border-radius:26px;padding:12px 16px 12px 18px;box-shadow:0 5px 0 rgba(20,40,80,.16);display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;font-weight:700}#voo div{grid-column:1/-1;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--forte) calc(var(--k,0)*100%),#e3eaf3 0);position:relative}#voo i{position:absolute;left:calc(var(--k,0)*100% - 16px);top:-10px;width:32px;height:32px;display:grid;place-items:center}#voo svg{width:32px;height:32px;fill:#e5484d;stroke:#fff;stroke-width:1.2;stroke-linejoin:round}#voo button{background:#e9f3fb;border-radius:20px;padding:0 16px;font-weight:600;font-size:15px}
-#dock2.cinco button{min-width:60px;padding-inline:5px}#menu-lar p{margin:4px 8px 2px;font-weight:700;font-size:17px}#menu-lar .cara{width:36px;height:36px;margin:0 -5px;flex:none}#papo{position:absolute;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));max-width:480px;margin:auto;background:var(--papel);border-radius:26px;padding:8px 10px 10px;box-shadow:0 5px 0 rgba(20,40,80,.16);z-index:3}#papo[hidden]{display:none}.cab4{display:flex;align-items:center;gap:8px;padding-left:4px}.cab4 svg{width:32px;height:32px;flex:none;fill:none;stroke:currentColor;stroke-width:1.500;stroke-linecap:round}.cab4 b{font-size:18px}.amiz{flex:1;white-space:nowrap;font-size:16px;line-height:1}.amiz i{font-style:normal;color:#d5deea}.amiz .tem{color:#e5484d}.cab4 button{background:none;font-weight:600;font-size:15px;padding:0 10px;border-radius:22px}.cab4 .sai{font-size:26px;width:44px;padding:0;line-height:1}.ops4{display:grid;grid-template-columns:1fr 1fr;gap:7px;min-height:119px;margin-top:4px}.ops4 button{background:#e9f3fb;border-radius:18px;min-height:56px;padding:5px 10px;font-weight:700;font-size:16px;line-height:1.2}.ops4 .seg4{background:#ffe1ea}.ops4 button:nth-child(3):last-child{grid-column:1/-1}.ops4.uma{align-items:center;grid-template-columns:1fr}.ops4 .pula{background:var(--forte);justify-self:center;padding:0 30px;min-height:52px;border-radius:26px}body.lar h1{color:#fff;text-shadow:0 1px 6px rgba(20,30,60,.65)}#vu,#flash{position:absolute;inset:0;pointer-events:none;opacity:0}#vu{background:#1b2440;transition:opacity .28s}#flash{background:#fff}#grade4{flex:none;display:flex;overflow-x:auto;gap:8px;padding:8px 16px 10px;scrollbar-width:none}#grade4 canvas{border-radius:14px}#pe4{display:grid;gap:8px}#pe4[hidden]{display:none}#pe4 p{margin:0;font-size:15px}@media(min-width:820px){#grade4{flex:1;overflow:hidden auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start}}@media(max-height:479px){#papo{left:auto;right:12px;width:min(330px,46%)}#menu-lar{width:min(560px,calc(100% - 24px));grid-template-columns:1fr 1fr}#menu-lar p{grid-column:1/-1}}@media(max-width:370px){#dock2.cinco{gap:0;width:calc(100% - 12px)}#dock2.cinco button{min-width:0;flex:1 1 auto;padding-inline:2px;font-size:13px}}@media(max-width:350px){#dock2 button{min-width:0;padding-inline:6px}}`; document.head.append(st);
+#dock2.cinco button{min-width:60px;padding-inline:5px}#menu-lar p{margin:4px 8px 2px;font-weight:700;font-size:17px}#menu-lar .cara{width:36px;height:36px;margin:0 -5px;flex:none}#papo{position:absolute;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));max-width:480px;margin:auto;background:var(--papel);border-radius:26px;padding:8px 10px 10px;box-shadow:0 5px 0 rgba(20,40,80,.16);z-index:3}#papo[hidden]{display:none}.cab4{display:flex;align-items:center;gap:8px;padding-left:4px}.cab4 svg{width:32px;height:32px;flex:none;fill:none;stroke:currentColor;stroke-width:1.500;stroke-linecap:round}.cab4 b{font-size:18px;white-space:nowrap}.cab4 b small{font-size:14px;font-weight:600;color:#4c5a75}@media(max-width:374px),(max-height:479px){.cab4 b small{display:none}}.amiz{flex:1;white-space:nowrap;font-size:16px;line-height:1}.amiz i{font-style:normal;color:#d5deea}.amiz .tem{color:#e5484d}.cab4 button{background:none;font-weight:600;font-size:15px;padding:0 10px;border-radius:22px}.cab4 .sai{font-size:26px;width:44px;padding:0;line-height:1}.ops4{display:grid;grid-template-columns:1fr 1fr;gap:7px;min-height:119px;margin-top:4px}.ops4 button{background:#e9f3fb;border-radius:18px;min-height:56px;padding:5px 10px;font-weight:700;font-size:16px;line-height:1.2}.ops4 .seg4{background:#ffe1ea}.ops4 button:nth-child(3):last-child{grid-column:1/-1}.ops4.uma{align-items:center;grid-template-columns:1fr}.ops4 .pula{background:var(--forte);justify-self:center;padding:0 30px;min-height:52px;border-radius:26px}body.lar h1{color:#fff;text-shadow:0 1px 6px rgba(20,30,60,.65)}#vu,#flash{position:absolute;inset:0;pointer-events:none;opacity:0}#vu{background:#1b2440;transition:opacity .28s}#flash{background:#fff}#grade4{flex:none;display:flex;overflow-x:auto;gap:8px;padding:8px 16px 10px;scrollbar-width:none}#grade4 canvas{border-radius:14px}#pe4{display:grid;gap:8px}#pe4[hidden]{display:none}#pe4 p{margin:0;font-size:15px}@media(min-width:820px){#grade4{flex:1;overflow:hidden auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start}}@media(max-height:479px){#papo{left:auto;right:12px;width:min(330px,46%)}#menu-lar{width:min(560px,calc(100% - 24px));grid-template-columns:1fr 1fr}#menu-lar p{grid-column:1/-1}}@media(max-width:370px){#dock2.cinco{gap:0;width:calc(100% - 12px)}#dock2.cinco button{min-width:0;flex:1 1 auto;padding-inline:2px;font-size:13px}}@media(max-width:350px){#dock2 button{min-width:0;padding-inline:6px}}`; document.head.append(st);
     dk = cria2('nav'); dk.id = 'dock2'; dk.hidden = true; dk.setAttribute('aria-label', 'Casa dele'); menuL = cria2('div'); menuL.id = 'menu-lar'; menuL.hidden = true; barraV = cria2('div'); barraV.id = 'voo'; barraV.hidden = true; barraV.innerHTML = '<span id="voo-q"></span><button type="button">Chegar logo</button><div><i>' + ic('aviao') + '</i></div>'; barraV.querySelector('button').onclick = () => { if (voo) voo.t = Math.max(voo.t, voo.d - 1.2); }; cortinaL = cria2('div'); cortinaL.id = 'vu'; clarao = cria2('div'); clarao.id = 'flash'; caixaP = cria2('div'); caixaP.id = 'papo'; caixaP.hidden = true; caixaP.append(cria2('div', 'cab4'), cria2('div', 'ops4')); palco.append(dk, menuL, caixaP, barraV, clarao, cortinaL);
     const p = cria2('section', 'painel'); p.id = 'p-casa'; p.hidden = true; p.setAttribute('aria-label', 'Decorar o quarto'); p.innerHTML = '<div class="topo"><h2>Decorar o quarto</h2><button data-fecha aria-label="Fechar">×</button></div><div class="abas" role="tablist" id="abas4"></div><div id="grade4"></div><div class="pe" id="pe4"></div>'; $('p-descanso').before(p); p.querySelector('[data-fecha]').onclick = () => abre('');
   }
-  return { recebe: recebeV, desce: desceV, visitaT, fala: conversa, tocaV: tocaFam, filaV: () => filaF.length, pecas: { faixa: faixaV, mesa: mesaV, carta: cartaV, vaso: vasoV, cabana: cabanaV, torre: torreV, bola: bolaV }, cena: cn, entra, sai, saiJa, tick, pose, onde: onde4, toca: toca4, dock: () => { desenhaDock(); menuL.hidden = true; mede(); }, mostra: v => { dk.hidden = v || !!papo; caixaP.hidden = v || !papo; }, fechaMenu: () => { menuL.hidden = true; }, desenha: desenha4, monta: monta5, luz: () => luz4(1), topo: () => lar === 'voo' ? '' : cor2(corTopo, dormindo ? .42 : hora === 'noite' ? .68 : .96), q: () => { if (!papo) return Q[lar === 'quarto' && dormindo ? 'sono' : lar]; const q = Q[papo.id === 'todos' ? 'roda' : 'papo']; q.b = H < 480 ? 40 : caixaP.offsetHeight + 34; return q; }, menu: abreMenu, papo: abrePapo, gente: menuGente, papos: PAPOS, tema: (t, v) => { (papo.nv ||= {})[t.k] = v; comecaTema(t); }, papoE: () => papo && { id: papo.id, op: papo.op?.map(o => o[0]), n: filaF.length }, escolhe: i => papo.op[i][1](), pula: pulaFala, frase: () => sorte(FRASES), falando: () => !!falante && falante !== R, cs, faz, abraco, danca, foto, estado: () => ({ lar, voo, P, filaF, falante, on, sonoK, alvos: alvos.map(a => a[1]) }), poeAlvo: a => { alvo = a; toca4(); }, vista: a => { aba4 = a; desenha4(); } };
+  return { recebe: recebeV, desce: desceV, visitaT, fala: conversa, tocaV: tocaFam, filaV: () => filaF.length, pecas: { faixa: faixaV, mesa: mesaV, carta: cartaV, vaso: vasoV, cabana: cabanaV, torre: torreV, bola: bolaV }, cena: cn, entra, sai, saiJa, tick, pose, onde: onde4, toca: toca4, dock: () => { desenhaDock(); menuL.hidden = true; mede(); }, mostra: v => { dk.hidden = v || !!papo; caixaP.hidden = v || !papo; }, fechaMenu: () => { menuL.hidden = true; }, desenha: desenha4, monta: monta5, luz: () => luz4(1), topo: () => lar === 'voo' ? '' : cor2(corTopo, dormindo ? .42 : hora === 'noite' ? .68 : .96), q: () => { if (so) { const q = SOQ[so]; q.b = H < 480 ? 40 : (papo ? caixaP.offsetHeight : 180) + 34; return q; } if (!papo) return Q[lar === 'quarto' && dormindo ? 'sono' : lar]; const q = Q[papo.id === 'todos' ? 'roda' : 'papo']; q.b = H < 480 ? 40 : caixaP.offsetHeight + 34; return q; }, menu: abreMenu, sozinho, voltaSala, so: () => so, sos: menuSos, calma4: () => papo?.calm, papo: abrePapo, gente: menuGente, papos: PAPOS, tema: (t, v) => { (papo.nv ||= {})[t.k] = v; comecaTema(t); }, papoE: () => papo && { id: papo.id, op: papo.op?.map(o => o[0]), n: filaF.length }, escolhe: i => papo.op[i][1](), pula: pulaFala, frase: () => sorte(FRASES), falando: () => !!falante && falante !== R, cs, faz, abraco, danca, foto, estado: () => ({ lar, voo, P, filaF, falante, on, sonoK, alvos: alvos.map(a => a[1]) }), poeAlvo: a => { alvo = a; toca4(); }, vista: a => { aba4 = a; desenha4(); } };
 })();
 function mostraDock(esconde) { if (lar) { $('dock').hidden = true; if (lar !== 'voo' && !esconde) { Lar.dock(); Lar.mostra(false); } else Lar.mostra(true); } else { $('dock').hidden = !!esconde; if (larPronto) { Lar.mostra(true); Lar.fechaMenu(); } } }
 Lar.monta(); larPronto = 1;
@@ -8024,6 +8516,7 @@ function ritmoQ(ms) {
 let subiuQ = 0, tentouQ = 0;
 let ant = 0, roda = true; function quadroJs(n) { if (roda) { requestAnimationFrame(quadroJs); if (emSerie) { ant = n; return; } if (dormindo && n - ant < 30) return; passo(Math.min(.05, (n - ant) / 1000 || .016)); const era = ant; ant = n; ritmoQ(n - era); pinta(); } }
 requestAnimationFrame(quadroJs);
+requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => window.fimAbertura?.(), 60))); // o primeiro quadro já saiu
 { const l = cria2('label', 'campo', 'Seu aniversário (dia/mês)'), i = cria2('input'); i.type = 'text'; i.maxLength = 5; i.placeholder = '10/02'; i.autocomplete = 'off'; i.inputMode = 'numeric'; i.value = mem.niver; l.append(i); $('i-robo').closest('.par').after(l);
   i.oninput = () => { const n = i.value.replace(/\D/g, '').slice(0, 4); i.value = n.length > 2 ? n.slice(0, 2) + '/' + n.slice(2) : n; };
   i.onchange = () => { const [d, m] = i.value.split('/').map(Number), ok = d > 0 && m > 0 && m < 13 && d <= new Date(2028, m, 0).getDate(); if (ok) { mem.niver = String(d).padStart(2, '0') + '/' + String(m).padStart(2, '0'); guarda(); diz('Anotado: ' + d + ' do ' + m + '. Nesse dia, não esquece de me abrir!'); } i.value = mem.niver; }; }
@@ -8050,7 +8543,7 @@ if (!noClaude) {
     lido = c; b2.textContent = 'Confirmar troca'; b2.classList.add('forte'); conta2('Achei a cópia' + (c.data ? ' de ' + dataBr(c.data) : '') + (c.m.robo ? ', do ' + c.m.robo : '') + '. Ela vai trocar a memória de agora. Toque em "Confirmar troca" se for isso mesmo.'); some = setTimeout(() => { volta(); conta2(); }, 30000); };
 }
 // Sem internet: o sw.js guarda uma cópia do site no aparelho. A versão é a data da publicação
-const VERSAO = '26/12/2026, 02:04';
+const VERSAO = '26/12/2026, 02:27';
 if (!noClaude && location.protocol === 'https:') {
   const cx = cria2('div'), p = cria2('p', '', 'Guardando uma cópia dele neste aparelho...'), bt = cria2('button', 'bt', 'Buscar versão nova'), sw = navigator.serviceWorker, diga = t => p.textContent = t; bt.type = 'button'; bt.style.cssText = 'width:100%;margin-top:8px';
   cx.id = 'sem-net'; cx.append(cria2('b', '', 'Usar sem internet'), p, cria2('p', '', 'Versão de ' + VERSAO + '.'), bt); $('i-som').closest('label').before(cx);
