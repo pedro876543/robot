@@ -9214,10 +9214,10 @@ const Marat = (() => {
 maratFala = (s, b) => Marat.fala(s, b);
 /* ---------- Francês com ele: uma palavra por dia, que volta depois de 7 dias ----------
    FR_T: palavra|classe (m, f, a, v, d, n, x)|como se fala|significado|frase|tradução|dica. A ordem é a dos dias: palavra nova entra só no FIM.
-   mem.fr = { n: quantas já vieram, d: dia da última, ok: dia do último desafio, w: { palavra: [dia em que volta, etapa] } }. Etapas: 0 = 7 dias, 1 = 30, 2 = 90, 3 = 180. */
+   mem.fr = { n: quantas já vieram, d: dia da última, ok: dia do último desafio, x: [dia, quantas nesse dia], q: pediu mais uma, w: { palavra: [dia em que volta, etapa] } }. Etapas: 0 = 7 dias, 1 = 30, 2 = 90, 3 = 180. */
 const FR_T = `bonjour|x|bon-jur|bom dia, olá|Bonjour, ça va ?|Bom dia, tudo bem?|Serve o dia inteiro, até escurecer. Depois vira “bonsoir”.
 merci|x|mer-si|obrigado, obrigada|Merci beaucoup !|Muito obrigado!|É igual para homem e mulher. “Beaucoup” quer dizer “muito”.
-coccinelle|f|cok-si-nél|joaninha|La coccinelle est rouge.|A joaninha é vermelha.|Agora você sabe de onde vem o nome dos fãs da Ladybug por lá!
+coccinelle|f|cok-si-nél|joaninha|La coccinelle est rouge.|A joaninha é vermelha.|Em francês, o Miraculous da Ladybug é o da “coccinelle”.
 chat|m|chá|gato|Le chat est noir.|O gato é preto.|O T do fim não se fala. Por isso o Cat Noir é “Chat Noir”: chá nuár.
 salut|x|sa-lü|oi, tchau|Salut, Marie !|Oi, Marie!|Só com amigos. Serve para chegar e para ir embora.
 papillon|m|pa-pi-iôn|borboleta|Le papillon est bleu.|A borboleta é azul.|Aqui os dois L têm som de I.
@@ -9626,7 +9626,296 @@ robe|f|rób|vestido|Une robe rouge.|Um vestido vermelho.|Não é roupa em geral,
 cinq|n|sẽc|cinco|Cinq minutes !|Cinco minutos!|
 bouche|f|buch|boca|Ouvre la bouche !|Abre a boca!|
 gagner|v|ga-nhê|ganhar|On a gagné !|A gente ganhou!|
-jeu|m|jö|jogo|Un jeu vidéo.|Um videogame.|`, FR_A = `O som do R|O R francês sai da garganta, como quando a gente fala “carro” com vontade. Tenta: merci, rouge, robot.
+jeu|m|jö|jogo|Un jeu vidéo.|Um videogame.|
+premier|a|pre-mi-ê|primeiro|Le premier jour.|O primeiro dia.|
+hérisson|m|ê-ri-sôn|ouriço|Le hérisson est timide.|O ouriço é tímido.|O H daqui impede o “l'”.
+examen|m|ég-za-mẽ|prova|Un examen facile.|Uma prova fácil.|
+bouclier|m|bu-cli-ê|escudo|Le bouclier est vert.|O escudo é verde.|O Carapace tem um.
+guerre|f|guér|guerra|La guerre est finie.|A guerra acabou.|
+journal|m|jur-nál|jornal, diário|Il écrit dans son journal.|Ele escreve no diário dele.|Igual ao meu!
+monstre|m|môns-tr|monstro|Un monstre gentil.|Um monstro gentil.|
+place|f|plás|lugar, praça|Il y a une place ici.|Tem um lugar aqui.|
+couteau|m|cu-tô|faca|Le couteau coupe bien.|A faca corta bem.|
+valise|f|va-líz|mala|Ma valise est prête.|Minha mala está pronta.|
+raison|f|ré-zôn|razão|Tu as raison.|Você tem razão.|
+feu|m|fö|fogo|Le feu est chaud.|O fogo é quente.|“Feu rouge” é sinal vermelho.
+vite|d|vit|depressa|Viens vite !|Vem depressa!|
+perroquet|m|pe-ro-ké|papagaio|Le perroquet parle trop.|O papagaio fala demais.|
+âme|f|ám|alma|Une belle âme.|Uma alma bonita.|O nome do Duusu pode vir de “alma”, em outra língua.
+tomber|v|tôn-bê|cair|Je suis tombé.|Eu caí.|“Tomber amoureux” é se apaixonar: cair apaixonado!
+frites|fp|frit|batata frita|Des frites, s'il vous plaît !|Batata frita, por favor!|
+bas|a|bá|baixo|La table est basse.|A mesa é baixa.|
+salon|m|sa-lôn|sala|On regarde un film dans le salon.|A gente vê um filme na sala.|
+nettoyer|v|né-tuá-iê|limpar|Je nettoie ma chambre.|Eu limpo o meu quarto.|
+tenir|v|te-nir|segurar|Tiens ma main.|Segura a minha mão.|“Tiens!” sozinho é “toma!” ou “olha só!”.
+roi|m|ruá|rei|Le roi est vieux.|O rei é velho.|
+demander|v|de-mã-dê|pedir, perguntar|Je peux demander ?|Posso perguntar?|Não é exigir! É só pedir.
+sorcière|f|sor-ci-ér|bruxa|La sorcière vole.|A bruxa voa.|
+siècle|m|si-é-cl|século|Un siècle d'histoire.|Um século de história.|
+possible|a|po-sí-bl|possível|C'est possible.|É possível.|
+mamie|f|ma-mi|vovó|Ma mamie fait un gâteau.|Minha vovó faz um bolo.|Vovô é “papi”.
+détester|v|dê-tés-tê|detestar|Je déteste les mensonges.|Eu detesto mentiras.|
+toit|m|tuá|telhado|Le chat est sur le toit.|O gato está no telhado.|Onde o Cat Noir passeia.
+choisir|v|chuá-zir|escolher|Je choisis le bleu.|Eu escolho o azul.|
+cou|m|cu|pescoço|J'ai mal au cou.|Estou com dor no pescoço.|Sem risadinhas, a língua é séria.
+neveu|m|ne-vö|sobrinho|Mon neveu est petit.|Meu sobrinho é pequeno.|Sobrinha é “nièce”: ni-és.
+avant|d|a-vã|antes|Avant de dormir, je lis.|Antes de dormir, eu leio.|
+poule|f|pul|galinha|La poule fait un œuf.|A galinha bota um ovo.|
+haut|a|ô|alto|Le mur est haut.|O muro é alto.|O H e o T são mudos: sobra só um ô.
+village|m|vi-láj|vila, aldeia|Un petit village.|Uma aldeia pequena.|
+jambon|m|jã-bôn|presunto|Un sandwich au jambon.|Um sanduíche de presunto.|
+billet|m|bi-ié|ingresso, passagem|Un billet pour Paris.|Uma passagem para Paris.|
+orange|f|o-rãj|laranja|Un jus d'orange frais.|Um suco de laranja fresco.|
+long|a|lôn|comprido|Un long voyage.|Uma viagem longa.|Feminino: “longue”, lôg.
+problème|m|pro-blém|problema|J'ai un problème.|Eu tenho um problema.|
+mouton|m|mu-tôn|ovelha, carneiro|Le mouton est blanc.|A ovelha é branca.|“Revenons à nos moutons” é “voltando ao assunto”.
+assez|d|a-sê|bastante, o suficiente|J'ai assez mangé.|Eu já comi o suficiente.|
+île|f|il|ilha|Une petite île.|Uma ilha pequena.|Mais um S escondido no ^: “isle”.
+bruit|m|brüí|barulho|Quel est ce bruit ?|Que barulho é esse?|
+habiter|v|a-bi-tê|morar|J'habite au Brésil.|Eu moro no Brasil.|
+pieuvre|f|pi-ö-vr|polvo|La pieuvre a huit bras.|O polvo tem oito braços.|
+bibliothèque|f|bi-bli-o-ték|biblioteca|La bibliothèque est calme.|A biblioteca é calma.|Livraria é “librairie”. Falso amigo!
+porter|v|por-tê|usar, carregar|Je porte un chapeau.|Eu uso um chapéu.|Roupa, em francês, a gente “porta”.
+sucré|a|sü-crê|doce|Ce thé est trop sucré.|Este chá está doce demais.|
+partir|v|par-tir|ir embora|Je pars demain.|Eu vou embora amanhã.|Não é quebrar em partes!
+mur|m|mür|parede, muro|Un mur bleu.|Uma parede azul.|
+amoureux|a|a-mu-rö|apaixonado|Il est amoureux.|Ele está apaixonado.|
+fermé|a|fer-mê|fechado|Le magasin est fermé.|A loja está fechada.|
+bon anniversaire|x|bo-na-ni-ver-sér|feliz aniversário|Bon anniversaire, mamie !|Feliz aniversário, vovó!|
+partout|d|par-tu|em todo lugar|Il y a du sable partout.|Tem areia em todo lugar.|
+queue|f|kö|rabo, fila|La queue du chat est longue.|O rabo do gato é comprido.|“Faire la queue” é ficar na fila: fazer o rabo!
+note|f|nót|nota|Une bonne note !|Uma nota boa!|
+bruyant|a|brüí-iã|barulhento|La rue est bruyante.|A rua é barulhenta.|
+douche|f|duch|chuveiro, banho|Je prends une douche.|Eu tomo um banho.|
+langage|m|lã-gáj|linguagem|Le langage des fleurs.|A linguagem das flores.|
+carotte|f|ca-rót|cenoura|Le lapin mange une carotte.|O coelho come uma cenoura.|
+choix|m|chuá|escolha|C'est un bon choix.|É uma boa escolha.|
+dessiner|v|dê-si-nê|desenhar|Je dessine un chat.|Eu desenho um gato.|
+copain|m|co-pẽ|amigo, namorado|C'est un copain.|É um amigo.|“Mon copain” costuma ser namorado. “Un copain” é só amigo.
+veste|f|vést|jaqueta|Ma veste est noire.|Minha jaqueta é preta.|
+éventail|m|ê-vã-tái|leque|Un éventail de plumes.|Um leque de penas.|É a arma do Miraculous do Pavão!
+se dépêcher|v|se dê-pé-chê|se apressar|Dépêche-toi !|Anda logo!|Toda mãe francesa diz isso.
+monter|v|môn-tê|subir|Je monte l'escalier.|Eu subo a escada.|
+cygne|m|sinh|cisne|Le cygne est élégant.|O cisne é elegante.|“Signe”, que é sinal, soa igualzinho.
+vraiment|d|vré-mã|de verdade, mesmo|Tu es vraiment drôle.|Você é engraçado mesmo.|
+ail|m|ái|alho|Un peu d'ail.|Um pouco de alho.|
+mouillé|a|mu-iê|molhado|Je suis tout mouillé !|Estou todo molhado!|Pesadelo de robô.
+réparer|v|rê-pa-rê|consertar|Je répare mon vélo.|Eu conserto a minha bicicleta.|Verbo importantíssimo para um robô.
+hibou|m|i-bu|coruja|Le hibou vit la nuit.|A coruja vive de noite.|
+midi|m|mi-di|meio-dia|On mange à midi.|A gente come ao meio-dia.|
+à tout à l'heure|x|a tu-ta-lör|até daqui a pouco|Salut, à tout à l'heure !|Tchau, até daqui a pouco!|Para quando vocês ainda se veem no mesmo dia.
+riche|a|rich|rico|Il est riche.|Ele é rico.|
+carte|f|cárt|mapa, cartão, carta de baralho|Où sommes-nous sur la carte ?|Onde estamos no mapa?|
+bouteille|f|bu-téi|garrafa|Une bouteille d'eau.|Uma garrafa de água.|
+expliquer|v|éks-pli-kê|explicar|Tu peux expliquer ?|Você pode explicar?|
+dauphin|m|dô-fẽ|golfinho|Le dauphin saute.|O golfinho pula.|
+donc|d|dônc|então, portanto|Je pense, donc je suis.|Penso, logo existo.|É do filósofo Descartes.
+payer|v|pé-iê|pagar|Je paie le café.|Eu pago o café.|
+terre|f|tér|terra|La Terre est ronde.|A Terra é redonda.|
+personne|d|per-són|ninguém|Il n'y a personne.|Não tem ninguém.|“Une personne” é uma pessoa. Sozinha, é ninguém!
+déjeuner|m|dê-jö-nê|almoço|Le déjeuner est prêt.|O almoço está pronto.|
+jeter|v|je-tê|jogar fora, lançar|Jette-le à la poubelle.|Joga isso na lixeira.|
+esprit|m|és-pri|espírito, mente|Un esprit curieux.|Uma mente curiosa.|
+tasse|f|tás|xícara|Une tasse de thé.|Uma xícara de chá.|
+contre|d|côn-tr|contra|Un match contre toi.|Uma partida contra você.|
+huile|f|üíl|óleo|De l'huile pour la salade.|Óleo para a salada.|Eu prefiro o de máquina.
+sage|a|sáj|comportado, sábio|Sois sage !|Se comporta!|
+épaule|f|ê-pôl|ombro|Le chat est sur mon épaule.|O gato está no meu ombro.|
+attention|x|a-tã-ci-ôn|cuidado|Attention à la marche !|Cuidado com o degrau!|
+ailleurs|d|a-iör|em outro lugar|Allons ailleurs.|Vamos para outro lugar.|
+bois|m|buá|madeira, bosque|Une table en bois.|Uma mesa de madeira.|
+voyager|v|vuá-ia-jê|viajar|J'aime voyager.|Eu gosto de viajar.|
+dur|a|dür|duro, difícil|C'est dur de se lever.|É difícil se levantar.|
+écureuil|m|ê-cü-röi|esquilo|L'écureuil mange une noix.|O esquilo come uma noz.|É uma das palavras mais difíceis de falar em francês. Coragem!
+château|m|cha-tô|castelo|Un château en France.|Um castelo na França.|Outro ^ com S: “castel”.
+méduse|f|mê-düz|água-viva|Attention à la méduse !|Cuidado com a água-viva!|É a Medusa, com cabelo de cobra e tudo.
+erreur|f|e-rör|erro|C'est mon erreur.|O erro foi meu.|Em francês, o erro é feminino.
+protéger|v|pro-tê-jê|proteger|Je vais te protéger.|Eu vou te proteger.|
+oreiller|m|o-ré-iê|travesseiro|Mon oreiller est doux.|Meu travesseiro é macio.|Tem “oreille”, orelha, dentro.
+début|m|dê-bü|começo|Au début, c'est difficile.|No começo, é difícil.|
+moustique|m|mus-tik|mosquito|Encore un moustique !|Mais um mosquito!|
+tard|d|tár|tarde|Il est tard.|Está tarde.|
+essayer|v|ê-sé-iê|tentar, experimentar|Je vais essayer.|Eu vou tentar.|
+herbe|f|érb|grama|L'herbe est verte.|A grama é verde.|
+sommeil|m|so-méi|sono|J'ai sommeil.|Estou com sono.|
+fourchette|f|fur-chét|garfo|Où est ma fourchette ?|Onde está o meu garfo?|
+dessin|m|dê-sẽ|desenho|Un joli dessin.|Um desenho bonito.|Desenho da TV é “dessin animé”.
+surpris|a|sür-pri|surpreso|Je suis surpris.|Eu estou surpreso.|
+enchanté|x|ã-chã-tê|prazer em conhecer|Enchanté, je m'appelle Adison.|Prazer, eu me chamo Adison.|Ao pé da letra, “encantado”. Que chique!
+mettre|v|mé-tr|pôr, vestir|Je mets mes chaussures.|Eu ponho os meus sapatos.|
+griffe|f|grif|garra|Le chat sort ses griffes.|O gato mostra as garras.|
+moins|d|mu-ẽ|menos|Moins de bruit !|Menos barulho!|
+quelque chose|d|kél-ke chôz|alguma coisa|Tu veux quelque chose ?|Você quer alguma coisa?|
+farine|f|fa-rín|farinha|La farine est blanche.|A farinha é branca.|
+plus|d|plü|mais|Je veux plus de gâteau.|Eu quero mais bolo.|Com sentido de “mais”, muita gente fala o S: plüs.
+sol|m|sól|chão|Le sol est propre.|O chão está limpo.|Parece o nosso sol, e é o chão. Falso amigo!
+fin|f|fẽ|fim|C'est la fin du film.|É o fim do filme.|Em francês, o fim é feminino.
+cassé|a|ca-sê|quebrado|Mon jouet est cassé.|Meu brinquedo está quebrado.|
+délicieux|a|dê-li-ci-ö|delicioso|C'est délicieux !|É delicioso!|
+construire|v|côns-trüír|construir|Il construit un robot.|Ele constrói um robô.|
+flûte|f|flüt|flauta|Elle joue de la flûte.|Ela toca flauta.|É a arma da Rena Rouge. E “flûte!” é um “droga!” educado.
+lourd|a|lur|pesado|Mon sac est trop lourd.|Minha bolsa está pesada demais.|
+tableau|m|ta-blô|quadro, lousa|Un tableau célèbre.|Um quadro famoso.|
+tant que|d|tã ke|enquanto|Tant que tu es là, je suis content.|Enquanto você está aqui, eu fico contente.|
+rond|a|rôn|redondo|La lune est ronde.|A lua é redonda.|
+escargot|m|és-car-gô|caracol|L'escargot est lent.|O caracol é lento.|E sim, eles comem.
+après|d|a-pré|depois|Après le film, on mange.|Depois do filme, a gente come.|
+préférer|v|prê-fê-rê|preferir|Je préfère le chocolat.|Eu prefiro chocolate.|
+noix de coco|f|nuá de co-cô|coco|L'eau de la noix de coco.|A água do coco.|
+montrer|v|môn-trê|mostrar|Montre-moi la photo.|Me mostra a foto.|
+oncle|m|ônc-l|tio|Mon oncle est drôle.|Meu tio é engraçado.|
+douleur|f|du-lör|dor|La douleur passe.|A dor passa.|
+même|a|mém|mesmo|On a le même âge.|A gente tem a mesma idade.|
+requin|m|re-kẽ|tubarão|J'ai peur du requin.|Eu tenho medo do tubarão.|
+loin|d|lu-ẽ|longe|C'est loin d'ici ?|É longe daqui?|
+confiture|f|côn-fi-tür|geleia|Du pain avec de la confiture.|Pão com geleia.|
+corps|m|cór|corpo|Le corps humain.|O corpo humano.|O P e o S são mudos.
+bouton|m|bu-tôn|botão, espinha|Appuie sur le bouton.|Aperta o botão.|
+chauve-souris|f|chôv su-ri|morcego|La chauve-souris dort le jour.|O morcego dorme de dia.|Ao pé da letra, “rato careca”!
+étrange|a|ê-trãj|esquisito|Quel rêve étrange !|Que sonho esquisito!|
+descendre|v|dê-sã-dr|descer|Je descends du bus.|Eu desço do ônibus.|
+patte|f|pát|pata|Le chien donne la patte.|O cachorro dá a pata.|
+entrer|v|ã-trê|entrar|Entre, c'est ouvert !|Entra, está aberto!|
+fantôme|m|fã-tôm|fantasma|Il y a un fantôme ici !|Tem um fantasma aqui!|
+règle|f|ré-gl|régua, regra|C'est la règle du jeu.|É a regra do jogo.|
+pendant|d|pã-dã|durante|Pendant la nuit, il neige.|Durante a noite, neva.|
+tante|f|tãt|tia|Ma tante habite ici.|Minha tia mora aqui.|
+minuit|m|mi-nüí|meia-noite|Il est minuit !|É meia-noite!|
+jouet|m|ju-é|brinquedo|Mon jouet préféré.|Meu brinquedo preferido.|
+bête|a|bét|bobo|C'est bête, mais je ris.|É bobo, mas eu rio.|Como nome, “une bête” é um bicho. É a Fera da Bela!
+fou|a|fu|louco|Tu es fou !|Você é louco!|Feminino: “folle”, fól.
+bonbon|m|bôn-bôn|bala, docinho|Tu veux un bonbon ?|Quer uma bala?|É “bom” duas vezes!
+faux|a|fô|falso|Vrai ou faux ?|Verdadeiro ou falso?|
+je t'aime|x|je tém|eu te amo|Je t'aime, maman.|Eu te amo, mamãe.|Sem “beaucoup”! Com ele, fica mais fraco: “gosto muito de você”.
+parfum|m|par-fẽ|perfume, sabor|Quel parfum de glace ?|Qual sabor de sorvete?|Em sorveteria, “parfum” é sabor.
+ciseaux|mp|si-zô|tesoura|Où sont les ciseaux ?|Onde está a tesoura?|Sempre no plural em francês.
+génial|a|jê-ni-al|genial, demais|C'est génial !|É demais!|É o elogio que os franceses mais usam.
+cacher|v|ca-chê|esconder|Il cache un secret.|Ele esconde um segredo.|Esconde-esconde é “cache-cache”!
+air|m|ér|ar|L'air est pur ici.|O ar é puro aqui.|
+couper|v|cu-pê|cortar|Je coupe le pain.|Eu corto o pão.|
+réussir|v|rê-ü-sir|conseguir, ter sucesso|Tu as réussi !|Você conseguiu!|
+moustache|f|mus-tách|bigode|Le chat a une moustache.|O gato tem bigode.|
+envoyer|v|ã-vuá-iê|enviar|Envoie-moi un message.|Me manda uma mensagem.|
+trésor|m|trê-zór|tesouro|Tu es mon trésor.|Você é meu tesouro.|
+surprise|f|sür-príz|surpresa|Surprise !|Surpresa!|
+large|a|lárj|largo|La rue est large.|A rua é larga.|Largo, e não grande!
+fer|m|fér|ferro|Un cœur de fer.|Um coração de ferro.|O meu é quase isso.
+collier|m|co-li-ê|colar|Un collier en or.|Um colar de ouro.|
+fée|f|fê|fada|Une fée bleue.|Uma fada azul.|
+se réveiller|v|se rê-vé-iê|acordar|Je me réveille à sept heures.|Eu acordo às sete.|
+pauvre|a|pô-vr|pobre|Pauvre petit chat !|Pobre gatinho!|
+rivière|f|ri-vi-ér|rio|La rivière est froide.|O rio está frio.|
+souvenir|m|suv-nir|lembrança|Un beau souvenir.|Uma lembrança bonita.|É de onde vem o nosso “suvenir”.
+âne|m|án|burro|L'âne est têtu.|O burro é teimoso.|
+paix|f|pé|paz|Je veux la paix.|Eu quero paz.|
+cinéma|m|si-nê-má|cinema|On va au cinéma ?|Vamos ao cinema?|
+poubelle|f|pu-bél|lixeira|C'est dans la poubelle.|Está na lixeira.|Vem do nome de um senhor de verdade, o Poubelle.
+promettre|v|pro-mé-tr|prometer|Je te promets.|Eu te prometo.|
+pas de problème|x|pá de pro-blém|sem problema|Pas de problème, mon ami.|Sem problema, meu amigo.|
+près|d|pré|perto|C'est tout près.|É pertinho.|Soa igual a “prêt”, pronto.
+idée|f|i-dê|ideia|Bonne idée !|Boa ideia!|
+épée|f|ê-pê|espada|Une épée en argent.|Uma espada de prata.|A da Kagami não larga dela.
+quelqu'un|d|kél-kẽ|alguém|Il y a quelqu'un ?|Tem alguém aí?|
+serviette|f|ser-vi-ét|toalha, guardanapo|Une serviette propre.|Uma toalha limpa.|
+chemin|m|che-mẽ|caminho|C'est le bon chemin.|É o caminho certo.|
+conduire|v|côn-düír|dirigir|Je ne sais pas conduire.|Eu não sei dirigir.|
+tant pis|x|tã pi|paciência, fazer o quê|Tant pis, on recommence.|Paciência, a gente recomeça.|Serve para quando deu errado e a vida segue.
+usine|f|ü-zín|fábrica|Il travaille à l'usine.|Ele trabalha na fábrica.|Eu nasci numa? Boa pergunta.
+quel dommage|x|kél do-máj|que pena|Quel dommage, il pleut.|Que pena, está chovendo.|
+curieux|a|cü-ri-ö|curioso|Je suis curieux.|Eu sou curioso.|
+cours|m|cur|aula, curso|J'ai cours le mercredi.|Eu tenho aula na quarta.|
+bonne chance|x|bon chãs|boa sorte|Bonne chance pour le jeu !|Boa sorte no jogo!|
+raconter|v|ra-côn-tê|contar uma história|Raconte-moi ta journée.|Me conta como foi o seu dia.|
+verre|m|vér|copo, vidro|Un verre de lait.|Um copo de leite.|“Vert”, “verre” e “ver” soam todos iguais.
+gant|m|gã|luva|Un gant rouge.|Uma luva vermelha.|
+voix|f|vuá|voz|Tu as une belle voix.|Você tem uma voz bonita.|
+bon courage|x|bôn cu-ráj|força, boa sorte nessa|Bon courage pour demain !|Força para amanhã!|Para quem vai enfrentar algo difícil.
+court|a|cur|curto|Un film court.|Um filme curto.|
+cerise|f|se-ríz|cereja|Une cerise rouge.|Uma cereja vermelha.|É de onde vem o nome da Cerise!
+ceinture|f|sẽ-tür|cinto|Mets ta ceinture !|Põe o cinto!|
+théâtre|m|tê-á-tr|teatro|Une pièce de théâtre.|Uma peça de teatro.|
+mari|m|ma-ri|marido|Son mari cuisine.|O marido dela cozinha.|
+liberté|f|li-ber-tê|liberdade|Vive la liberté !|Viva a liberdade!|O lema da França: liberté, égalité, fraternité.
+oignon|m|o-nhôn|cebola|L'oignon me fait pleurer.|A cebola me faz chorar.|O I não se fala. Pegadinha antiga!
+genou|m|je-nu|joelho|J'ai mal au genou.|Estou com dor no joelho.|
+devoir|m|de-vuár|dever, lição de casa|Je fais mes devoirs.|Eu faço a lição de casa.|
+poupée|f|pu-pê|boneca|Une petite poupée.|Uma bonequinha.|
+parfois|d|par-fuá|às vezes|Parfois, je chante.|Às vezes, eu canto.|
+tomate|f|to-mát|tomate|La tomate est rouge.|O tomate é vermelho.|
+arriver|v|a-ri-vê|chegar, acontecer|J'arrive !|Estou chegando!|“J'arrive” é o “já vou!”.
+ouvert|a|u-vér|aberto|La porte est ouverte.|A porta está aberta.|
+salé|a|sa-lê|salgado|La mer est salée.|O mar é salgado.|
+tranquille|a|trã-kil|tranquilo|Laisse-moi tranquille !|Me deixa em paz!|Outra exceção: o LL soa L.
+mouche|f|much|mosca|Il y a une mouche dans la soupe.|Tem uma mosca na sopa.|
+répondre|v|rê-pôn-dr|responder|Réponds-moi !|Me responde!|
+passer|v|pa-sê|passar|Le temps passe vite.|O tempo passa rápido.|
+fruit|m|früí|fruta|J'aime ce fruit.|Eu gosto desta fruta.|Em francês, é masculina.
+sauver|v|sô-vê|salvar|Ladybug sauve Paris.|A Ladybug salva Paris.|
+tant mieux|x|tã mi-ö|melhor assim, ainda bem|Tant mieux pour toi !|Melhor para você!|É o irmão feliz do “tant pis”.
+dernier|a|der-ni-ê|último|Le dernier épisode.|O último episódio.|
+énervé|a|ê-ner-vê|irritado|Pourquoi es-tu énervé ?|Por que você está irritado?|Parece “enervado”, e é mesmo.
+pastèque|f|pas-ték|melancia|La pastèque est fraîche.|A melancia está fresquinha.|
+bateau|m|ba-tô|barco|Le bateau est sur la Seine.|O barco está no Sena.|O do Luka chama Liberty.
+crêpe|f|crép|crepe, panqueca|Une crêpe au chocolat.|Um crepe de chocolate.|
+vrai|a|vré|verdadeiro|C'est vrai ?|É verdade?|
+chose|f|chôz|coisa|Une chose importante.|Uma coisa importante.|
+assiette|f|a-si-ét|prato|L'assiette est vide.|O prato está vazio.|
+important|a|ẽ-por-tã|importante|C'est important pour moi.|É importante para mim.|
+ça marche|x|sa march|fechado, combinado|Demain ? Ça marche !|Amanhã? Fechado!|
+entre|d|ã-tr|entre|Entre toi et moi.|Entre você e eu.|
+tôt|d|tô|cedo|Je me lève tôt.|Eu levanto cedo.|
+cousin|m|cu-zẽ|primo|Mon cousin joue bien.|Meu primo joga bem.|Prima é “cousine”: cu-zín.
+s'habiller|v|sa-bi-iê|se vestir|Je m'habille vite.|Eu me visto rápido.|
+canard|m|ca-nár|pato|Le canard nage bien.|O pato nada bem.|
+chaussette|f|chô-sét|meia|Où est mon autre chaussette ?|Onde está a minha outra meia?|Nem os franceses descobriram.
+recevoir|v|re-se-vuár|receber|J'ai reçu une lettre.|Eu recebi uma carta.|
+horloge|f|or-lój|relógio de parede|L'horloge est en retard.|O relógio está atrasado.|
+fièvre|f|fi-é-vr|febre|J'ai de la fièvre.|Eu estou com febre.|
+calme|a|cálm|calmo|Reste calme.|Fica calmo.|
+allons-y|x|a-lôn-zi|vamos lá|Allons-y, les amis !|Vamos lá, amigos!|O S acorda e vira Z: a-lôn-zi.
+doux|a|du|macio, suave|Un chat très doux.|Um gato muito macio.|Feminino: “douce”, dus.
+savon|m|sa-vôn|sabonete, sabão|Il n'y a plus de savon.|Acabou o sabonete.|
+léger|a|lê-jê|leve|Une plume légère.|Uma pena leve.|
+souvent|d|su-vã|muitas vezes|Je viens souvent ici.|Eu venho muito aqui.|
+poire|f|puár|pera|La poire est mûre.|A pera está madura.|
+espérer|v|és-pê-rê|ter esperança, esperar que|J'espère que oui.|Espero que sim.|Esperar o ônibus é “attendre”. Esperar que dê certo é “espérer”.
+pêche|f|péch|pêssego, pesca|Une pêche sucrée.|Um pêssego doce.|“Avoir la pêche” é estar cheio de energia.
+casser|v|ca-sê|quebrar|J'ai cassé un verre.|Eu quebrei um copo.|
+pull|m|pül|suéter|Un pull chaud.|Um suéter quente.|
+pierre|f|pi-ér|pedra|Une pierre dans l'eau.|Uma pedra na água.|Também é o nome Pedro: Pierre!
+compter|v|côn-tê|contar números|Je compte jusqu'à dix.|Eu conto até dez.|
+couverture|f|cu-ver-tür|cobertor, capa de livro|Une couverture chaude.|Um cobertor quente.|
+comme|d|cóm|como, igual a|Tu es comme moi.|Você é como eu.|
+ordre|m|ór-dr|ordem|En ordre, s'il te plaît.|Em ordem, por favor.|
+salle de bains|f|sál de bẽ|banheiro|Où est la salle de bains ?|Onde fica o banheiro?|
+autre|a|ô-tr|outro|Un autre jour.|Um outro dia.|
+reine|f|rén|rainha|La reine des abeilles.|A rainha das abelhas.|A Queen Bee concorda com essa frase.
+couleur|f|cu-lör|cor|Quelle est ta couleur préférée ?|Qual é a sua cor preferida?|
+intelligent|a|ẽ-te-li-jã|inteligente|Tu es intelligent.|Você é inteligente.|
+prince|m|prẽs|príncipe|Le prince danse.|O príncipe dança.|
+église|f|ê-glíz|igreja|L'église est ancienne.|A igreja é antiga.|
+goûter|m|gu-tê|lanche da tarde|C'est l'heure du goûter !|É hora do lanche!|Na França, criança tem lanche às quatro da tarde.
+seconde|f|se-gônd|segundo|Attends une seconde.|Espera um segundo.|O C soa como G!
+bientôt|d|bi-ẽ-tô|em breve|Je reviens bientôt.|Eu volto em breve.|
+or|m|ór|ouro|Une bague en or.|Um anel de ouro.|
+inquiet|a|ẽ-ki-é|preocupado|Ma mère est inquiète.|Minha mãe está preocupada.|
+ballon|m|ba-lôn|bola, balão|Le ballon est rouge.|O balão é vermelho.|Serve para bola de futebol e balão de festa.
+sortir|v|sor-tir|sair|On sort ce soir ?|A gente sai hoje à noite?|
+écharpe|f|ê-chárp|cachecol|Une écharpe bleue.|Um cachecol azul.|A Marinette fez um, e deu a maior confusão.
+sable|m|sá-bl|areia|Le sable est chaud.|A areia está quente.|Em francês, a areia é masculina.
+mentir|v|mã-tir|mentir|Ne mens pas !|Não minta!|
+escalier|m|és-ca-li-ê|escada|L'escalier est haut.|A escada é alta.|
+train|m|trẽ|trem|Le train part à midi.|O trem sai ao meio-dia.|
+répéter|v|rê-pê-tê|repetir|Vous pouvez répéter ?|O senhor pode repetir?|Outra frase que salva viagens.
+tapis|m|ta-pi|tapete|Le chat dort sur le tapis.|O gato dorme no tapete.|
+jupe|f|jüp|saia|Une jupe courte.|Uma saia curta.|
+cuillère|f|cüí-iér|colher|Une cuillère de miel.|Uma colher de mel.|
+rester|v|rés-tê|ficar|Reste avec moi.|Fica comigo.|Falso amigo: não é “restar”, é ficar.
+dehors|d|de-ór|lá fora|On joue dehors ?|Vamos brincar lá fora?|
+étagère|f|ê-ta-jér|prateleira|Un livre sur l'étagère.|Um livro na prateleira.|
+déjà|d|dê-já|já|Tu as déjà mangé ?|Você já comeu?|“Déjà vu” é “já visto”.
+lac|m|lác|lago|Un lac tranquille.|Um lago tranquilo.|
+jaloux|a|ja-lu|ciumento|Il est jaloux.|Ele é ciumento.|`, FR_A = `O som do R|O R francês sai da garganta, como quando a gente fala “carro” com vontade. Tenta: merci, rouge, robot.
 Letra que não se fala|No fim da palavra, quase sempre ficam mudos: D, P, S, T, X e Z. Chat é “chá”, beaucoup é “bô-cu”.
 Le e la|Tudo é masculino (le) ou feminino (la). Nem sempre combina com o português: a árvore é “le arbre”, que vira “l'arbre”.
 O L com vírgula|Antes de vogal, “le” e “la” perdem a letra: l'ami, l'école, l'eau. É só para a frase escorregar melhor.
@@ -9674,8 +9963,8 @@ Se apresentar|Je m'appelle..., j'ai ... ans, je viens du Brésil. Com três fras
 const Frances = (() => {
   const W = FR_T.split('\n').map(l => { const [w, c, p, s, f, t, d] = l.split('|'); return { w, c, p, s, f, t, d }; }), A = FR_A.split('\n').map(l => l.split('|')), porW = Object.fromEntries(W.map(x => [x.w, x]));
   const M = () => { const f = mem.fr && typeof mem.fr === 'object' ? mem.fr : (mem.fr = {}); f.n ||= 0; f.w ||= {}; return f; }, dia = n => new Date(maisDias(hj0(), n || 0)).toLocaleDateString('sv'), nk = s => semAc(s).replace(/œ/g, 'oe').replace(/[’']/g, "'").replace(/[?!.,]/g, '').replace(/\s+/g, ' ').trim();
-  const nome = x => /^[mf]p$/.test(x.c) ? 'les ' + x.w : /^[mf]$/.test(x.c) && x.w !== 'Noël' ? (/^[aeiouhœ]/.test(nk(x.w)) && x.w !== 'héros' ? "l'" + x.w : (x.c === 'm' ? 'le ' : 'la ') + x.w) : x.w, CL = { m: 'palavra masculina', f: 'palavra feminina', mp: 'masculina, sempre no plural', fp: 'feminina, sempre no plural', v: 'verbo', a: 'para descrever', n: 'número', x: 'para conversar', d: 'palavrinha de ligar' };
-  const hoje1 = () => { const f = M(); return f.d === dia() ? W[f.n - 1] : W[f.n]; }, vista = () => M().d === dia(), voltam = () => Object.entries(M().w).filter(([w, q]) => porW[w] && q[0] <= dia()).sort((a, b) => a[1][0] < b[1][0] ? -1 : 1).map(([w]) => porW[w]).slice(0, 10), vistas = () => W.slice(0, M().n), aula = n => n < 2 ? null : n <= 20 ? n % 2 ? null : A[n / 2 - 1] : (n - 20) % 11 ? null : A[9 + (n - 20) / 11];
+  const nome = x => /^[mf]p$/.test(x.c) ? 'les ' + x.w : /^[mf]$/.test(x.c) && x.w !== 'Noël' ? (/^[aeiouhœ]/.test(nk(x.w)) && !/^(héros|hérisson|hibou)$/.test(x.w) ? "l'" + x.w : (x.c === 'm' ? 'le ' : 'la ') + x.w) : x.w, CL = { m: 'palavra masculina', f: 'palavra feminina', mp: 'masculina, sempre no plural', fp: 'feminina, sempre no plural', v: 'verbo', a: 'para descrever', n: 'número', x: 'para conversar', d: 'palavrinha de ligar' };
+  const hoje1 = () => { const f = M(); return f.d === dia() && !f.q ? W[f.n - 1] : W[f.n]; }, vista = () => M().d === dia() && !M().q, quantas = () => { const f = M(); return f.d !== dia() ? 0 : f.x?.[0] === dia() ? f.x[1] : 1; }, POR_DIA = 3, voltam = () => Object.entries(M().w).filter(([w, q]) => porW[w] && q[0] <= dia()).sort((a, b) => a[1][0] < b[1][0] ? -1 : 1).map(([w]) => porW[w]).slice(0, 10), vistas = () => W.slice(0, M().n), aula = n => n < 2 ? null : n <= 20 ? n % 2 ? null : A[n / 2 - 1] : (n - 20) % 11 ? null : A[9 + (n - 20) / 11];
   // ---- voz francesa do aparelho, só quando a pessoa toca
   const temVoz = () => 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window, vozes = () => { try { return speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang)); } catch { return []; } }; if (temVoz()) { try { speechSynthesis.getVoices(); speechSynthesis.addEventListener?.('voiceschanged', () => {}); } catch {} }
   function fala2(t, lento, aviso) { if (!temVoz()) return; try { const todas = speechSynthesis.getVoices(), v = vozes(), u = new SpeechSynthesisUtterance(t); if (todas.length && !v.length) { aviso?.('Este aparelho não tem voz em francês. No iPhone: Ajustes, Acessibilidade, Conteúdo Falado, Vozes.'); return; } u.lang = 'fr-FR'; u.voice = v.find(q => /fr[-_]FR/i.test(q.lang) && /audrey|aur|thomas|marie|am[ée]lie|google/i.test(q.name)) || v.find(q => /fr[-_]FR/i.test(q.lang)) || v[0] || null; u.rate = lento ? .6 : .85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { aviso?.('Não consegui falar agora.'); } }
@@ -9693,11 +9982,12 @@ const Frances = (() => {
   function mostra2(t, tit, ...l) { onde = t; nota2.textContent = ''; H2.textContent = tit; VO.hidden = t === 'inicio'; F.replaceChildren(...l.filter(Boolean)); F.scrollTop = 0; }
   const primeiro = s => s.split(',')[0];
   function cartao(x, comAula) { const d = cria2('div', 'fr-c'), l = cria2('div', 'fr-l'), f = cria2('div', 'fr-f'); d.append(cria2('p', 'fr-w', nome(x)), cria2('small', '', 'Fala assim: ' + x.p + ' · ' + CL[x.c])); if (temVoz()) { l.append(ouve(nome(x), 'Ouvir'), ouve(nome(x), 'Devagar', true)); d.append(l); } d.append(cria2('p', 'fr-s', x.s)); f.append(cria2('b', '', x.f), cria2('span', '', x.t), ...(temVoz() ? [ouve(x.f)] : [])); d.append(f); const r = [d]; if (x.d) { const q = cria2('p', 'fr-d'); q.append(cria2('b', '', 'Dica'), x.d); r.push(q); } if (comAula) { const q = cria2('p', 'fr-d'); q.style.background = '#e3f0fd'; q.append(cria2('b', '', 'Aulinha: ' + comAula[0]), comAula[1]); r.push(q); } return r; }
-  function inicio() { const f = M(), x = hoje1(), v = voltam(), l = []; if (!x) l.push(cria2('p', 'fr-p', 'Uau! Vocês já viram as ' + W.length + ' palavras. Agora é só manter vivas as que voltam.')); else if (!vista()) { const d = cria2('div', 'fr-c'); d.append(cria2('small', '', f.n ? 'Palavra de hoje' : 'A sua primeira palavra'), cria2('p', 'fr-w', nome(x)), cria2('small', '', 'Fala assim: ' + x.p)); if (temVoz()) d.append(ouve(nome(x), 'Ouvir')); d.append(cria2('p', '', 'O que você acha que é? Chuta em voz alta!')); d.append(bt('Mostrar o que é', () => aprende(x), 'fr-g')); l.push(d); }
+  function inicio() { const f = M(), x = hoje1(), v = voltam(), l = []; if (!x) l.push(cria2('p', 'fr-p', 'Uau! Vocês já viram as ' + W.length + ' palavras. Agora é só manter vivas as que voltam.')); else if (!vista()) { const d = cria2('div', 'fr-c'); d.append(cria2('small', '', f.q && f.d === dia() ? 'Mais uma de hoje' : f.n ? 'Palavra de hoje' : 'A sua primeira palavra'), cria2('p', 'fr-w', nome(x)), cria2('small', '', 'Fala assim: ' + x.p)); if (temVoz()) d.append(ouve(nome(x), 'Ouvir')); d.append(cria2('p', '', 'O que você acha que é? Chuta em voz alta!')); d.append(bt('Mostrar o que é', () => aprende(x), 'fr-g')); l.push(d); }
     else { l.push(...cartao(x, aula(f.n))); l.push(bt(f.ok === dia() ? 'Mais um desafio' : 'Mini desafio', () => desafio(x), 'fr-g' + (f.ok === dia() ? ' b' : ''))); }
-    if (v.length) l.push(bt(v.length > 1 ? 'Você lembra destas ' + v.length + '?' : 'Você lembra desta aqui?', () => revisa(v, 0, 0), 'fr-g' + (vista() && f.ok !== dia() ? ' b' : ''))); else if (vista() && f.ok === dia()) l.push(cria2('p', 'fr-nota', x && W[f.n] ? 'Feito por hoje! Amanhã tem outra, e “' + x.w + '” volta em 7 dias para ver se você lembra.' : 'Feito por hoje!'));
+    if (v.length) l.push(bt(v.length > 1 ? 'Você lembra destas ' + v.length + '?' : 'Você lembra desta aqui?', () => revisa(v, 0, 0), 'fr-g' + (vista() && f.ok !== dia() ? ' b' : ''))); else if (vista() && f.ok === dia()) l.push(cria2('p', 'fr-nota', x && W[f.n] ? 'Desafio feito! Amanhã tem outra palavra, e “' + x.w + '” volta em 7 dias para ver se você lembra.' : 'Feito por hoje!'));
+    if (vista() && W[f.n]) { if (quantas() < POR_DIA) l.push(bt('Quero mais uma hoje', () => { f.q = 1; delete f.ok; guarda(); SOM.troca(); inicio(); }, 'fr-g b')); else l.push(cria2('p', 'fr-nota', 'Três hoje já está ótimo! Mais do que isso, elas começam a fugir da cabeça.')); }
     if (f.n) l.push(bt('Caderninho (' + f.n + (f.n > 1 ? ' palavras)' : ' palavra)'), caderno, 'fr-g b')); mostra2('inicio', 'Francês com ele', ...l); }
-  function aprende(x) { const f = M(); if (!vista()) { f.n++; f.d = dia(); f.w[x.w] = [dia(7), 0]; guarda(); } SOM.troca(); reage(sorte(['curioso', 'feliz', 'amou']), 3); if (Math.random() < .7) diz(sorte(['Ah! Eu ia dizer outra coisa.', nome(x) + '... ' + nome(x) + '... Decorei!', 'Já posso morar em Paris?', 'Fala comigo: ' + x.p + '!', 'Anotei no caderninho.'])); inicio(); }
+  function aprende(x) { const f = M(); if (!vista()) { f.x = [dia(), quantas() + 1]; f.n++; f.d = dia(); delete f.q; f.w[x.w] = [dia(7), 0]; guarda(); } SOM.troca(); reage(sorte(['curioso', 'feliz', 'amou']), 3); if (Math.random() < .7) diz(sorte(['Ah! Eu ia dizer outra coisa.', nome(x) + '... ' + nome(x) + '... Decorei!', 'Já posso morar em Paris?', 'Fala comigo: ' + x.p + '!', 'Anotei no caderninho.'])); inicio(); }
   // ---- perguntas: { p: pergunta, op: [[texto, certo]], ... }
   const mist = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]]; } return l; }, partes = s => s.split(',').map(q => nk(q)), igualS = (a, b) => partes(a.s).some(q => partes(b.s).includes(q));
   const outras = (x, n) => { const ba = W.slice(0, Math.max(60, M().n)).filter(y => y !== x && !igualS(x, y) && nk(y.w) !== nk(x.w)), g = c => /^[mf]/.test(c) ? 'n' : c, m = mist(ba.filter(y => g(y.c) === g(x.c))), r = mist(ba.filter(y => g(y.c) !== g(x.c))), l = []; for (const y of [...m, ...r]) { if (l.length >= n) break; if (!l.some(z => igualS(z, y))) l.push(y); } return l; };
@@ -10973,7 +11263,7 @@ if (!noClaude) {
     lido = c; b2.textContent = 'Confirmar troca'; b2.classList.add('forte'); conta2('Achei a cópia' + (c.data ? ' de ' + dataBr(c.data) : '') + (c.m.robo ? ', do ' + c.m.robo : '') + '. Ela vai trocar a memória de agora. Toque em "Confirmar troca" se for isso mesmo.'); some = setTimeout(() => { volta(); conta2(); }, 30000); };
 }
 // Sem internet: o sw.js guarda uma cópia do site no aparelho. A versão é a data da publicação
-const VERSAO = '26/12/2026, 18:49';
+const VERSAO = '26/12/2026, 19:16';
 if (!noClaude && location.protocol === 'https:') {
   const cx = cria2('div'), p = cria2('p', '', 'Guardando uma cópia dele neste aparelho...'), bt = cria2('button', 'bt', 'Buscar versão nova'), sw = navigator.serviceWorker, diga = t => p.textContent = t; bt.type = 'button'; bt.style.cssText = 'width:100%;margin-top:8px';
   cx.id = 'sem-net'; cx.append(cria2('b', '', 'Usar sem internet'), p, cria2('p', '', 'Versão de ' + VERSAO + '.'), bt); $('i-som').closest('label').before(cx);
