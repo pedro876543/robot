@@ -1056,7 +1056,7 @@ const VAZIAS = new Set('para pelo pela isso essa esse esta este aqui muito mais 
 // O modo improvisado: lê a mensagem, procura sinais e escolhe uma resposta. Nada sai do aparelho.
 // pensa(texto, m) devolve { t: resposta, h: humor do corpo, faz: ação, chips: sugestões, grave: tipo }
 const limpa = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9+\-*/x,.?! ]/g, ' ').replace(/\s+/g, ' ').trim();
-var maratFala = () => null, agendaFala = () => null; // o app troca por quem sabe ler e anotar compromissos
+var maratFala = () => null, francesFala = () => null, agendaFala = () => null; // o app troca por quem sabe ler e anotar compromissos
 var falaTempo = () => null; // o app troca por uma resposta com o tempo de verdade
 // ===== Miraculous: o que ele sabe =====
 // Pessoas (MGENTE_T), episódios (MEPS_T e MEPS6_T) e assuntos (MTERM_T). Para ampliar, acrescentar linhas nesses textos.
@@ -5557,7 +5557,7 @@ const Papo = (() => {
     if (c.espera) { const f = c.espera; c.espera = null; const r = f(s, bruto); if (r) return r; }
     if (!perg && /\b(assisti|vi|joguei|li|viajei|comi|fui|jantei|almocei|estudei|trabalhei|treinei|andei|fiz) (tudo )?sozinh[oa]\b/.test(s) && !/triste|chor|mal\b/.test(s)) return { t: um('sozf', ['Sozinho também é um programa. Ninguém rouba a pipoca. Você gosta assim ou queria companhia?', 'Você com você mesmo. Foi bom ou fez falta alguém?']), h: 'calmo' };
     if (c.fio && /^(ver|ler|jogar|ouvir)$/.test(c.fio.g) && !perg && s.split(' ').length < 7 && /^(eu )?(quase )?(me deu|fiquei com|deu|senti|me fez|chorei|morri de|me assustei|levei susto)\b.*(medo|susto|chor\w+|triste|pavor|nervos\w)?/.test(s) && /medo|susto|chor|triste|pavor|nervos|assust/.test(s)) { c.fio.n++; return { t: um('mexeu', ['Se mexeu com você, a história fez o trabalho dela. Qual cena foi?', 'Eu ia assistir por entre os dedos. Qual parte pegou mais?', 'Adoro e tenho raiva quando isso acontece. Em que momento foi?']), h: 'curioso', segue: 1 }; }
-    const G = maratFala(s, bruto) || agendaFala(s, bruto); if (G) { c.tema = ''; c.passo = 0; return { ...G, local: 1 }; }
+    const G = maratFala(s, bruto) || francesFala(s, bruto) || agendaFala(s, bruto); if (G) { c.tema = ''; c.passo = 0; return { ...G, local: 1 }; }
     const brinca = /desculpa (esfarrapada|criativa|maluca|boa|para)|(inventa|outra|cria) (uma )?desculpa/.test(s) || /^(eu )?(tenho|morro de|tinha) (muito )?medo (d[eoa]s? )?[\w-]+( [\w-]+)?( [\w-]+)?$/.test(s) && /bicho|ser|natureza|veiculo|genero|objeto|espaco|comida|doce|fruta|legume|cor|instrumento/.test((Saber.dentro(s) || Saber.acha(s.replace(/.*medo (d[eoa]s? )?/, '')))?.cat || ''), doi = !brinca && !perg && Object.keys(EMO).some(k => k !== 'alegria' && k !== 'tedio' && EMO[k][0].test(s));
     if (!doi || Mir.ctx() > 0 && !/(eu|me|meu|minha|estou|to|tou)/.test(s) || /episodio|temporada|miraculous|ladybug|cat ?noir|marinet/.test(s)) { const M = miraculous(s, bruto, perg, m); if (M) return M; }
     if (/^(nossa |nao |mas )*(voce |vc )?(nao (me )?entendeu( nada| direito)?|entendeu (tudo )?errado|nao (foi|era) (isso|o que)( que)?( eu)?( disse| falei| quis dizer| perguntei)?|(que )?resposta (nada a ver|errada|estranha|sem sentido)|nada a ver( isso| com)?.*|que isso tem a ver.*|(isso )?nao (tem|teve|fez) (nada a ver|sentido).*|nao respondeu( a minha pergunta| minha pergunta)?)$/.test(s.replace(/[?!. ]+$/, '')) && !denovo) { const u = c.antes; c.sg = null; c.fio = null; c.tema = ''; if (u) return { t: um('errei', ['Li errado, desculpa! Você falou: “' + semPonto(u) + '”. Me diz com outras palavras qual é a parte importante?', 'Ops, a minha antena pegou outra coisa. Voltando em “' + semPonto(u) + '”: o que você quis dizer?', 'Foi mal! Peguei uma palavra solta e corri com ela. Sobre “' + semPonto(u) + '”, o que eu perdi?']), h: 'calmo', chips: espera((x, b2) => /\?/.test(b2) ? null : (() => { const r = pensa1(b2, m); return r && !c.fraco ? { ...r, t: um('agora', ['Ah, agora sim! ', 'Entendi! ']) + r.t } : r; })()) }; return { t: 'Desculpa! Me fala de novo com outras palavras, que eu presto atenção na frase inteira.', h: 'calmo' }; }
@@ -6158,7 +6158,7 @@ function tickCorpo(dt, c) {
 }
 
 /* ---------- painéis e ajustes ---------- */
-function abre(id) { const doArmario = noArmario() && id !== 'p-roupas'; for (const p of ['p-roupas', 'p-ajustes', 'p-chat', 'p-humor', 'p-jogos', 'p-descanso', 'p-musica', 'p-agenda', 'p-marat', 'p-casa']) $(p).hidden = p !== id; fechaBarra(); menuConv(false); if (id) { saiModo(); paraCalma(); } rodada++; if (document.body.classList.contains('teclado')) { document.activeElement?.blur?.(); setTimeout(encaixa, 80); } mostraDock(!!id || !!modo); document.body.classList.toggle('chat', id === 'p-chat'); $('b-humor').hidden = !!id; if (id === 'p-ajustes') listaLembra(); if (id === 'p-agenda') { agModo = ''; $('ag-novo').replaceChildren(); $('ag-liga').replaceChildren(); desenhaAgenda(); leAgenda(); } if (id === 'p-humor') painelHumor(); if (id === 'p-casa') Lar.desenha(); if (id === 'p-musica') painelMusica(); if (dormindo && id === 'p-roupas') acorda(true); if (id === 'p-roupas') { clearTimeout(espera); desenhaGrade(); } if (doArmario) fimRoupas(id); mede(); }
+function abre(id) { const doArmario = noArmario() && id !== 'p-roupas'; for (const p of ['p-roupas', 'p-ajustes', 'p-chat', 'p-humor', 'p-jogos', 'p-descanso', 'p-musica', 'p-agenda', 'p-marat', 'p-frances', 'p-casa']) $(p).hidden = p !== id; fechaBarra(); menuConv(false); if (id) { saiModo(); paraCalma(); } rodada++; if (document.body.classList.contains('teclado')) { document.activeElement?.blur?.(); setTimeout(encaixa, 80); } mostraDock(!!id || !!modo); document.body.classList.toggle('chat', id === 'p-chat'); $('b-humor').hidden = !!id; if (id === 'p-ajustes') listaLembra(); if (id === 'p-agenda') { agModo = ''; $('ag-novo').replaceChildren(); $('ag-liga').replaceChildren(); desenhaAgenda(); leAgenda(); } if (id === 'p-humor') painelHumor(); if (id === 'p-casa') Lar.desenha(); if (id === 'p-musica') painelMusica(); if (dormindo && id === 'p-roupas') acorda(true); if (id === 'p-roupas') { clearTimeout(espera); desenhaGrade(); } if (doArmario) fimRoupas(id); mede(); }
 $('b-roupas').onclick = () => { ligaSom(); abre('p-roupas'); visto.add('roupa'); }; $('b-ajustes').onclick = () => { ligaSom(); abre('p-ajustes'); };
 document.querySelectorAll('[data-fecha]').forEach(b => b.onclick = () => { abre(''); if (jogando) birra(); }); addEventListener('keydown', e => { if (e.key === 'Escape') abre(''); });
 // Sem zoom: toques rápidos em sequência viram cliques normais, e a pinça é ignorada
@@ -6629,9 +6629,9 @@ const IC = { x: '<path d="M5 5l14 14M19 5 5 19"/>', o: '<circle cx="12" cy="12" 
 const svg = k => '<svg viewBox="0 0 24 24">' + IC[k] + '</svg>', JOGOS = { gol: ['Pênaltis', 'bola'], basq: ['Basquete', 'cesta'], boli: ['Boliche', 'pino'], ping: ['Tênis de mesa', 'raquete'], corre: ['Corrida', 'corre'], esconde: ['Esconde-esconde', 'olho'], mestre: ['Mestre mandou', 'coroa'], desenho: ['Desenho', 'lapis'], musica: ['Música e dança', 'nota'], velha: ['Jogo da velha', 'grade'], jkp: ['Pedra, papel, tesoura', 'tesoura'], memoria: ['Memória', 'cartas'], luzes: ['Siga as luzes', 'luz'] };
 let rodada = 0; const vez2 = (ms, f) => { const k = rodada; setTimeout(() => { if (k === rodada && !$('p-jogos').hidden) f(); }, ms); };
 const tela2 = (...n) => $('j-tela').replaceChildren(...n), cria2 = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }, status = cria2('p', 'j-status'), placarJ = cria2('p', 'j-placar');
-function abreJogo(k) { ligaSom(); if (/^marat/.test(k || '')) return Marat.abre(k.slice(6)); if (k) { jogando = false; if (humor?.n === 'birra') { humor = null; diz(sorte(['Oba, vamos de novo!', 'Agora sim! Desemburrei.'])); } } if (['velha', 'jkp', 'memoria', 'luzes'].includes(k)) viveu('mesa'); if (k === 'piquenique' || ESP[k]) return entraModo(k); if (k.startsWith('musica')) { const i = k.split(':')[1]; const q = i && todas().find(m => m.id === k.slice(7)); return q ? tocaMusica(q) : abre('p-musica'); } saiModo(); if ($('p-jogos').hidden) abre('p-jogos'); rodada++; $('j-titulo').textContent = k ? JOGOS[k][0] : 'Jogar com ele'; $('b-j-volta').hidden = !k; jogoAtual = k; ({ velha, jkp, memoria, luzes, desenho }[k] || menuJogos)(); }
+function abreJogo(k) { ligaSom(); if (/^marat/.test(k || '')) return Marat.abre(k.slice(6)); if (k === 'frances') return Frances.abre(); if (k) { jogando = false; if (humor?.n === 'birra') { humor = null; diz(sorte(['Oba, vamos de novo!', 'Agora sim! Desemburrei.'])); } } if (['velha', 'jkp', 'memoria', 'luzes'].includes(k)) viveu('mesa'); if (k === 'piquenique' || ESP[k]) return entraModo(k); if (k.startsWith('musica')) { const i = k.split(':')[1]; const q = i && todas().find(m => m.id === k.slice(7)); return q ? tocaMusica(q) : abre('p-musica'); } saiModo(); if ($('p-jogos').hidden) abre('p-jogos'); rodada++; $('j-titulo').textContent = k ? JOGOS[k][0] : 'Jogar com ele'; $('b-j-volta').hidden = !k; jogoAtual = k; ({ velha, jkp, memoria, luzes, desenho }[k] || menuJogos)(); }
 function menuJogos() {
-  const g = cria2('div', 'j-menu'), J = mem.jogos; const parte = x => g.append(cria2('b', 'j-parte', x)); parte('Rapidinhas no morro'); for (const k of [...Object.keys(JUNTOS), ...Object.keys(JOGOS).filter(q => !JUNTOS[q] && q !== 'musica')]) { if (k === 'gol') parte('Jogos'); const b = cria2('button'), d = cria2('small', '', JUNTOS[k] ? k === 'estrelas' && mem.ceu?.length ? mem.ceu.length + ' de 8 no céu' : recJ(k) ? 'Recorde: ' + recJ(k) + ' ' + JUNTOS[k][2] : JUNTOS[k][3] : k === 'luzes' ? 'Recorde: ' + J.luzes.rec : k === 'esconde' ? (J.esconde.rec ? 'Recorde: ' + J.esconde.rec + ' estrelas' : 'Onde ele está?') : k === 'mestre' ? (J.mestre.rec ? 'Recorde: ' + J.mestre.rec : 'Cuidado com a pegadinha') : k === 'desenho' ? 'Ele tenta copiar' : k === 'corre' ? (J.corre.rec ? 'Recorde: ' + J.corre.rec + ' m' : 'Pula e desvia') : J[k].v + J[k].d + J[k].e ? 'Você ' + J[k].v + ' × ' + J[k].d + ' ele' : 'Ainda não jogamos'); b.innerHTML = svg(JOGOS[k][1]); b.append(cria2('span', '', JOGOS[k][0]), d); b.onclick = () => abreJogo(k); g.append(b); } const mu = cria2('button'), mt = cria2('span', '', 'Música e dança'); mu.id = 'b-musica2'; mu.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500V5.200L19.500 3v12.300" fill="none" stroke="#1b2440" stroke-width="1.800" stroke-linejoin="round"/><path d="M9 5.200 19.500 3v3.400L9 8.600z" fill="#1f7fd0" stroke="#1b2440" stroke-width="1.200"/><ellipse cx="6.300" cy="17.800" rx="3.200" ry="2.500" fill="#1f7fd0" stroke="#1b2440" stroke-width="1.200"/><ellipse cx="16.800" cy="15.600" rx="3.200" ry="2.500" fill="#1f7fd0" stroke="#1b2440" stroke-width="1.200"/></svg>'; mt.style.display = 'grid'; mt.append(cria2('small', '', 'Cada uma com a sua dança')); mu.append(mt); mu.onclick = () => abreJogo('musica'); g.prepend(Series.botao(), Marat.botao(), mu, Diario.botao());
+  const g = cria2('div', 'j-menu'), J = mem.jogos; const parte = x => g.append(cria2('b', 'j-parte', x)); parte('Rapidinhas no morro'); for (const k of [...Object.keys(JUNTOS), ...Object.keys(JOGOS).filter(q => !JUNTOS[q] && q !== 'musica')]) { if (k === 'gol') parte('Jogos'); const b = cria2('button'), d = cria2('small', '', JUNTOS[k] ? k === 'estrelas' && mem.ceu?.length ? mem.ceu.length + ' de 8 no céu' : recJ(k) ? 'Recorde: ' + recJ(k) + ' ' + JUNTOS[k][2] : JUNTOS[k][3] : k === 'luzes' ? 'Recorde: ' + J.luzes.rec : k === 'esconde' ? (J.esconde.rec ? 'Recorde: ' + J.esconde.rec + ' estrelas' : 'Onde ele está?') : k === 'mestre' ? (J.mestre.rec ? 'Recorde: ' + J.mestre.rec : 'Cuidado com a pegadinha') : k === 'desenho' ? 'Ele tenta copiar' : k === 'corre' ? (J.corre.rec ? 'Recorde: ' + J.corre.rec + ' m' : 'Pula e desvia') : J[k].v + J[k].d + J[k].e ? 'Você ' + J[k].v + ' × ' + J[k].d + ' ele' : 'Ainda não jogamos'); b.innerHTML = svg(JOGOS[k][1]); b.append(cria2('span', '', JOGOS[k][0]), d); b.onclick = () => abreJogo(k); g.append(b); } const mu = cria2('button'), mt = cria2('span', '', 'Música e dança'); mu.id = 'b-musica2'; mu.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500V5.200L19.500 3v12.300" fill="none" stroke="#1b2440" stroke-width="1.800" stroke-linejoin="round"/><path d="M9 5.200 19.500 3v3.400L9 8.600z" fill="#1f7fd0" stroke="#1b2440" stroke-width="1.200"/><ellipse cx="6.300" cy="17.800" rx="3.200" ry="2.500" fill="#1f7fd0" stroke="#1b2440" stroke-width="1.200"/><ellipse cx="16.800" cy="15.600" rx="3.200" ry="2.500" fill="#1f7fd0" stroke="#1b2440" stroke-width="1.200"/></svg>'; mt.style.display = 'grid'; mt.append(cria2('small', '', 'Cada uma com a sua dança')); mu.append(mt); mu.onclick = () => abreJogo('musica'); g.prepend(Series.botao(), Marat.botao(), Frances.botao(), mu, Diario.botao());
   const s = cria2('div', 'seg'); s.id = 'seg-nivel'; tela2(g, cria2('b', '', 'Como ele joga'), s); segmento('seg-nivel', [[0, 'Fácil'], [1, 'Médio'], [2, 'Difícil']], () => mem.jogos.nivel, k => { mem.jogos.nivel = k; guarda(); reage('orgulho', 1.600); });
 }
 function fimJogo(j, r, f) { jogando = false; conta(j, r); placarJ.textContent = fraseP(mem.jogos[j]); const M = { v: ['orgulho', 'perdi'], d: ['danca', 'ganhei'], e: ['curioso', 'empate'] }[r]; reage(M[0], 2.800); diz(sorte(COMENTA[M[1]])); if (r === 'v') { SOM.amei(); chuva('estr', 8); } status.textContent = { v: 'Você ganhou!', d: 'Ele ganhou!', e: 'Deu empate!' }[r]; evento('bola'); if (f) { const b = cria2('button', 'bt', 'Jogar de novo'); b.onclick = f; $('j-tela').append(b); } }
@@ -8909,7 +8909,7 @@ function mostraBau() { const cx = $('presentes'); if (!cx) return; const p = mem
 /* ---------- O momento chama: clima, hora, recorde de ontem ---------- */
 const jaChamou = new Set();
 function chamado() { // [chave, fala, jogo, botão] do que combina com agora
-  const l = [], p = pl0(), u = mem.ultJ, põe = (...a) => jaChamou.has(a[0]) || l.push(a), mrt = Marat.convite(); if (mrt) põe(...mrt, 'marat', 'Ver onde parei'); if (['garoa', 'chuva', 'tempestade'].includes(cl.tipo)) põe('chuva', sorte(['Está chovendo! Isso quer dizer uma coisa: poça!', 'Bota de chuva eu não tenho, mas vontade de pular poça, sim!']), 'poca', 'Pular poça'); if (['parcial', 'nublado'].includes(cl.tipo) && hora !== 'noite') põe('nuvem', 'Olha essas nuvens! Aquela ali parece um... vem ver!', 'nuvens', 'Ver as nuvens'); if (cl.vento && hora !== 'noite') põe('vento', 'Com esse vento, a pipa sobe sozinha!', 'pipa', 'Soltar pipa'); if (hora === 'noite' && ['limpo', 'parcial'].includes(cl.tipo)) põe('noite', sorte(['O céu está limpinho! Vamos procurar um desenho nas estrelas?', 'Tem ' + (8 - (mem.ceu?.length || 0) || 'umas') + ' constelações esperando a gente lá em cima.']), 'estrelas', 'Ligar estrelas'); if (cl.calor) põe('calor', 'Que calor! Isso pede um sorvete no morro.', 'piquenique', 'Fazer lanche');
+  const l = [], p = pl0(), u = mem.ultJ, põe = (...a) => jaChamou.has(a[0]) || l.push(a), mrt = Marat.convite(); const frt = Frances.convite(); if (frt) põe(...frt, 'frances', 'Ver a palavra'); if (mrt) põe(...mrt, 'marat', 'Ver onde parei'); if (['garoa', 'chuva', 'tempestade'].includes(cl.tipo)) põe('chuva', sorte(['Está chovendo! Isso quer dizer uma coisa: poça!', 'Bota de chuva eu não tenho, mas vontade de pular poça, sim!']), 'poca', 'Pular poça'); if (['parcial', 'nublado'].includes(cl.tipo) && hora !== 'noite') põe('nuvem', 'Olha essas nuvens! Aquela ali parece um... vem ver!', 'nuvens', 'Ver as nuvens'); if (cl.vento && hora !== 'noite') põe('vento', 'Com esse vento, a pipa sobe sozinha!', 'pipa', 'Soltar pipa'); if (hora === 'noite' && ['limpo', 'parcial'].includes(cl.tipo)) põe('noite', sorte(['O céu está limpinho! Vamos procurar um desenho nas estrelas?', 'Tem ' + (8 - (mem.ceu?.length || 0) || 'umas') + ' constelações esperando a gente lá em cima.']), 'estrelas', 'Ligar estrelas'); if (cl.calor) põe('calor', 'Que calor! Isso pede um sorvete no morro.', 'piquenique', 'Fazer lanche');
   if (u && u.d !== hoje() && u.v && JUNTOS[u.k]?.[2]) põe('ontem', 'Da última vez você fez ' + u.v + ' ' + JUNTOS[u.k][2] + '. Duvido fazer ' + (u.v + 1) + '!', u.k, 'Duvida, é?'); if (murcha(p)) põe('murcha', 'A nossa plantinha está murcha... Segura o dedo nela para regar?'); else if (p.e === 6) põe('flor', 'A flor está pronta para colher! Toca nela.'); else if (sede(p)) põe('sede', 'A plantinha está com sede. Segura o dedo nela!'); if (!l.length) { const k = sorte(['bolhas', 'malabares', 'torre', ...(hora === 'noite' ? ['estrelas'] : ['pipa', 'nuvens'])]); põe('qualquer', sorte(['Estou com vontade de brincar! Que tal?', 'Já fiz tudo que tinha para fazer: nada. Vamos brincar?', 'Escolhi uma brincadeira para a gente. Topa?']), k, JOGOS[k][0]); } return l;
 }
 function chamaAgora() { const l = chamado(); if (!l.length) return false; const [k, f, j, b] = l[Math.random() * Math.min(2, l.length) | 0]; jaChamou.add(k); j ? chamaJ(f, j, b) : diz(f); return true; }
@@ -9212,6 +9212,524 @@ const Marat = (() => {
   return { L, abre: abreM, desenha: () => { tela = tela || ''; desenha(); }, botao, convite: convite2, fala, PRONTAS, pronta, anda, ritmo, poe, vai, atualiza, tela: () => tela };
 })();
 maratFala = (s, b) => Marat.fala(s, b);
+/* ---------- Francês com ele: uma palavra por dia, que volta depois de 7 dias ----------
+   FR_T: palavra|classe (m, f, a, v, d, n, x)|como se fala|significado|frase|tradução|dica. A ordem é a dos dias: palavra nova entra só no FIM.
+   mem.fr = { n: quantas já vieram, d: dia da última, ok: dia do último desafio, w: { palavra: [dia em que volta, etapa] } }. Etapas: 0 = 7 dias, 1 = 30, 2 = 90, 3 = 180. */
+const FR_T = `bonjour|x|bon-jur|bom dia, olá|Bonjour, ça va ?|Bom dia, tudo bem?|Serve o dia inteiro, até escurecer. Depois vira “bonsoir”.
+merci|x|mer-si|obrigado, obrigada|Merci beaucoup !|Muito obrigado!|É igual para homem e mulher. “Beaucoup” quer dizer “muito”.
+coccinelle|f|cok-si-nél|joaninha|La coccinelle est rouge.|A joaninha é vermelha.|Agora você sabe de onde vem o nome dos fãs da Ladybug por lá!
+chat|m|chá|gato|Le chat est noir.|O gato é preto.|O T do fim não se fala. Por isso o Cat Noir é “Chat Noir”: chá nuár.
+salut|x|sa-lü|oi, tchau|Salut, Marie !|Oi, Marie!|Só com amigos. Serve para chegar e para ir embora.
+papillon|m|pa-pi-iôn|borboleta|Le papillon est bleu.|A borboleta é azul.|Aqui os dois L têm som de I.
+oui|x|uí|sim|Oui, merci.|Sim, obrigado.|Entre amigos, muita gente diz “ouais”, que soa “ué”.
+non|x|nôn|não|Non, merci.|Não, obrigado.|Dito com “merci”, fica educado.
+robot|m|ro-bô|robô|Mon robot est bleu.|Meu robô é azul.|Olha eu aí! O T fica quietinho.
+s'il vous plaît|x|sil-vu-plé|por favor|Un café, s'il vous plaît.|Um café, por favor.|Com amigos, use “s'il te plaît”: sil-te-plé.
+ami|m|a-mi|amigo|C'est mon ami.|É meu amigo.|Amiga é “amie”, com o mesmo som.
+paon|m|pã|pavão|Le paon est beau.|O pavão é bonito.|Quase ninguém acerta de primeira: o O não se fala.
+pain|m|pẽ|pão|J'aime le pain.|Eu gosto de pão.|“Ain” soa como o nosso “ẽ”, pelo nariz.
+eau|f|ô|água|Un verre d'eau, s'il vous plaît.|Um copo de água, por favor.|Três letras para um som só: ô!
+au revoir|x|ô re-vuár|tchau, até logo|Au revoir, à demain !|Tchau, até amanhã!|Ao pé da letra, é “até se rever”.
+amour|m|a-mur|amor|L'amour est beau.|O amor é bonito.|
+rouge|a|ruj|vermelho|Une pomme rouge.|Uma maçã vermelha.|A cor vem depois do nome, igual ao português.
+bleu|a|blö|azul|Le ciel est bleu.|O céu é azul.|Para o Ö: faça boca de O e tente falar Ê.
+noir|a|nuár|preto|Un café noir.|Um café preto.|“Oi” em francês soa “uá”.
+vert|a|vér|verde|Le thé vert.|O chá verde.|
+blanc|a|blã|branco|Un chat blanc.|Um gato branco.|No feminino é “blanche”: blãch. Lembra do Cat Blanc!
+maison|f|mé-zôn|casa|Ma maison est petite.|Minha casa é pequena.|S entre vogais tem som de Z, igual ao nosso.
+famille|f|fa-míi|família|J'aime ma famille.|Eu amo a minha família.|
+mère|f|mér|mãe|Ma mère est gentille.|Minha mãe é gentil.|Mamãe é “maman”: ma-mã.
+père|m|pér|pai|Mon père cuisine.|Meu pai cozinha.|Papai é “papa”, sem o til.
+frère|m|frér|irmão|Mon frère est grand.|Meu irmão é alto.|
+sœur|f|sör|irmã|J'ai une sœur.|Eu tenho uma irmã.|Esse Œ é um O e um E colados.
+fromage|m|fro-máj|queijo|J'adore le fromage !|Eu adoro queijo!|O Plagg aprova essa palavra.
+fleur|f|flör|flor|Une fleur rouge.|Uma flor vermelha.|
+soleil|m|so-léi|sol|Le soleil brille.|O sol brilha.|
+lune|f|lün|lua|La lune est belle.|A lua é bonita.|Para o Ü: boca de U, língua de I.
+étoile|f|ê-tuál|estrela|Une étoile dans le ciel.|Uma estrela no céu.|
+gardien|m|gar-di-ẽ|guardião|Le gardien des Miraculous.|O guardião dos Miraculous.|
+propre|a|pró-pr|limpo|Ma chambre est propre.|Meu quarto está limpo.|
+oreille|f|o-réi|orelha|Une grande oreille.|Uma orelha grande.|
+tortue|f|tor-tü|tartaruga|La tortue est lente.|A tartaruga é lenta.|
+pays|m|pê-i|país|Mon pays est grand.|Meu país é grande.|
+manger|v|mã-jê|comer|On mange quoi ?|A gente come o quê?|
+nuage|m|nü-áj|nuvem|Un petit nuage.|Uma nuvenzinha.|
+sept|n|sét|sete|Sept jours.|Sete dias.|O P é mudo.
+bague|f|bág|anel|Une bague en argent.|Um anel de prata.|A joia do Cat Noir.
+pouvoir|v|pu-vuár|poder|Je peux entrer ?|Posso entrar?|Também é o nome: “un pouvoir” é um superpoder.
+sel|m|sél|sal|Passe-moi le sel.|Me passa o sal.|
+histoire|f|is-tuár|história|Raconte-moi une histoire.|Me conta uma história.|
+pourquoi|d|pur-cuá|por que|Pourquoi pas ?|Por que não?|São duas palavras grudadas: “pour”, para, e “quoi”, quê.
+peur|f|pör|medo|J'ai peur du noir.|Eu tenho medo do escuro.|
+comprendre|v|com-prã-dr|entender|Je ne comprends pas.|Eu não entendo.|Decora essa: salva qualquer conversa.
+chocolat|m|cho-co-lá|chocolate|Le chocolat chaud.|O chocolate quente.|
+bon week-end|x|bôn ui-kénd|bom fim de semana|Bon week-end à tous !|Bom fim de semana a todos!|
+éléphant|m|ê-lê-fã|elefante|Un éléphant gris.|Um elefante cinza.|
+ouvrir|v|u-vrir|abrir|Ouvre la porte !|Abre a porta!|
+chambre|f|chã-br|quarto|Ma chambre est bleue.|Meu quarto é azul.|
+bougie|f|bu-ji|vela|Souffle les bougies !|Assopra as velas!|
+chanter|v|chã-tê|cantar|Elle chante bien.|Ela canta bem.|
+deux|n|dö|dois|Deux croissants, s'il vous plaît.|Dois croissants, por favor.|
+vêtement|m|vét-mã|roupa|Un vêtement chaud.|Uma roupa quente.|
+bus|m|büs|ônibus|Le bus arrive.|O ônibus está chegando.|
+chez|d|chê|na casa de|Je suis chez moi.|Eu estou na minha casa.|O português não tem uma palavra só para isso.
+gris|a|gri|cinza|Un ciel gris.|Um céu cinza.|
+soupe|f|sup|sopa|La soupe est chaude.|A sopa está quente.|
+sur|d|sür|em cima de|Le livre est sur la table.|O livro está em cima da mesa.|
+heure|f|ör|hora|Quelle heure est-il ?|Que horas são?|
+dormir|v|dor-mir|dormir|Je dors tard.|Eu durmo tarde.|
+lampe|f|lãp|luminária|Allume la lampe.|Acende a luminária.|
+chance|f|chãs|sorte|Bonne chance !|Boa sorte!|Não é “chance”, é “sorte”. Falso amigo!
+ciel|m|si-él|céu|Le ciel est gris.|O céu está cinza.|
+travailler|v|tra-va-iê|trabalhar|Je travaille le matin.|Eu trabalho de manhã.|
+lettre|f|lé-tr|carta, letra|Une lettre d'amour.|Uma carta de amor.|
+citron|m|si-trôn|limão|Un citron vert.|Um limão verde.|
+mal|d|mal|mal|J'ai mal dormi.|Eu dormi mal.|
+printemps|m|prẽ-tã|primavera|Le printemps arrive.|A primavera está chegando.|Em francês, é masculina.
+aller|v|a-lê|ir|Je vais à Paris.|Eu vou a Paris.|Je vais, tu vas, il va. É o verbo do “ça va ?”.
+neige|f|néj|neve|La neige est blanche.|A neve é branca.|
+ensemble|d|ã-sã-bl|juntos|On apprend ensemble.|A gente aprende junto.|
+pour|d|pur|para|C'est pour toi.|É para você.|
+venir|v|ve-nir|vir|Tu viens avec moi ?|Você vem comigo?|
+pharmacie|f|far-ma-ci|farmácia|Où est la pharmacie ?|Onde fica a farmácia?|
+croissant|m|cruá-sã|croissant|Un croissant, s'il vous plaît.|Um croissant, por favor.|Quer dizer “crescente”, por causa da lua.
+faible|a|fé-bl|fraco|Je me sens faible.|Eu me sinto fraco.|
+parapluie|m|pa-ra-plüí|guarda-chuva|Prends ton parapluie.|Pega o seu guarda-chuva.|A cena mais bonita de Miraculous tem um.
+sous|d|su|embaixo de|Le chien est sous le lit.|O cachorro está embaixo da cama.|“Sur” é em cima, “sous” é embaixo. Uma letrinha muda tudo!
+jardin|m|jar-dẽ|jardim|Le jardin est joli.|O jardim é bonito.|
+santé|f|sã-tê|saúde|La santé d'abord.|A saúde em primeiro lugar.|Também é o que se diz no brinde!
+joli|a|jo-li|bonitinho, bonito|C'est joli !|Que bonito!|
+cheval|m|che-val|cavalo|Le cheval est rapide.|O cavalo é rápido.|No plural vira “chevaux”: che-vô.
+pied|m|pi-ê|pé|J'ai mal au pied.|Estou com dor no pé.|
+lundi|m|lẽ-di|segunda-feira|Je travaille lundi.|Eu trabalho segunda.|É o dia da lua!
+malade|a|ma-lád|doente|Il est malade.|Ele está doente.|
+devant|d|de-vã|na frente de|Il est devant la porte.|Ele está na frente da porta.|
+table|f|tá-bl|mesa|À table !|Está na mesa!|
+serpent|m|ser-pã|cobra|Le serpent est vert.|A cobra é verde.|
+sac|m|sác|bolsa, mochila|Mon sac est lourd.|Minha bolsa está pesada.|
+gentil|a|jã-ti|gentil|Tu es très gentil.|Você é muito gentil.|O L é mudo. No feminino, “gentille”: jã-tíi.
+ananas|m|a-na-nás|abacaxi|Un ananas mûr.|Um abacaxi maduro.|
+homme|m|om|homem|Un homme grand.|Um homem alto.|
+fourmi|f|fur-mi|formiga|La fourmi travaille.|A formiga trabalha.|
+timide|a|ti-mid|tímido|Il est un peu timide.|Ele é um pouco tímido.|
+joie|f|juá|alegria|Quelle joie !|Que alegria!|
+ville|f|vil|cidade|J'aime cette ville.|Eu gosto desta cidade.|Aqui os dois L soam L mesmo. Exceção!
+croire|v|cruár|acreditar|Je te crois.|Eu acredito em você.|
+trois|n|truá|três|Un, deux, trois !|Um, dois, três!|
+pardon|x|par-dôn|desculpa|Oh, pardon !|Ah, desculpa!|
+café|m|ca-fê|café|Je bois un café.|Eu tomo um café.|
+photo|f|fo-tô|foto|On fait une photo ?|Vamos tirar uma foto?|
+regarder|v|re-gar-dê|olhar, assistir|Je regarde une série.|Eu assisto a uma série.|
+parce que|d|par-ce-ke|porque|Parce que je t'aime.|Porque eu te amo.|Responde “pourquoi”.
+faim|f|fẽ|fome|J'ai faim !|Estou com fome!|Em francês a gente “tem” fome.
+espoir|m|és-puár|esperança|Il y a de l'espoir.|Há esperança.|
+cuisiner|v|cüí-zi-nê|cozinhar|J'aime cuisiner.|Eu gosto de cozinhar.|
+tout|d|tu|tudo, todo|C'est tout ?|É só isso?|O T do fim some.
+toujours|d|tu-jur|sempre|Je t'aime toujours.|Eu te amo sempre.|
+professeur|m|pro-fe-sör|professor|Le professeur parle.|O professor fala.|Encurtado, vira “prof”.
+beau|a|bô|bonito|Il fait beau.|O tempo está bonito.|Feminino: “belle”, bél.
+mensonge|m|mã-sônj|mentira|C'est un mensonge !|É mentira!|E esse é o da Kagami.
+pomme|f|pom|maçã|La pomme est rouge.|A maçã é vermelha.|Batata é “pomme de terre”: maçã da terra!
+peu|d|pö|pouco|Je mange peu.|Eu como pouco.|
+mot|m|mô|palavra|Le mot du jour.|A palavra do dia.|É isto aqui que a gente faz todo dia!
+bizarre|a|bi-zár|estranho|C'est bizarre.|É estranho.|
+vie|f|vi|vida|C'est la vie !|É a vida!|A frase mais francesa de todas.
+rue|f|rü|rua|La rue est calme.|A rua está calma.|
+dragon|m|dra-gôn|dragão|Un dragon rouge.|Um dragão vermelho.|
+marron|a|ma-rrôn|marrom|Un chien marron.|Um cachorro marrom.|Essa não muda no feminino: vem do nome da castanha.
+cadeau|m|ca-dô|presente|Un cadeau pour toi.|Um presente para você.|
+jambe|f|jãb|perna|Il a mal à la jambe.|Ele está com dor na perna.|
+avoir|v|a-vuár|ter|J'ai un robot.|Eu tenho um robô.|J'ai, tu as, il a.
+voisin|m|vuá-zẽ|vizinho|Mon voisin est bruyant.|Meu vizinho é barulhento.|
+neuf|n|nöf|nove, e também “novo”|J'ai neuf ans.|Eu tenho nove anos.|A mesma palavra quer dizer “novinho em folha”.
+porte|f|port|porta|Ferme la porte.|Fecha a porta.|
+sourire|m|su-rir|sorriso|Un joli sourire.|Um sorriso bonito.|Também é o verbo sorrir.
+fort|a|fór|forte|Il est très fort.|Ele é muito forte.|
+nuit|f|nüí|noite|Bonne nuit !|Boa noite!|“Bonne nuit” é só na hora de dormir. Para chegar, use “bonsoir”.
+mardi|m|mar-di|terça-feira|À mardi !|Até terça!|Dia de Marte.
+fenêtre|f|fe-né-tr|janela|Ouvre la fenêtre.|Abre a janela.|
+vouloir|v|vu-luár|querer|Je veux dormir.|Eu quero dormir.|Para pedir com educação: “je voudrais”.
+chemise|f|che-míz|camisa|Une chemise blanche.|Uma camisa branca.|
+ou|d|u|ou|Thé ou café ?|Chá ou café?|Com acento, “où” quer dizer “onde”. O som é o mesmo.
+tête|f|tét|cabeça|J'ai mal à la tête.|Estou com dor de cabeça.|O ^ quase sempre marca um S que sumiu: tête era “teste”.
+fermer|v|fer-mê|fechar|Ferme les yeux.|Fecha os olhos.|
+mercredi|m|mer-cre-di|quarta-feira|Mercredi, j'ai cours.|Quarta, eu tenho aula.|Dia de Mercúrio.
+réponse|f|rê-pôns|resposta|La bonne réponse.|A resposta certa.|
+cahier|m|ca-iê|caderno|J'écris dans mon cahier.|Eu escrevo no meu caderno.|
+cent|n|sã|cem|Cent euros.|Cem euros.|“Sans”, “cent” e “sang” soam iguais!
+fatigué|a|fa-ti-guê|cansado|Je suis fatigué.|Eu estou cansado.|
+français|a|frã-cé|francês|Je parle un peu français.|Eu falo um pouco de francês.|O nome da língua começa com letra minúscula.
+dîner|m|di-nê|jantar|Le dîner est prêt.|O jantar está pronto.|
+cher|a|chér|caro, querido|C'est trop cher !|É caro demais!|No começo de carta, é “querido”.
+dans|d|dã|dentro de, em|Le chat est dans la boîte.|O gato está dentro da caixa.|
+médecin|m|mêd-cẽ|médico|Je vais chez le médecin.|Eu vou ao médico.|
+jus|m|jü|suco|Un jus d'orange.|Um suco de laranja.|
+prêt|a|pré|pronto|Tu es prêt ?|Você está pronto?|
+chapeau|m|cha-pô|chapéu|Un chapeau de paille.|Um chapéu de palha.|
+ici|d|i-ci|aqui|Viens ici !|Vem aqui!|
+phrase|f|fráz|frase|Une phrase courte.|Uma frase curta.|
+main|f|mẽ|mão|Donne-moi la main.|Me dá a mão.|
+lire|v|lir|ler|J'aime lire.|Eu gosto de ler.|
+âge|m|áj|idade|Quel âge as-tu ?|Quantos anos você tem?|
+quand|d|cã|quando|Quand viens-tu ?|Quando você vem?|
+arc-en-ciel|m|arc-ã-si-él|arco-íris|Regarde l'arc-en-ciel !|Olha o arco-íris!|Ao pé da letra, “arco no céu”.
+seul|a|söl|sozinho|Je suis seul à la maison.|Eu estou sozinho em casa.|
+semaine|f|se-mén|semana|La semaine prochaine.|A semana que vem.|
+comment|d|co-mã|como|Comment ça va ?|Como vai?|
+triste|a|trist|triste|Pourquoi es-tu triste ?|Por que você está triste?|
+banane|f|ba-nán|banana|Une banane jaune.|Uma banana amarela.|
+enfant|m|ã-fã|criança|Un enfant joue.|Uma criança brinca.|Serve para menino e menina: “une enfant”.
+lunettes|fp|lü-nét|óculos|Où sont mes lunettes ?|Onde estão os meus óculos?|Vem de “lune”: são duas luazinhas.
+boire|v|buár|beber|Je bois de l'eau.|Eu bebo água.|
+baleine|f|ba-lén|baleia|La baleine chante.|A baleia canta.|
+mer|f|mér|mar|La mer est bleue.|O mar é azul.|Em francês, o mar é feminino. Soa igual a “mère”.
+temps|m|tã|tempo|Je n'ai pas le temps.|Eu não tenho tempo.|Serve para o relógio e para o clima, igual ao nosso.
+savoir|v|sa-vuár|saber|Je ne sais pas.|Eu não sei.|Na fala rápida vira “chê pá”.
+miroir|m|mi-ruár|espelho|Regarde dans le miroir.|Olha no espelho.|
+sans|d|sã|sem|Un café sans sucre.|Um café sem açúcar.|
+gens|mp|jã|pessoas, gente|Les gens sont gentils.|As pessoas são gentis.|Sempre no plural.
+facile|a|fa-cil|fácil|C'est facile !|É fácil!|
+Noël|m|no-él|Natal|Joyeux Noël !|Feliz Natal!|
+chaud|a|chô|quente|Il fait chaud.|Está calor.|Para o tempo, usa “il fait”: faz calor.
+où|d|u|onde|Où est le chat ?|Onde está o gato?|
+pantalon|m|pã-ta-lôn|calça|Un pantalon noir.|Uma calça preta.|Em francês, é singular e masculina.
+trouver|v|tru-vê|achar|J'ai trouvé !|Achei!|
+gare|f|gár|estação de trem|La gare est loin.|A estação é longe.|
+gauche|f|gôch|esquerda|À gauche, s'il vous plaît.|À esquerda, por favor.|
+huit|n|üít|oito|Il est huit heures.|São oito horas.|
+chercher|v|cher-chê|procurar|Je cherche mes clés.|Eu procuro as minhas chaves.|
+livre|m|lí-vr|livro|Je lis un livre.|Eu leio um livro.|Não confunda com “libre”, que é livre, solto.
+derrière|d|de-rri-ér|atrás de|Je suis derrière toi.|Eu estou atrás de você.|
+six|n|sis|seis|Il est six heures.|São seis horas.|Antes de vogal, o X vira Z: “siz ör”.
+téléphone|m|tê-lê-fon|telefone|Où est mon téléphone ?|Onde está o meu telefone?|
+mauvais|a|mô-vé|ruim|Un mauvais jour.|Um dia ruim.|
+nez|m|nê|nariz|Un petit nez.|Um narizinho.|
+peut-être|d|pö-té-tr|talvez|Peut-être demain.|Talvez amanhã.|
+écouter|v|ê-cu-tê|escutar|J'écoute de la musique.|Eu escuto música.|
+jamais|d|ja-mé|nunca|Je ne mens jamais.|Eu nunca minto.|Parece o nosso “jamais”, e quer dizer isso mesmo.
+petit déjeuner|m|pe-ti dê-jö-nê|café da manhã|Le petit déjeuner est prêt.|O café da manhã está pronto.|Ao pé da letra, “pequeno almoço”.
+secret|m|se-cré|segredo|C'est un secret.|É um segredo.|
+laver|v|la-vê|lavar|Je lave la vaisselle.|Eu lavo a louça.|
+chanson|f|chã-sôn|canção|C'est ma chanson préférée.|É a minha canção preferida.|
+avion|m|a-vi-ôn|avião|Je prends l'avion.|Eu pego o avião.|
+araignée|f|a-ré-nhê|aranha|J'ai peur des araignées.|Eu tenho medo de aranhas.|GN soa como o nosso NH.
+larme|f|larm|lágrima|Une larme de joie.|Uma lágrima de alegria.|
+voir|v|vuár|ver|Je veux voir la mer.|Eu quero ver o mar.|
+bureau|m|bü-rô|escritório, mesa de trabalho|Je suis au bureau.|Eu estou no escritório.|
+oiseau|m|uá-zô|pássaro|Un oiseau chante.|Um pássaro canta.|É famosa: tem todas as vogais e nenhuma soa como se escreve.
+hiver|m|i-vér|inverno|L'hiver est froid.|O inverno é frio.|
+sale|a|sál|sujo|Mes mains sont sales.|Minhas mãos estão sujas.|
+clé|f|clê|chave|Où est ma clé ?|Onde está a minha chave?|
+rien|d|ri-ẽ|nada|Je ne vois rien.|Eu não vejo nada.|
+qui|d|ki|quem|Qui est là ?|Quem está aí?|
+vide|a|vid|vazio|La boîte est vide.|A caixa está vazia.|
+courage|m|cu-ráj|coragem|Bon courage !|Força! Coragem!|É o que se diz para quem tem algo difícil pela frente.
+fraise|f|fréz|morango|J'adore les fraises.|Eu adoro morangos.|
+jeudi|m|jö-di|quinta-feira|Jeudi soir.|Quinta à noite.|Dia de Júpiter.
+dire|v|dir|dizer|Dis-moi tout.|Me conta tudo.|
+girafe|f|ji-ráf|girafa|La girafe est grande.|A girafa é alta.|
+thé|m|tê|chá|Du thé ou du café ?|Chá ou café?|
+bienvenue|x|bi-ẽ-ve-nü|bem-vindo, bem-vinda|Bienvenue chez moi !|Bem-vindo à minha casa!|
+attendre|v|a-tã-dr|esperar|Attends-moi !|Me espera!|Não é “atender”! É um falso amigo.
+singe|m|sẽj|macaco|Le singe rit.|O macaco ri.|
+montre|f|môn-tr|relógio de pulso|Ma montre est cassée.|Meu relógio está quebrado.|
+œil|m|öi|olho|Un œil bleu.|Um olho azul.|O plural não se parece em nada: “yeux”, iö.
+plein|a|plẽ|cheio|Le verre est plein.|O copo está cheio.|
+bravo|x|bra-vô|muito bem!|Bravo, tu as réussi !|Muito bem, você conseguiu!|Não tem nada de raiva: é parabéns!
+là-bas|d|lá-bá|lá longe, ali|Il est là-bas.|Ele está ali.|
+montagne|f|mon-tánh|montanha|La montagne est haute.|A montanha é alta.|
+bonheur|m|bo-nör|felicidade|Le bonheur est simple.|A felicidade é simples.|Vem de “boa sorte”, num francês bem antigo.
+pleurer|v|plö-rê|chorar|Ne pleure pas.|Não chora.|
+cheveu|m|che-vö|fio de cabelo|J'ai les cheveux courts.|Eu tenho cabelo curto.|Quase sempre no plural: “les cheveux”.
+manteau|m|mã-tô|casaco|Mets ton manteau !|Põe o seu casaco!|
+hier|d|i-ér|ontem|Hier, j'ai dormi.|Ontem, eu dormi.|
+courageux|a|cu-ra-jö|corajoso|Tu es courageux !|Você é corajoso!|
+chaussure|f|chô-sür|sapato|Mes chaussures sont neuves.|Meus sapatos são novos.|
+poulet|m|pu-lé|frango|Du poulet et du riz.|Frango e arroz.|
+abeille|f|a-béi|abelha|L'abeille fait du miel.|A abelha faz mel.|
+difficile|a|di-fi-cil|difícil|Le français n'est pas difficile.|O francês não é difícil.|Combinado?
+femme|f|fam|mulher, esposa|Une femme forte.|Uma mulher forte.|Escreve com E e fala com A.
+lit|m|li|cama|Je suis au lit.|Eu estou na cama.|
+Brésil|m|brê-zil|Brasil|Je viens du Brésil.|Eu venho do Brasil.|
+nager|v|na-jê|nadar|Je nage dans la piscine.|Eu nado na piscina.|
+bonsoir|x|bon-suár|boa noite|Bonsoir, madame.|Boa noite, senhora.|É para quando você chega, de noite.
+boucle d'oreille|f|bu-cl do-réi|brinco|Une jolie boucle d'oreille.|Um brinco bonito.|A joia da Ladybug.
+bon appétit|x|bo na-pê-ti|bom apetite|Bon appétit, tout le monde !|Bom apetite, pessoal!|
+voler|v|vo-lê|voar, roubar|L'oiseau vole.|O pássaro voa.|Voar e roubar são a mesma palavra. O contexto resolve!
+boulangerie|f|bu-lã-je-ri|padaria|La boulangerie est ouverte.|A padaria está aberta.|É onde a Marinette mora.
+grenouille|f|gre-núi|sapo, rã|La grenouille saute.|O sapo pula.|
+lait|m|lé|leite|Le lait est froid.|O leite está frio.|
+heureux|a|ö-rö|feliz|Je suis heureux.|Eu estou feliz.|Feminino: “heureuse”, ö-röz.
+bijou|m|bi-ju|joia|Un bijou magique.|Uma joia mágica.|Em português virou “bijuteria”!
+ours|m|urs|urso|L'ours aime le miel.|O urso gosta de mel.|Aqui o S se fala!
+miel|m|mi-él|mel|Du miel dans le thé.|Mel no chá.|
+presque|d|présc|quase|J'ai presque fini.|Eu quase terminei.|
+prendre|v|prã-dr|pegar|Je prends le bus.|Eu pego o ônibus.|
+masque|m|másc|máscara|Il porte un masque.|Ele usa uma máscara.|
+dos|m|dô|costas|J'ai mal au dos.|Estou com dor nas costas.|Em francês, é singular.
+mais|d|mé|mas|C'est petit, mais beau.|É pequeno, mas bonito.|Parece o nosso “mais”, só que é “mas”. Pegadinha!
+changer|v|chã-jê|mudar|Je veux changer.|Eu quero mudar.|
+aile|f|él|asa|L'oiseau a deux ailes.|O pássaro tem duas asas.|Só uma sílaba.
+légume|m|lê-güm|legume, verdura|Mange tes légumes !|Come os seus legumes!|
+commencer|v|co-mã-cê|começar|On commence ?|Vamos começar?|
+plume|f|plüm|pena|Une plume de paon.|Uma pena de pavão.|
+vingt|n|vẽ|vinte|J'ai vingt ans.|Eu tenho vinte anos.|Em francês, a gente “tem” anos, igual ao português.
+fille|f|fíi|menina, filha|C'est ma fille.|É a minha filha.|
+doigt|m|duá|dedo|J'ai dix doigts.|Eu tenho dez dedos.|O G e o T são mudos.
+jouer|v|ju-ê|jogar, brincar|On joue ensemble ?|Vamos jogar juntos?|
+lapin|m|la-pẽ|coelho|Le lapin saute.|O coelho pula.|
+papier|m|pa-piê|papel|Un avion en papier.|Um avião de papel.|
+amande|f|a-mãd|amêndoa|Une amande, s'il te plaît.|Uma amêndoa, por favor.|É o lanche do Duusu!
+bon|a|bôn|bom|C'est bon !|Está bom!|Feminino: “bonne”, bon.
+film|m|film|filme|Un film triste.|Um filme triste.|
+renard|m|re-nár|raposa|Le renard est rusé.|A raposa é esperta.|É a família do Trixx. Em francês, a raposa é masculina.
+soif|f|suáf|sede|J'ai soif.|Estou com sede.|
+petit|a|pe-ti|pequeno|Un petit chat.|Um gatinho.|Vem antes do nome.
+feuille|f|föi|folha|Une feuille de papier.|Uma folha de papel.|Serve para planta e para papel, igual ao português.
+bisou|m|bi-zu|beijinho|Gros bisous !|Beijão!|É como eles terminam mensagem para amigo.
+un|n|ẽ|um|Un robot, un ami.|Um robô, um amigo.|Feminino é “une”: ün.
+chaise|f|chéz|cadeira|Une chaise en bois.|Uma cadeira de madeira.|
+fier|a|fi-ér|orgulhoso|Je suis fier de toi.|Eu tenho orgulho de você.|É a minha fala quando você acerta.
+vendredi|m|vã-dre-di|sexta-feira|Enfin vendredi !|Enfim, sexta!|Dia de Vênus.
+arbre|m|ár-br|árvore|Un grand arbre.|Uma árvore grande.|Em francês, a árvore é masculina.
+mille|n|mil|mil|Mille mercis !|Mil obrigados!|
+jaune|a|jôn|amarelo|Le soleil jaune.|O sol amarelo.|
+question|f|kés-ti-ôn|pergunta|J'ai une question.|Eu tenho uma pergunta.|
+magie|f|ma-ji|magia|C'est de la magie !|É magia!|
+voyage|m|vuá-iáj|viagem|Bon voyage !|Boa viagem!|
+courir|v|cu-rir|correr|Je cours vite.|Eu corro rápido.|
+quatre|n|cá-tr|quatro|J'ai quatre chats.|Eu tenho quatro gatos.|
+grand-mère|f|grã-mér|avó|Ma grand-mère cuisine bien.|Minha avó cozinha bem.|
+apprendre|v|a-prã-dr|aprender|J'apprends le français.|Eu aprendo francês.|É o que a gente está fazendo agora.
+cœur|m|cör|coração|Mon cœur bat.|Meu coração bate.|“Par cœur” é saber de cor!
+très|d|tré|muito|C'est très bon !|É muito bom!|“Très” vem antes de adjetivo. “Beaucoup” vem depois do verbo.
+monde|m|mônd|mundo|Le monde est petit.|O mundo é pequeno.|“Tout le monde” quer dizer “todo mundo”.
+libre|a|lí-br|livre|Je suis libre demain.|Eu estou livre amanhã.|
+froid|a|fruá|frio|J'ai froid.|Estou com frio.|
+automne|m|ô-ton|outono|Les feuilles d'automne.|As folhas de outono.|O M é mudo.
+vache|f|vách|vaca|La vache est dans le pré.|A vaca está no pasto.|“Oh la vache !” é uma expressão de susto, tipo “caramba!”.
+héros|m|ê-rô|herói|Tu es mon héros.|Você é meu herói.|O H daqui impede o “l'”: é “le héros”.
+rapide|a|ra-pid|rápido|Un train rapide.|Um trem rápido.|
+vent|m|vã|vento|Il y a du vent.|Está ventando.|
+tour|f|tur|torre|La tour Eiffel.|A torre Eiffel.|No masculino, “le tour” é a volta, o passeio.
+combien|d|com-bi-ẽ|quanto|C'est combien ?|Quanto custa?|A frase mais útil numa loja.
+grand|a|grã|grande, alto|Il est grand.|Ele é alto.|Feminino: “grande”, grãd.
+peau|f|pô|pele|J'ai la peau douce.|Eu tenho a pele macia.|
+à bientôt|x|a bi-ẽ-tô|até logo|À bientôt, mon ami !|Até logo, meu amigo!|
+perdre|v|pér-dr|perder|J'ai perdu mon stylo.|Eu perdi a minha caneta.|
+poisson|m|puá-sôn|peixe|Le poisson nage.|O peixe nada.|Com dois S. Com um S só, “poison” é veneno!
+beurre|m|bör|manteiga|Du pain et du beurre.|Pão e manteiga.|
+musée|m|mü-zê|museu|Le musée du Louvre.|O museu do Louvre.|Termina em “ée”, mas é masculino. Pegadinha!
+d'accord|x|da-cór|combinado, de acordo|D'accord, à demain.|Combinado, até amanhã.|O “ok” deles.
+oublier|v|u-bli-ê|esquecer|N'oublie pas !|Não esquece!|
+plage|f|pláj|praia|On va à la plage !|A gente vai à praia!|
+jour|m|jur|dia|Un jour de soleil.|Um dia de sol.|Está escondido dentro de “bonjour”: bom dia!
+pont|m|pôn|ponte|Le pont est vieux.|A ponte é velha.|Em francês, a ponte é masculina.
+faire|v|fér|fazer|Qu'est-ce que tu fais ?|O que você está fazendo?|
+école|f|ê-col|escola|Je vais à l'école.|Eu vou para a escola.|Tinha um S antes: “escole”. Olha a escola aí!
+nom|m|nôn|nome|Quel est ton nom ?|Qual é o seu nome?|
+souris|f|su-ri|rato, camundongo|La souris mange du fromage.|O rato come queijo.|Também é o mouse do computador.
+drôle|a|drôl|engraçado|Tu es drôle !|Você é engraçado!|
+rêve|m|rév|sonho|Un beau rêve.|Um sonho bonito.|
+bras|m|brá|braço|Mon bras est long.|Meu braço é comprido.|
+quoi|d|cuá|o quê|Quoi ? Encore ?|O quê? De novo?|
+marché|m|mar-chê|feira, mercado|Je vais au marché.|Eu vou à feira.|
+lent|a|lã|lento|Le bus est lent.|O ônibus é lento.|
+riz|m|ri|arroz|Le riz est prêt.|O arroz está pronto.|O Z é mudo.
+hôpital|m|ô-pi-tál|hospital|L'hôpital est près d'ici.|O hospital é perto daqui.|Mais um S escondido no ^.
+danser|v|dã-cê|dançar|J'adore danser.|Eu adoro dançar.|
+tigre|m|tí-gr|tigre|Le tigre dort.|O tigre dorme.|
+œuf|m|öf|ovo|Un œuf, deux œufs.|Um ovo, dois ovos.|No plural o F some: “dö zö”.
+écran|m|ê-crã|tela|L'écran est noir.|A tela está preta.|
+violet|a|vi-o-lé|roxo|Une robe violette.|Um vestido roxo.|
+musique|f|mü-zic|música|La musique est forte.|A música está alta.|
+bien|d|bi-ẽ|bem|Ça va bien.|Está tudo bem.|
+stylo|m|sti-lô|caneta|Un stylo bleu.|Uma caneta azul.|
+samedi|m|sam-di|sábado|On sort samedi ?|A gente sai sábado?|
+jeune|a|jön|jovem|Elle est jeune.|Ela é jovem.|
+travail|m|tra-vái|trabalho|J'aime mon travail.|Eu gosto do meu trabalho.|
+cochon|m|co-chôn|porco|Un petit cochon.|Um porquinho.|
+droite|f|druát|direita|Tournez à droite.|Vire à direita.|“Tout droit” é “em frente”. Quase igual, cuidado!
+rose|a|rôz|rosa|Un sac rose.|Uma bolsa rosa.|
+encore|d|ã-cór|de novo, ainda|Encore une fois !|Mais uma vez!|
+visage|m|vi-záj|rosto|Un beau visage.|Um rosto bonito.|
+aussi|d|ô-si|também|Moi aussi !|Eu também!|
+vieux|a|vi-ö|velho|Un vieux livre.|Um livro velho.|Feminino: “vieille”, vi-éi.
+anniversaire|m|a-ni-ver-sér|aniversário|Joyeux anniversaire !|Feliz aniversário!|
+piscine|f|pi-cín|piscina|La piscine est propre.|A piscina está limpa.|
+vérité|f|vê-ri-tê|verdade|Dis-moi la vérité.|Me diz a verdade.|É o nome original do vilão “Verdade”, do Luka!
+coq|m|coc|galo|Le coq chante.|O galo canta.|É o símbolo da França!
+finir|v|fi-nir|terminar|J'ai fini !|Terminei!|
+dent|f|dã|dente|Je me brosse les dents.|Eu escovo os dentes.|
+fête|f|fét|festa|C'est la fête !|É festa!|Tinha um S: “feste”. Festa!
+marcher|v|mar-chê|andar, funcionar|Ça marche !|Combinado! Funciona!|“Ça marche” é o “fechou” deles.
+soir|m|suár|noite, fim do dia|Ce soir, on danse !|Hoje à noite, a gente dança!|
+câlin|m|ca-lẽ|abraço carinhoso|Un gros câlin !|Um abração!|A minha palavra preferida, até agora.
+pluie|f|plüí|chuva|J'aime la pluie.|Eu gosto de chuva.|
+content|a|con-tã|contente|Je suis content de te voir.|Estou contente de te ver.|
+été|m|ê-tê|verão|L'été est chaud.|O verão é quente.|
+matin|m|ma-tẽ|manhã|Je cours le matin.|Eu corro de manhã.|
+forêt|f|fo-ré|floresta|Une forêt verte.|Uma floresta verde.|Outro ^ que esconde um S: “forest”.
+félicitations|x|fê-li-ci-ta-ci-ôn|parabéns|Félicitations pour ton travail !|Parabéns pelo seu trabalho!|Para aniversário, não: aí é “joyeux anniversaire”.
+appeler|v|a-plê|chamar, ligar|Je m'appelle Adison.|Eu me chamo Adison.|Troca o nome e você já sabe se apresentar.
+grand-père|m|grã-pér|avô|Mon grand-père est drôle.|Meu avô é engraçado.|
+vélo|m|vê-lô|bicicleta|Je fais du vélo.|Eu ando de bicicleta.|
+et|d|ê|e|Toi et moi.|Você e eu.|O T nunca se fala.
+parler|v|par-lê|falar|Je parle français !|Eu falo francês!|
+de rien|x|de ri-ẽ|de nada|Merci ! — De rien !|Obrigado! — De nada!|
+sucre|m|sü-cr|açúcar|Avec du sucre ?|Com açúcar?|
+chèvre|f|ché-vr|cabra|La chèvre mange tout.|A cabra come tudo.|
+penser|v|pã-cê|pensar|Je pense à toi.|Eu penso em você.|
+langue|f|lãg|língua|Une nouvelle langue.|Uma língua nova.|É a da boca e a que se fala.
+voiture|f|vuá-tür|carro|Une voiture rouge.|Um carro vermelho.|
+dimanche|m|di-mãch|domingo|Dimanche, je dors.|Domingo, eu durmo.|
+aimer|v|é-mê|amar, gostar|J'aime les chats.|Eu gosto de gatos.|Com pessoa é forte: “je t'aime” é “eu te amo”.
+aujourd'hui|d|ô-jur-düí|hoje|Aujourd'hui, il pleut.|Hoje está chovendo.|É comprida, mas são só três pedaços: ô, jur, düí.
+magasin|m|ma-ga-zẽ|loja|Le magasin est fermé.|A loja está fechada.|
+élève|m|ê-lév|aluno, aluna|Un bon élève.|Um bom aluno.|Serve para menino e menina.
+acheter|v|ach-tê|comprar|J'achète du pain.|Eu compro pão.|
+garçon|m|gar-sôn|menino|Un garçon drôle.|Um menino engraçado.|
+dix|n|dis|dez|Dix doigts.|Dez dedos.|
+gâteau|m|ga-tô|bolo|Un gâteau au chocolat.|Um bolo de chocolate.|
+victoire|f|vic-tuár|vitória|C'est la victoire !|É a vitória!|
+rire|v|rir|rir|Tu me fais rire.|Você me faz rir.|
+beaucoup|d|bô-cu|muito|J'aime beaucoup Paris.|Eu gosto muito de Paris.|O P do fim não se fala. Junta com “merci”: “merci beaucoup”.
+année|f|a-nê|ano|Bonne année !|Feliz ano novo!|
+ventre|m|vã-tr|barriga|J'ai mal au ventre.|Estou com dor de barriga.|
+nouveau|a|nu-vô|novo|Mon nouveau téléphone.|Meu telefone novo.|Feminino: “nouvelle”, nu-vél.
+série|f|sê-ri|série|Ma série préférée.|A minha série preferida.|
+loup|m|lu|lobo|Le loup est dans la forêt.|O lobo está na floresta.|O P é mudo.
+glace|f|glás|sorvete, gelo|Une glace à la fraise.|Um sorvete de morango.|Também quer dizer “espelho”.
+rêver|v|ré-vê|sonhar|J'ai rêvé de toi.|Eu sonhei com você.|
+mois|m|muá|mês|Un mois de vacances.|Um mês de férias.|
+cuisine|f|cüí-zín|cozinha|Je suis dans la cuisine.|Eu estou na cozinha.|
+excusez-moi|x|ex-cü-zê muá|com licença, desculpe|Excusez-moi, où est la gare ?|Com licença, onde fica a estação?|
+maintenant|d|mẽ-te-nã|agora|Je mange maintenant.|Eu estou comendo agora.|
+aider|v|é-dê|ajudar|Tu peux m'aider ?|Você pode me ajudar?|
+trop|d|trô|demais|C'est trop drôle !|É engraçado demais!|
+argent|m|ar-jã|dinheiro, prata|Je n'ai pas d'argent.|Eu não tenho dinheiro.|A mesma palavra é o metal prata.
+écrire|v|ê-crir|escrever|J'écris une lettre.|Eu escrevo uma carta.|
+demain|d|de-mẽ|amanhã|À demain !|Até amanhã!|
+colère|f|co-lér|raiva|Il est en colère.|Ele está com raiva.|
+raisin|m|ré-zẽ|uva|Du raisin noir.|Uva preta.|O Trixx pediu para incluir essa.
+méchant|a|mê-chã|malvado|Le méchant du film.|O vilão do filme.|É a palavra para vilão!
+bébé|m|bê-bê|bebê|Le bébé dort.|O bebê está dormindo.|Igualzinho! O Pino mandou um beijo.
+chien|m|chi-ẽ|cachorro|Mon chien dort.|Meu cachorro está dormindo.|
+vacances|fp|va-cãs|férias|Vive les vacances !|Viva as férias!|
+viande|f|vi-ãd|carne|Je ne mange pas de viande.|Eu não como carne.|
+être|v|é-tr|ser, estar|Je suis ici.|Eu estou aqui.|Um verbo só para “ser” e “estar”! Je suis, tu es, il est.
+ordinateur|m|or-di-na-tör|computador|Un vieil ordinateur.|Um computador velho.|
+avec|d|a-véc|com|Je viens avec toi.|Eu vou com você.|
+orage|m|o-ráj|tempestade|J'ai peur de l'orage.|Eu tenho medo de tempestade.|É igual a “orange” sem o N. Cuidado!
+donner|v|do-nê|dar|Donne-moi un bisou.|Me dá um beijo.|
+robe|f|rób|vestido|Une robe rouge.|Um vestido vermelho.|Não é roupa em geral, é vestido!
+cinq|n|sẽc|cinco|Cinq minutes !|Cinco minutos!|
+bouche|f|buch|boca|Ouvre la bouche !|Abre a boca!|
+gagner|v|ga-nhê|ganhar|On a gagné !|A gente ganhou!|
+jeu|m|jö|jogo|Un jeu vidéo.|Um videogame.|`, FR_A = `O som do R|O R francês sai da garganta, como quando a gente fala “carro” com vontade. Tenta: merci, rouge, robot.
+Letra que não se fala|No fim da palavra, quase sempre ficam mudos: D, P, S, T, X e Z. Chat é “chá”, beaucoup é “bô-cu”.
+Le e la|Tudo é masculino (le) ou feminino (la). Nem sempre combina com o português: a árvore é “le arbre”, que vira “l'arbre”.
+O L com vírgula|Antes de vogal, “le” e “la” perdem a letra: l'ami, l'école, l'eau. É só para a frase escorregar melhor.
+Ü e Ö|Ü: boca de U, língua de I. Ö: boca de O, língua de Ê. Treina no espelho. Fica engraçado, e é assim mesmo.
+Tu e vous|“Tu” é para amigo e família. “Vous” é para quem você não conhece, ou para várias pessoas.
+Eu, você, ele|Je (eu), tu (você), il (ele), elle (ela), on (a gente), nous (nós), vous (vocês), ils e elles (eles e elas).
+A força no fim|Em francês, a força cai sempre no finzinho: choco-LAT, ro-BOT, pa-pi-LLON.
+Os sons do nariz|“An” e “en” soam ã. “On” soa ôn. “In” e “ain” soam ẽ. Un bon vin blanc junta todos!
+OI é uá|Toda vez que vir “oi”, fala “uá”: moi (muá), trois (truá), noir (nuár).
+AU e EAU são ô|Beau é bô, château é cha-tô, aussi é ô-si.
+OU é u|Rouge, où, loup, bisou. Quem escreve U sozinho está pedindo o Ü.
+Um e uma|“Un” para masculino e “une” para feminino. Uns e umas é “des”: des amis.
+O plural mudo|Põe um S no fim, e ninguém ouve: le chat, les chats. Quem avisa é o “les”, que soa “lê”.
+A ligação|O S de “les” acorda antes de vogal e vira Z: les amis é “lê-za-mi”. Isso se chama liaison.
+Dizer não|O “não” abraça o verbo: je NE sais PAS. Falando rápido, o “ne” some: je sais pas.
+Meu, minha, meus|Mon chat, ma sœur, mes amis. Antes de vogal, até feminino usa mon: mon amie.
+Seu e sua, de amigo|Ton chat, ta sœur, tes amis. Com vous: votre no singular, vos no plural.
+Dele e dela|Son, sa, ses. Combina com a coisa, e não com a pessoa: sa mère é a mãe dele ou dela.
+O verbo être|Je suis, tu es, il est, on est, nous sommes, vous êtes, ils sont.
+O verbo avoir|J'ai, tu as, il a, on a, nous avons, vous avez, ils ont.
+Verbos em ER|A maioria é assim. Aimer: j'aime, tu aimes, il aime. Os três soam iguais: ém.
+O verbo aller|Je vais, tu vas, il va, on va, nous allons, vous allez, ils vont.
+Futuro fácil|Usa o verbo ir, como a gente: je vais dormir, eu vou dormir.
+Passado fácil|Avoir mais o verbo no passado: j'ai mangé, eu comi. J'ai fini, eu terminei.
+Perguntar sem esforço|Basta subir a voz no fim: Tu viens ? Pronto, virou pergunta.
+Est-ce que|Outro jeito de perguntar: põe “est-ce que” na frente. Est-ce que tu viens ? Soa “és-ke”.
+De mais le|“De” com “le” vira “du”: du pain. “À” com “le” vira “au”: au café.
+Um pouco de|Para comida, o francês diz “um tanto de”: du lait, de la soupe, des frites.
+Onde fica a cor|A cor vem depois: un chat noir. Já grand, petit, beau e bon vêm antes: un petit chat.
+O feminino do adjetivo|Quase sempre é um E no fim, que acorda a última letra: petit é “pe-ti”, petite é “pe-tit”.
+Os números de 11 a 16|Onze, douze, treize, quatorze, quinze, seize. Um terminho só para cada um.
+A matemática do 70|Setenta é soixante-dix, sessenta e dez. Oitenta é quatre-vingts: quatro vintes!
+O noventa e nove|Quatre-vingt-dix-neuf: quatro vintes, dez, nove. Eu precisei de duas baterias para entender.
+Que horas são|Il est trois heures. Meia hora é “et demie”: trois heures et demie.
+Ele faz calor|O tempo usa “il fait”: il fait chaud, il fait froid, il fait beau.
+Il y a|Quer dizer “tem” ou “há”: il y a un chat, tem um gato. Falando rápido, soa “iá”.
+C'est|A palavra coringa: c'est bon, c'est joli, c'est moi. É isso, é bonito, sou eu.
+O chapeuzinho|O ^ quase sempre marca um S antigo: forêt, floresta. Hôpital, hospital. Fête, festa.
+Os acentos do E|É é ê fechado: café. È e ê são abertos: mère, fête. E sem nada, no fim, quase some.
+O Ç|É igual ao nosso, com som de S: français, garçon, ça va.
+GN é nh|Montagne soa “mon-tánh”. Gagner, “ga-nhê”.
+Falsos amigos|Attendre é esperar, e não atender. Chance é sorte. Robe é vestido. Eles enganam até robô.
+Eu gostaria|Para pedir com educação: je voudrais un café, s'il vous plaît. Soa “je vu-dré”.
+Se apresentar|Je m'appelle..., j'ai ... ans, je viens du Brésil. Com três frases, você já conversa.`;
+const Frances = (() => {
+  const W = FR_T.split('\n').map(l => { const [w, c, p, s, f, t, d] = l.split('|'); return { w, c, p, s, f, t, d }; }), A = FR_A.split('\n').map(l => l.split('|')), porW = Object.fromEntries(W.map(x => [x.w, x]));
+  const M = () => { const f = mem.fr && typeof mem.fr === 'object' ? mem.fr : (mem.fr = {}); f.n ||= 0; f.w ||= {}; return f; }, dia = n => new Date(maisDias(hj0(), n || 0)).toLocaleDateString('sv'), nk = s => semAc(s).replace(/œ/g, 'oe').replace(/[’']/g, "'").replace(/[?!.,]/g, '').replace(/\s+/g, ' ').trim();
+  const nome = x => /^[mf]p$/.test(x.c) ? 'les ' + x.w : /^[mf]$/.test(x.c) && x.w !== 'Noël' ? (/^[aeiouhœ]/.test(nk(x.w)) && x.w !== 'héros' ? "l'" + x.w : (x.c === 'm' ? 'le ' : 'la ') + x.w) : x.w, CL = { m: 'palavra masculina', f: 'palavra feminina', mp: 'masculina, sempre no plural', fp: 'feminina, sempre no plural', v: 'verbo', a: 'para descrever', n: 'número', x: 'para conversar', d: 'palavrinha de ligar' };
+  const hoje1 = () => { const f = M(); return f.d === dia() ? W[f.n - 1] : W[f.n]; }, vista = () => M().d === dia(), voltam = () => Object.entries(M().w).filter(([w, q]) => porW[w] && q[0] <= dia()).sort((a, b) => a[1][0] < b[1][0] ? -1 : 1).map(([w]) => porW[w]).slice(0, 10), vistas = () => W.slice(0, M().n), aula = n => n < 2 ? null : n <= 20 ? n % 2 ? null : A[n / 2 - 1] : (n - 20) % 11 ? null : A[9 + (n - 20) / 11];
+  // ---- voz francesa do aparelho, só quando a pessoa toca
+  const temVoz = () => 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window, vozes = () => { try { return speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang)); } catch { return []; } }; if (temVoz()) { try { speechSynthesis.getVoices(); speechSynthesis.addEventListener?.('voiceschanged', () => {}); } catch {} }
+  function fala2(t, lento, aviso) { if (!temVoz()) return; try { const todas = speechSynthesis.getVoices(), v = vozes(), u = new SpeechSynthesisUtterance(t); if (todas.length && !v.length) { aviso?.('Este aparelho não tem voz em francês. No iPhone: Ajustes, Acessibilidade, Conteúdo Falado, Vozes.'); return; } u.lang = 'fr-FR'; u.voice = v.find(q => /fr[-_]FR/i.test(q.lang) && /audrey|aur|thomas|marie|am[ée]lie|google/i.test(q.name)) || v.find(q => /fr[-_]FR/i.test(q.lang)) || v[0] || null; u.rate = lento ? .6 : .85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { aviso?.('Não consegui falar agora.'); } }
+  const calaFr = () => { try { temVoz() && speechSynthesis.cancel(); } catch {} };
+  // ---- painel
+  const P = cria2('section', 'painel'); P.id = 'p-frances'; P.hidden = true; P.setAttribute('aria-label', 'Francês com ele'); P.innerHTML = '<div class="topo"><button class="volta" aria-label="Voltar">‹</button><h2></h2><button aria-label="Fechar">×</button></div><div class="form"></div>'; $('p-ajustes').after(P);
+  const F = P.querySelector('.form'), H2 = P.querySelector('h2'), VO = P.querySelector('.volta'); P.querySelector('.topo button:last-child').onclick = () => { calaFr(); abre(''); }; VO.onclick = () => { calaFr(); inicio(); };
+  { const st = document.createElement('style'); st.textContent = `#p-frances .topo{gap:2px}#p-frances .form{gap:12px}.fr-c{background:#ece8fa;border-radius:22px;padding:16px;display:grid;gap:8px;line-height:1.3}#p-frances .fr-w{font-size:34px;font-weight:700;line-height:1.1;overflow-wrap:anywhere;margin:0}.fr-c small,.fr-nota{font-size:15px;color:#3f4660;font-weight:500;margin:0}#p-frances .fr-s{font-size:22px;font-weight:700;margin:0}.fr-f{border-top:2px solid #d3cbef;padding-top:10px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}.fr-f b{font-size:18px}.fr-f span{font-size:16px;grid-column:1}.fr-ou{background:#fff;color:var(--ink);border-radius:22px;min-height:46px;padding:0 16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}.fr-ou svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}.fr-l{display:flex;gap:8px}.fr-l>*{flex:1}#p-frances .form>.fr-l .fr-ou,#p-frances .form>.fr-ou{background:#ece8fa;min-height:52px}.fr-f .fr-ou{grid-row:1/3;grid-column:2;width:46px;padding:0}
+.fr-d{background:#fff3c4;border-radius:18px;padding:12px 14px;line-height:1.35;margin:0}.fr-d b{display:block}.fr-g{min-height:52px;border-radius:24px;font-weight:700;background:var(--forte);padding:0 16px}.fr-g.b{background:#e9f3fb}.fr-op{display:grid;gap:8px}.fr-op button{background:#e9f3fb;border-radius:18px;min-height:52px;font-weight:700;padding:8px 14px;line-height:1.2;overflow-wrap:anywhere}.fr-op button.bom{background:#1f7a49;color:#fff}.fr-op button.ruim{background:#f6d9d5;color:#7c1c12}#p-frances .fr-p{font-size:21px;font-weight:700;line-height:1.3;margin:0}.fr-r{border-radius:18px;padding:12px 14px;background:#e6f4ea;margin:0;line-height:1.35}.fr-r.n{background:#fdeee0}.fr-le{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}.fr-le button{min-width:46px;min-height:48px;border-radius:14px;background:#e9f3fb;font-weight:700;font-size:21px;padding:0 8px}.fr-le button:disabled{opacity:.25}.fr-va{min-height:46px;display:flex;gap:5px;justify-content:center;font-size:26px;font-weight:700;letter-spacing:.08em;border-bottom:3px solid #b7abd9}.fr-t input{width:100%;box-sizing:border-box;font-size:20px!important}
+.fr-li{display:grid;gap:6px}.fr-li>button{display:grid;grid-template-columns:1fr auto;gap:0 10px;text-align:left;background:#f1f5fa;border-radius:16px;min-height:54px;padding:8px 14px;line-height:1.2;overflow-wrap:anywhere;align-items:center}.fr-li b,.fr-li span{grid-column:1}.fr-li span{font-size:15px;color:#3f4660;font-weight:500}.fr-li i{grid-row:1/3;grid-column:2;font-style:normal;font-size:14px;font-weight:600;color:#3f4660}.fr-li i.s{color:#1f6b41}
+.j-menu #b-frances{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-start;gap:12px;background:#e6e1f7;text-align:left;padding:10px 14px 10px 18px}.j-menu #b-frances svg{width:36px;height:36px;stroke:none;flex:none}`; document.head.append(st); }
+  const bt = (t, f, c) => { const b = cria2('button', c || '', t); b.type = 'button'; b.onclick = () => { ligaSom(); f(b); }; return b; }, SOMI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></svg>', nota2 = cria2('p', 'fr-nota'); nota2.setAttribute('role', 'status');
+  const avisa = t => { nota2.textContent = t; F.append(nota2); nota2.scrollIntoView({ block: 'nearest' }); }, ouve = (t, txt, lento) => { const b = bt('', () => fala2(t, lento, avisa), 'fr-ou'); b.innerHTML = SOMI; txt ? b.append(txt) : b.setAttribute('aria-label', 'Ouvir a frase'); return b; };
+  let onde = '';
+  function mostra2(t, tit, ...l) { onde = t; nota2.textContent = ''; H2.textContent = tit; VO.hidden = t === 'inicio'; F.replaceChildren(...l.filter(Boolean)); F.scrollTop = 0; }
+  const primeiro = s => s.split(',')[0];
+  function cartao(x, comAula) { const d = cria2('div', 'fr-c'), l = cria2('div', 'fr-l'), f = cria2('div', 'fr-f'); d.append(cria2('p', 'fr-w', nome(x)), cria2('small', '', 'Fala assim: ' + x.p + ' · ' + CL[x.c])); if (temVoz()) { l.append(ouve(nome(x), 'Ouvir'), ouve(nome(x), 'Devagar', true)); d.append(l); } d.append(cria2('p', 'fr-s', x.s)); f.append(cria2('b', '', x.f), cria2('span', '', x.t), ...(temVoz() ? [ouve(x.f)] : [])); d.append(f); const r = [d]; if (x.d) { const q = cria2('p', 'fr-d'); q.append(cria2('b', '', 'Dica'), x.d); r.push(q); } if (comAula) { const q = cria2('p', 'fr-d'); q.style.background = '#e3f0fd'; q.append(cria2('b', '', 'Aulinha: ' + comAula[0]), comAula[1]); r.push(q); } return r; }
+  function inicio() { const f = M(), x = hoje1(), v = voltam(), l = []; if (!x) l.push(cria2('p', 'fr-p', 'Uau! Vocês já viram as ' + W.length + ' palavras. Agora é só manter vivas as que voltam.')); else if (!vista()) { const d = cria2('div', 'fr-c'); d.append(cria2('small', '', f.n ? 'Palavra de hoje' : 'A sua primeira palavra'), cria2('p', 'fr-w', nome(x)), cria2('small', '', 'Fala assim: ' + x.p)); if (temVoz()) d.append(ouve(nome(x), 'Ouvir')); d.append(cria2('p', '', 'O que você acha que é? Chuta em voz alta!')); d.append(bt('Mostrar o que é', () => aprende(x), 'fr-g')); l.push(d); }
+    else { l.push(...cartao(x, aula(f.n))); l.push(bt(f.ok === dia() ? 'Mais um desafio' : 'Mini desafio', () => desafio(x), 'fr-g' + (f.ok === dia() ? ' b' : ''))); }
+    if (v.length) l.push(bt(v.length > 1 ? 'Você lembra destas ' + v.length + '?' : 'Você lembra desta aqui?', () => revisa(v, 0, 0), 'fr-g' + (vista() && f.ok !== dia() ? ' b' : ''))); else if (vista() && f.ok === dia()) l.push(cria2('p', 'fr-nota', x && W[f.n] ? 'Feito por hoje! Amanhã tem outra, e “' + x.w + '” volta em 7 dias para ver se você lembra.' : 'Feito por hoje!'));
+    if (f.n) l.push(bt('Caderninho (' + f.n + (f.n > 1 ? ' palavras)' : ' palavra)'), caderno, 'fr-g b')); mostra2('inicio', 'Francês com ele', ...l); }
+  function aprende(x) { const f = M(); if (!vista()) { f.n++; f.d = dia(); f.w[x.w] = [dia(7), 0]; guarda(); } SOM.troca(); reage(sorte(['curioso', 'feliz', 'amou']), 3); if (Math.random() < .7) diz(sorte(['Ah! Eu ia dizer outra coisa.', nome(x) + '... ' + nome(x) + '... Decorei!', 'Já posso morar em Paris?', 'Fala comigo: ' + x.p + '!', 'Anotei no caderninho.'])); inicio(); }
+  // ---- perguntas: { p: pergunta, op: [[texto, certo]], ... }
+  const mist = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]]; } return l; }, partes = s => s.split(',').map(q => nk(q)), igualS = (a, b) => partes(a.s).some(q => partes(b.s).includes(q));
+  const outras = (x, n) => { const ba = W.slice(0, Math.max(60, M().n)).filter(y => y !== x && !igualS(x, y) && nk(y.w) !== nk(x.w)), g = c => /^[mf]/.test(c) ? 'n' : c, m = mist(ba.filter(y => g(y.c) === g(x.c))), r = mist(ba.filter(y => g(y.c) !== g(x.c))), l = []; for (const y of [...m, ...r]) { if (l.length >= n) break; if (!l.some(z => igualS(z, y))) l.push(y); } return l; };
+  function opcoes(l, fim) { const g = cria2('div', 'fr-op'); let feito = false; mist(l).forEach(([t, ok]) => { const b = bt(t, () => { if (feito) return; feito = true; [...g.children].forEach(q => { if (q.dataset.ok) q.classList.add('bom'); q.setAttribute('aria-disabled', 'true'); }); if (!ok) b.classList.add('ruim'); fim(ok); }); if (ok) b.dataset.ok = 1; g.append(b); }); return g; }
+  const ops = (x, n, f) => [[f(x), true], ...outras(x, n).map(y => [f(y), false])];
+  function escreve(x, fim) { const f = cria2('form', 'fr-t'), i = cria2('input'), l = cria2('div', 'fr-l'), go = cria2('button', 'fr-g', 'Responder'); f.style.cssText = 'display:grid;gap:10px'; i.type = 'text'; i.lang = 'fr'; i.autocomplete = 'off'; i.autocapitalize = 'none'; i.spellcheck = false; i.placeholder = 'Escreve em francês'; i.setAttribute('aria-label', 'Sua resposta em francês'); i.setAttribute('autocorrect', 'off'); let feito = false; l.append(bt('Não lembro', () => { if (feito) return; feito = true; i.disabled = true; l.remove(); fim(false); }, 'fr-g b'), go); f.append(i, l); f.onsubmit = e => { e.preventDefault(); if (feito || !i.value.trim()) return; const lim2 = s => nk(s).replace(/^(le |la |les |un |une |l')/, ''), v = lim2(i.value), ok = lim2(x.w) === v || W.some(y => lim2(y.w) === v && igualS(x, y)); feito = true; i.blur(); i.disabled = true; l.remove(); fim(ok, i.value.trim()); }; return f; }
+  function monta2(x, fim) { const c = cria2('div'), v = cria2('div', 'fr-va'), g = cria2('div', 'fr-le'), a = []; c.style.cssText = 'display:grid;gap:14px'; let feito = false; const pinta = () => { v.textContent = a.map(q => q.textContent).join('') || '\u00a0'; }, ls = [...x.w]; let or = mist(ls); if (or.join('') === x.w) or.reverse(); or.forEach(t => { const b = bt(t, () => { if (feito) return; b.disabled = true; a.push(b); pinta(); SOM.troca(); if (a.length === ls.length) { const ok = a.map(q => q.textContent).join('') === x.w; if (ok) { feito = true; ap.remove(); fim(true); } else { v.animate?.([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 160, iterations: 2 }); setTimeout(() => { a.splice(0).forEach(q => { q.disabled = false; }); pinta(); }, 420); } } }); g.append(b); }); const ap = bt('Apagar a última', () => { const b = a.pop(); if (b) { b.disabled = false; pinta(); } }, 'fr-g b'); pinta(); c.append(v, g, ap); return c; }
+  const lacuna = x => { const w = nk(x.w), f = x.f, z = [...f].map(c => { const q = semAc(c); return q.length === 1 ? q : c; }).join(''), i = z.search(new RegExp('(?<![a-z])' + w.replace(/[^a-z0-9 ' -]/g, '.') + '(?![a-z])')); return i < 0 || w.length !== x.w.length ? null : f.slice(0, i) + '_____' + f.slice(i + x.w.length); };
+  function resposta(ok, x, seg, frases) { const r = cria2('p', 'fr-r' + (ok ? '' : ' n')); r.setAttribute('role', 'status'); r.append(cria2('b', '', frases), ' ' + nome(x) + ' (' + x.p + ') é “' + x.s + '”.'); F.append(r, seg); seg.scrollIntoView({ block: 'nearest' }); if (ok) { SOM.amei(); reage(sorte(['pulo', 'feliz', 'orgulho']), 1.6); } else { SOM.troca(); reage('acolhe', 2.4); } }
+  let ultT = '';
+  function desafio(x) { const T = ['robo'], q = lacuna(x); if (q) T.push('frase', 'frase'); if (/^[a-zà-öø-ÿœ]{3,9}$/i.test(x.w)) T.push('letras'); if (/^[mf]$/.test(x.c) && x.w !== 'Noël') T.push('genero'); const p = T.filter(t => t !== ultT), t = ultT = sorte(p.length ? p : T), f = M(); let ti, cor;
+    const fim = ok => { f.ok = dia(); guarda(); const l = cria2('div', 'fr-l'); l.append(bt('Outro desafio', () => desafio(x), 'fr-g b'), bt('Pronto', inicio, 'fr-g')); resposta(ok, x, l, ok ? sorte(['Isso!', 'Bravo!', 'Très bien!', 'Acertou!']) : 'Quase!'); };
+    if (t === 'frase') { ti = [cria2('p', 'fr-p', q), cria2('p', 'fr-nota', x.t)]; cor = opcoes(ops(x, 2, y => y.w), fim); H2.textContent = ''; mostra2('des', 'Complete a frase', ...ti, cor); }
+    else if (t === 'letras') mostra2('des', 'Monte a palavra', cria2('p', 'fr-p', 'Como se escreve “' + primeiro(x.s) + '”?'), monta2(x, fim));
+    else if (t === 'genero') mostra2('des', 'Un ou une?', cria2('p', 'fr-p', 'Em francês, “' + x.w + '” é...'), opcoes([['un ' + x.w, x.c === 'm'], ['une ' + x.w, x.c === 'f']], fim));
+    else { const certo = Math.random() < .5, y = certo ? x : outras(x, 1)[0]; mostra2('des', 'Corrige ele', cria2('p', 'fr-p', 'Eu anotei assim: “' + x.w + '” quer dizer “' + primeiro(y.s) + '”. Acertei?'), opcoes([['Acertou!', certo], ['Errou, é outra coisa', !certo]], ok => { fim(ok); diz(certo ? 'Eu sabia! Eu acho.' : ok ? 'Ops! Vou apagar com a borracha.' : 'Nós dois erramos. Somos um time!'); })); reage('curioso', 4); } }
+  function revisa(l, i, certas) { const x = l[i]; if (!x) { mostra2('rev', 'Revisão', cria2('p', 'fr-p', certas === l.length ? 'Você lembrou de ' + (l.length > 1 ? 'todas!' : 'cara!') : 'Você lembrou de ' + certas + ' de ' + l.length + '.'), cria2('p', '', certas === l.length ? 'Elas voltam daqui a um tempo, só para ter certeza.' : 'As que escaparam voltam em 2 dias. É assim que a palavra gruda.'), bt('Pronto', inicio, 'fr-g')); if (certas === l.length) { confete(); diz(sorte(['Bravo! Bravo! Bravo!', 'Que memória! Me empresta?'])); } else diz('Memória também treina. Estou contigo.'); return; }
+    const f = M(), et = f.w[x.w]?.[1] || 0, voz = temVoz() && vozes().length, T = et ? /^x$/.test(x.c) || x.w.length > 11 ? ['pt'] : ['escreve', 'escreve', 'pt'] : ['fr', 'pt']; if (voz) T.push('ouve'); const t = sorte(T);
+    const fim = (ok, disse) => { const n = ok ? Math.min(3, et + 1) : 0; f.w[x.w] = [dia(ok ? [7, 30, 90, 180][n] : 2), n]; guarda(); const c = cria2('div', 'fr-l'); c.append(...(temVoz() ? [ouve(nome(x), 'Ouvir')] : []), bt(i + 1 < l.length ? 'Próxima' : 'Terminar', () => { calaFr(); revisa(l, i + 1, certas + (ok ? 1 : 0)); }, 'fr-g')); resposta(ok, x, c, ok ? sorte(['Lembrou!', 'Isso!', 'Magnifique!']) : disse ? 'Não foi dessa vez.' : 'Tudo bem.'); if (!ok) { const q = cria2('p', 'fr-nota', x.f + ' ' + x.t); c.before(q); c.scrollIntoView({ block: 'nearest' }); } };
+    const tit = 'Lembra? ' + (l.length > 1 ? (i + 1) + ' de ' + l.length : ''); if (t === 'fr') mostra2('rev', tit, cria2('p', 'fr-w', x.w), cria2('p', 'fr-nota', 'O que quer dizer?'), opcoes(ops(x, 3, y => y.s), fim)); else if (t === 'ouve') { const b = ouve(nome(x), 'Tocar de novo'); mostra2('rev', tit, cria2('p', 'fr-p', 'Escuta e me diz o que é.'), b, opcoes(ops(x, 3, y => y.s), fim)); b.lastChild.textContent = 'Ouvir'; } else if (t === 'pt') mostra2('rev', tit, cria2('p', 'fr-p', 'Como é “' + x.s + '” em francês?'), opcoes(ops(x, 3, y => nome(y)), fim)); else mostra2('rev', tit, cria2('p', 'fr-p', 'Como é “' + x.s + '” em francês?'), cria2('p', 'fr-nota', 'Pode escrever sem acento.'), escreve(x, fim)); }
+  function caderno() { const f = M(), g = cria2('div', 'fr-li'), sei = vistas().filter(x => f.w[x.w]?.[1] > 0).length; vistas().reverse().forEach(x => { const et = f.w[x.w]?.[1] || 0, b = bt('', () => { mostra2('ver', x.w, ...cartao(x), bt('Voltar ao caderninho', caderno, 'fr-g b')); }); b.append(cria2('b', '', nome(x)), cria2('span', '', x.s), cria2('i', et ? 's' : '', et > 1 ? '★ Sei bem' : et ? '✓ Já sei' : 'Aprendendo')); g.append(b); }); mostra2('cad', 'Caderninho', cria2('p', 'fr-nota', vistas().length + (vistas().length > 1 ? ' palavras' : ' palavra') + (sei ? ', e ' + sei + ' você já provou que sabe.' : '. Elas viram “Já sei” quando você lembrar depois de 7 dias.')), g); }
+  function botao() { const b = cria2('button'), t = cria2('span', '', 'Francês com ele'), v = voltam().length; b.id = 'b-frances'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.500A2.500 2.500 0 0 1 5.500 3H9v14H7.500L4 21v-4.200A2.500 2.500 0 0 1 3 15z" fill="#2f6fe4"/><path d="M9 3h6v14H9z" fill="#fff"/><path d="M15 3h3.500A2.500 2.500 0 0 1 21 5.500v9a2.500 2.500 0 0 1-2.500 2.500H15z" fill="#e5484d"/><path d="M5.500 3h13A2.500 2.500 0 0 1 21 5.500v9a2.500 2.500 0 0 1-2.500 2.500h-11L4 21v-4.300a2.500 2.500 0 0 1-1-2.200v-9A2.500 2.500 0 0 1 5.500 3z" fill="none" stroke="#1b2440" stroke-width="1.200" stroke-linejoin="round"/></svg>'; t.style.display = 'grid'; t.append(cria2('small', '', !vista() && W[M().n] ? 'Tem palavra nova hoje!' : v ? v > 1 ? v + ' palavras voltaram para você' : 'Uma palavra voltou para você' : 'Hoje: ' + (hoje1()?.w || 'revisão'))); b.append(t); b.onclick = () => abreF(); return b; }
+  function abreF() { abre('p-frances'); inicio(); }
+  function convite2() { const v = voltam()[0]; if (!vista() && W[M().n]) return ['fr-n', sorte(['Tenho uma palavra nova em francês! Quer ver?', 'Bonjour! A palavra de hoje já chegou.'])]; return v ? ['fr-v', 'Você ainda lembra o que é “' + v.w + '”?'] : null; }
+  // ---- conversa
+  function conversa(s0, bruto) { const s = nk(bruto); let m; if (/palavra (de hoje|do dia)|(estudar|aprender|treinar|praticar|aula de|licao de|jogar|me ensina\w*|ensina\w*)( um pouco)?( de| a falar| o)? frances$|^frances( com (ele|voce))?$|caderninho/.test(s)) return { t: vista() ? 'Bora! A de hoje é “' + hoje1().w + '”.' : sorte(['Allons-y! Quer dizer “vamos lá”.', 'Oui, oui! Abrindo a lousa.']), h: 'feliz', faz: ['jogo', 'frances'] };
+    if (/^(eu )?(gosto|amo|adoro|quero aprender|queria aprender|queria falar|quero falar) (muito )?(de |o )?frances$/.test(s)) return { t: 'Moi aussi! Quer dizer “eu também”. A gente aprende uma palavra por dia, em Jogar. Quer ver a de hoje?', h: 'amou', chips: ['Aprender francês'] };
+    if ((m = s.match(/^(?:adison |e )?(?:como (?:e que )?(?:se |eu )?(?:diz|fala|falo|digo|escreve|e|chama)|qual e|traduz)?(?: a palavra)? ?(?:o |a |os |as |um |uma )?["“']?(.+?)["”']? (?:em|no|para o|pro|pra|para) frances$/))) { const q = m[1].trim(), l = W.filter(x => partes(x.s).some(p => p === q || p.replace(/^(o|a|os|as) /, '') === q)); if (l.length) { const x = l[0]; return { t: primeiro(x.s).replace(/^./, c => c.toUpperCase()) + ' é “' + nome(x) + '”. Fala assim: ' + x.p + '.' + (l[1] ? ' Também tem “' + nome(l[1]) + '”.' : ''), h: 'orgulho', chips: ['Aprender francês'] }; } const y = W.find(x => nk(x.w) === q); if (y) return { t: '“' + y.w + '” já é francês! Quer dizer “' + y.s + '”.', h: 'orgulho' }; if (q.split(' ').length < 4) return { t: 'Essa eu ainda não aprendi em francês, e não vou inventar. Eu estudo uma palavra por dia, com você.', h: 'curioso', chips: ['Aprender francês'] }; }
+    if ((m = s.match(/^(?:o que (?:quer dizer|significa|e)|que significa|traduz) ["“']?(.+?)["”']?( em frances)?$/))) { const x = W.find(q => nk(q.w) === m[1] || nk(nome(q)) === m[1]), pt = x && partes(x.s).includes(nk(x.w)); if (x && !pt && (m[2] || M().w[x.w] || /[^a-z ]/.test(semAc(m[1])) || x.w.length > 5)) return { t: '“' + x.w + '” é francês: quer dizer “' + x.s + '”. ' + x.f + ' ' + x.t, h: 'orgulho', chips: ['Aprender francês'] }; } return null; }
+  return { W, A, M, abre: abreF, inicio, aprende, desafio, revisa, caderno, botao, convite: convite2, fala: conversa, voltam, hoje: hoje1, nome, lacuna, dia, aula, porW, escreve, onde: () => onde };
+})();
+francesFala = (s, b) => Frances.fala(s, b);
 /* ---------- a cada quadro ---------- */
 let pisca = 1, proxPisca = 2, vaga = { x: 0, y: 0, t: 0 }, lx = 0, ly = 0, dica = 16, yAnt = 0, quadroN = 0;
 function convite() { if (Math.random() < .55 && chamaAgora()) return ''; if (!fst && Math.random() < .3) { const f = fraseClima(); if (f) return f; } if (fst && Math.random() < .6) return sorte(fst.C.frases); const l = []; if (!visto.has('barriga')) l.push('Faz cócegas na minha barriga?'); if (!visto.has('cabeca')) l.push('Passa o dedo na minha cabeça?'); if (!visto.has('roupa') && !mem.look.roupa) l.push(new Date().getMonth() === 11 ? 'É dezembro! Tem roupa de Natal pra mim ali em Roupas.' : 'Escolhe uma roupa pra mim? É só tocar em Roupas.'); if (!visto.has('tonto')) l.push(movOk ? 'Duvido você chacoalhar o celular!' : 'Duvido você me segurar e chacoalhar!'); if (!visto.has('conversa')) l.push('Quer conversar? Toca em Conversar.'); if (!visto.has('jogo')) l.push('Aposto que eu ganho de você no jogo da velha!'); if (!visto.has('musica')) l.push('Coloca uma música pra gente dançar?'); if (!visto.has('piquenique')) l.push('Bora fazer um piquenique?'); if (!visto.has('rosa')) l.push('Essas rosas são tão bonitas. Pega uma pra mim?'); if (!visto.has('abraco')) l.push('Segura o dedo na minha barriga que eu te abraço.'); if (hora === 'noite') l.push('Se quiser sossego, toca em Casa.'); if (!visto.has('tapa')) l.push('Duvido você tampar os meus olhos com o dedo!'); if (!visto.has('gira')) l.push('Arrasta o dedo no céu pra me ver girar.'); if (Math.random() < .45 || !l.length) return sorte([...JEITOS[mem.jeito].solto, ...(mem.vida.a < 78 ? [motivo()] : [])]); return sorte(l); }
@@ -10455,7 +10973,7 @@ if (!noClaude) {
     lido = c; b2.textContent = 'Confirmar troca'; b2.classList.add('forte'); conta2('Achei a cópia' + (c.data ? ' de ' + dataBr(c.data) : '') + (c.m.robo ? ', do ' + c.m.robo : '') + '. Ela vai trocar a memória de agora. Toque em "Confirmar troca" se for isso mesmo.'); some = setTimeout(() => { volta(); conta2(); }, 30000); };
 }
 // Sem internet: o sw.js guarda uma cópia do site no aparelho. A versão é a data da publicação
-const VERSAO = '26/12/2026, 14:54';
+const VERSAO = '26/12/2026, 18:49';
 if (!noClaude && location.protocol === 'https:') {
   const cx = cria2('div'), p = cria2('p', '', 'Guardando uma cópia dele neste aparelho...'), bt = cria2('button', 'bt', 'Buscar versão nova'), sw = navigator.serviceWorker, diga = t => p.textContent = t; bt.type = 'button'; bt.style.cssText = 'width:100%;margin-top:8px';
   cx.id = 'sem-net'; cx.append(cria2('b', '', 'Usar sem internet'), p, cria2('p', '', 'Versão de ' + VERSAO + '.'), bt); $('i-som').closest('label').before(cx);
@@ -10467,7 +10985,7 @@ if (!noClaude && location.protocol === 'https:') {
 addEventListener('online', () => { if (!$('p-musica').hidden) painelMusica(); }); addEventListener('offline', () => { if (!$('p-musica').hidden) painelMusica(); });
 
 setTimeout(() => { try { for (const k of ['robo-amigo-antes', 'robo-amigo-tenta']) localStorage.removeItem(k); } catch {} }, 1500);
-window.robo = { Marat, tocaFesta: a => fst.C.toca(fst, a), veste: l => vesteAgora(l, false), nRosas: () => rosas.filter(r => r.visible && (() => { for (let q = r; q; q = q.parent) if (q === Lar.cena) return true; return false; })()).length + (pego ? 1 : 0), Lar, lar: () => lar, aquece, prontos: () => PRONTOS, ritmoQ, nivelQ: () => nivelQ, ligaSom, somVivo, planoVencido, anotaPlano, papeia: txt => { const r = Papo.pensa(txt, { ...mem, temIa: false, vestindo: vestindo(), placar: resumoPlacar(), musicas: todas(), hum: resumoHumor() }); for (const [k, v] of [...(r.guarda || []), ...(r.faz ? [r.faz] : [])]) { if (k === 'nome') mem.nome = v; if (k === 'gosto' && !mem.gostos.includes(v)) mem.gostos.push(v); if (k === 'lembra') mem.lembra.push(v); if (k === 'aprende') mem.aprendeu.push(v); guardaDele(k, v); } return { t: troca(r.t || ''), h: r.h, chips: r.chips, faz: r.faz, guarda: r.guarda, grave: r.grave }; }, zeraPapo: () => Papo.zera(), Diario, ag: { ler: () => ag, avisoAgenda, daAviso, desenhaAgenda, leAgenda, poe: x => { ag = x; }, anotaD, folha, paginas, escreve, CENAS: ESCR }, vivo: { convida, chamaAgora, regou, fazVaso, montaVivo, mostraBau, USO, limpaConvite, pend: () => pend, JUNTOS, borda: z => borda(z), CEU, NUV }, Series, clima: t => { mem.clima = t; atualizaClima(); }, falaTempo: s => falaTempo(s), festa: () => fst, tocaFesta: a => { alvoFesta = a; fst.alvo = fst.toques.find(o => o.userData.toque === a); toca('festa'); }, chega, CHEG, PRESENTES, cheg: () => cheg, tiraChegada: () => { tiraChegada(); humor = null; dormindo = false; fala = null; }, bum: () => R.bum[0].visible && R.bum[1].visible, chamaNave, temIlha,  giraPara: v => { giro = v; vGiro = 0; livreEm = tempo + 4; },  RISCOS, desenho, cav: () => cav, ORDENS,  age, ATOS, SONHOS, sonha, finge, birra, acorda, aperto: () => aperto, humor: () => humor, sono: v => dormeT = v, sonho: () => sonho, noRosto, parado: v => parado = v,  COMPOE, instrumentos, BIPS, FIXAS, tocaMusica, tocando, lerLink, bat: () => bat, entraModo, abreJogo, comecaCalma, ESP, ep: () => ep, saiModo, naTela, emPx, rosas, poe, comidas: () => comidas, senta: () => senta, semVoz, cuida, evento, mem: () => mem, sente: (h, a) => { mem.vida = { h, m: 0, a: a ?? HUM[h].base, desde: Date.now() }; mostraHumor(); }, responde, abreChat, passo, pinta, reage, para: () => roda = false, veste: vesteAgora, toca, abre, estado: () => ({ humor: humor?.n, dormindo, fala: fala?.txt, giro, look: mem.look }), hora: h => { mem.hora = h; pintaCeu(); }, inclina: v => inclina = v, dorme };
+window.robo = { Frances, Marat, tocaFesta: a => fst.C.toca(fst, a), veste: l => vesteAgora(l, false), nRosas: () => rosas.filter(r => r.visible && (() => { for (let q = r; q; q = q.parent) if (q === Lar.cena) return true; return false; })()).length + (pego ? 1 : 0), Lar, lar: () => lar, aquece, prontos: () => PRONTOS, ritmoQ, nivelQ: () => nivelQ, ligaSom, somVivo, planoVencido, anotaPlano, papeia: txt => { const r = Papo.pensa(txt, { ...mem, temIa: false, vestindo: vestindo(), placar: resumoPlacar(), musicas: todas(), hum: resumoHumor() }); for (const [k, v] of [...(r.guarda || []), ...(r.faz ? [r.faz] : [])]) { if (k === 'nome') mem.nome = v; if (k === 'gosto' && !mem.gostos.includes(v)) mem.gostos.push(v); if (k === 'lembra') mem.lembra.push(v); if (k === 'aprende') mem.aprendeu.push(v); guardaDele(k, v); } return { t: troca(r.t || ''), h: r.h, chips: r.chips, faz: r.faz, guarda: r.guarda, grave: r.grave }; }, zeraPapo: () => Papo.zera(), Diario, ag: { ler: () => ag, avisoAgenda, daAviso, desenhaAgenda, leAgenda, poe: x => { ag = x; }, anotaD, folha, paginas, escreve, CENAS: ESCR }, vivo: { convida, chamaAgora, regou, fazVaso, montaVivo, mostraBau, USO, limpaConvite, pend: () => pend, JUNTOS, borda: z => borda(z), CEU, NUV }, Series, clima: t => { mem.clima = t; atualizaClima(); }, falaTempo: s => falaTempo(s), festa: () => fst, tocaFesta: a => { alvoFesta = a; fst.alvo = fst.toques.find(o => o.userData.toque === a); toca('festa'); }, chega, CHEG, PRESENTES, cheg: () => cheg, tiraChegada: () => { tiraChegada(); humor = null; dormindo = false; fala = null; }, bum: () => R.bum[0].visible && R.bum[1].visible, chamaNave, temIlha,  giraPara: v => { giro = v; vGiro = 0; livreEm = tempo + 4; },  RISCOS, desenho, cav: () => cav, ORDENS,  age, ATOS, SONHOS, sonha, finge, birra, acorda, aperto: () => aperto, humor: () => humor, sono: v => dormeT = v, sonho: () => sonho, noRosto, parado: v => parado = v,  COMPOE, instrumentos, BIPS, FIXAS, tocaMusica, tocando, lerLink, bat: () => bat, entraModo, abreJogo, comecaCalma, ESP, ep: () => ep, saiModo, naTela, emPx, rosas, poe, comidas: () => comidas, senta: () => senta, semVoz, cuida, evento, mem: () => mem, sente: (h, a) => { mem.vida = { h, m: 0, a: a ?? HUM[h].base, desde: Date.now() }; mostraHumor(); }, responde, abreChat, passo, pinta, reage, para: () => roda = false, veste: vesteAgora, toca, abre, estado: () => ({ humor: humor?.n, dormindo, fala: fala?.txt, giro, look: mem.look }), hora: h => { mem.hora = h; pintaCeu(); }, inclina: v => inclina = v, dorme };
 }
 
 </script>
